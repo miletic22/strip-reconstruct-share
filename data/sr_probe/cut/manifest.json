@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "scenario": {
+  "mode": "stack",
+  "dpi": 200,
+  "flips_possible": true,
+  "pieces_may_be_missing": false
+ },
+ "pieces": [
+  {
+   "id": "03e0bdc2ae99",
+   "file": "pieces/03e0bdc2ae99.jpg"
+  },
+  {
+   "id": "0af497524d6a",
+   "file": "pieces/0af497524d6a.jpg"
+  },
+  {
+   "id": "21638b529b4a",
+   "file": "pieces/21638b529b4a.jpg"
+  },
+  {
+   "id": "26d0a2863a7f",
+   "file": "pieces/26d0a2863a7f.jpg"
+  },
+  {
+   "id": "28ce10645d51",
+   "file": "pieces/28ce10645d51.jpg"
+  },
+  {
+   "id": "31163bfd1d33",
+   "file": "pieces/31163bfd1d33.jpg"
+  },
+  {
+   "id": "3b5f268ecc45",
+   "file": "pieces/3b5f268ecc45.jpg"
+  },
+  {
+   "id": "44f9dd933160",
+   "file": "pieces/44f9dd933160.jpg"
+  },
+  {
+   "id": "633ae0f9e038",
+   "file": "pieces/633ae0f9e038.jpg"
+  },
+  {
+   "id": "63d285ef3430",
+   "file": "pieces/63d285ef3430.jpg"
+  },
+  {
+   "id": "65aa79f248b0",
+   "file": "pieces/65aa79f248b0.jpg"
+  },
+  {
+   "id": "781fd6645fa9",
+   "file": "pieces/781fd6645fa9.jpg"
+  },
+  {
+   "id": "795b9a9a80fd",
+   "file": "pieces/795b9a9a80fd.jpg"
+  },
+  {
+   "id": "8a7d78633074",
+   "file": "pieces/8a7d78633074.jpg"
+  },
+  {
+   "id": "8cb4d6225675",
+   "file": "pieces/8cb4d6225675.jpg"
+  },
+  {
+   "id": "8d0042650644",
+   "file": "pieces/8d0042650644.jpg"
+  },
+  {
+   "id": "94b2a02f34a6",
+   "file": "pieces/94b2a02f34a6.jpg"
+  },
+  {
+   "id": "97b73ceb3ffd",
+   "file": "pieces/97b73ceb3ffd.jpg"
+  },
+  {
+   "id": "984179061596",
+   "file": "pieces/984179061596.jpg"
+  },
+  {
+   "id": "9b0810c67fd9",
+   "file": "pieces/9b0810c67fd9.jpg"
+  },
+  {
+   "id": "b797fee29476",
+   "file": "pieces/b797fee29476.jpg"
+  },
+  {
+   "id": "c6f8abe19f58",
+   "file": "pieces/c6f8abe19f58.jpg"
+  },
+  {
+   "id": "c7b34d1fe09f",
+   "file": "pieces/c7b34d1fe09f.jpg"
+  },
+  {
+   "id": "d2d507f062ce",
+   "file": "pieces/d2d507f062ce.jpg"
+  },
+  {
+   "id": "dc6ba399f82a",
+   "file": "pieces/dc6ba399f82a.jpg"
+  },
+  {
+   "id": "e8a8035efa25",
+   "file": "pieces/e8a8035efa25.jpg"
+  },
+  {
+   "id": "ea7b5eb561a4",
+   "file": "pieces/ea7b5eb561a4.jpg"
+  },
+  {
+   "id": "eb8fb804d820",
+   "file": "pieces/eb8fb804d820.jpg"
+  },
+  {
+   "id": "ed03de383784",
+   "file": "pieces/ed03de383784.jpg"
+  },
+  {
+   "id": "f51ec21b6092",
+   "file": "pieces/f51ec21b6092.jpg"
+  }
+ ]
+}

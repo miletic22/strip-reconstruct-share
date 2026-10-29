@@ -1,0 +1,19 @@
+{
+ "dpi": 200,
+ "strip_mm": 20.0,
+ "mode": "stack",
+ "stack_size": 50,
+ "misalign_mm": 0.7,
+ "blade_deg": 0.15,
+ "edge_damage_px": 2.0,
+ "kerf_px": 0.0,
+ "skew_deg": 2.0,
+ "flip_prob": 0.5,
+ "drop_frac": 0.0,
+ "noise_sigma": 3.0,
+ "blur_sigma": 0.6,
+ "jpeg_quality": 85,
+ "paper_stocks": 3,
+ "max_pages_per_doc": null,
+ "seed": 3
+}

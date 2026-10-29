@@ -1,0 +1,130 @@
+% Every number in the full paper, in one place, so the English and Serbian
+% versions cannot disagree. Source files are named next to each group.
+% \pend{...} marks a value still being computed; it prints in red.
+\newcommand{\pend}[1]{\textcolor{red}{#1}}
+
+% corpus (data/sr_gov_pdfs/sources.csv)
+\newcommand{\nPages}{569}\newcommand{\nDocs}{236}\newcommand{\nPublishers}{15}
+\newcommand{\nTrainPages}{510}\newcommand{\nTrainCyr}{363}\newcommand{\nTrainLat}{147}
+\newcommand{\nTestPages}{59}\newcommand{\nTestCyr}{48}\newcommand{\nTestLat}{11}\newcommand{\nTestDocs}{25}
+
+% single page, seed 0 (runs/global_solve/bench_learned*.json)
+\newcommand{\dOne}{97.4}\newcommand{\dOneSd}{3.1}
+\newcommand{\dTwo}{96.7}\newcommand{\dTwoSd}{8.4}
+\newcommand{\dThree}{91.9}
+\newcommand{\srFour}{93.5}\newcommand{\srFourSd}{10.9}\newcommand{\srFive}{93.3}
+% three seeds (runs/deep/seeds_summary.json)
+% (runs/deep/s{0,1,2}tta/bench_*.json, scripts/eval_seeds.py; mirror test-time augmentation; sd across seeds)
+\newcommand{\dOneSeeds}{97.8 $\pm$ 0.3}\newcommand{\dTwoSeeds}{97.6 $\pm$ 0.6}
+\newcommand{\dThreeSeeds}{93.8 $\pm$ 0.6}\newcommand{\srFourSeeds}{92.5 $\pm$ 0.3}
+
+% calibration and review (runs/global_solve/posterior_learned.json, review_queue.json)
+\newcommand{\eceOne}{1.8}\newcommand{\eceTwo}{1.5}\newcommand{\eceSrFour}{2.4}\newcommand{\eceSrFive}{3.3}
+\newcommand{\revNineOne}{14.0}\newcommand{\revNineTwo}{9.7}\newcommand{\revNineSr}{12.0}
+% runs/global_solve/review_complete.json: share to find every wrong join
+\newcommand{\revAllOne}{43.1}\newcommand{\revAllTwo}{35.5}\newcommand{\revAllSr}{29.9}
+\newcommand{\revTripleOne}{41.1}\newcommand{\revTripleTwo}{35.5}\newcommand{\revTripleSr}{25.7}
+
+% harder simulation: off-centre settings, blank strips kept, orientation unknown
+% (runs/global_solve/shred_sr_test.json: unknown, greedy, ECE, review; runs/global_solve/offcentre.json,
+% scripts/global_solve/offcentre.py: top-1 and orientation given, all and inked strips; centre top-1: Table solver)
+\newcommand{\offTop}{71.4}\newcommand{\cenTop}{91.5}\newcommand{\offTopInk}{90.3}
+\newcommand{\offBlank}{620}\newcommand{\offStrips}{3{,}212}\newcommand{\offGivenInk}{93.7}
+\newcommand{\offBlankMargin}{456}\newcommand{\offTopNoMargin}{82.8}\newcommand{\cenTopInk}{94.1}\newcommand{\cenGivenInk}{94.9}\newcommand{\offTopInkGap}{3.8}\newcommand{\offGivenInkGap}{1.3}
+\newcommand{\offGiven}{75.6}\newcommand{\offUnknown}{74.9}\newcommand{\offGreedy}{42.9}
+\newcommand{\offEce}{19.8}\newcommand{\offRevTriple}{49.3}
+
+% damaged set (runs/global_solve/shred_sr_test_damaged.json), GTSP + page grouping
+\newcommand{\dmgNb}{54.7}\newcommand{\dmgClean}{59.4}\newcommand{\dmgWrinkle}{55.7}\newcommand{\dmgStamp}{72.6}
+\newcommand{\dmgSign}{73.7}\newcommand{\dmgCrease}{55}\newcommand{\dmgFold}{19}\newcommand{\dmgTorn}{5.7}
+\newcommand{\dmgMissing}{24}\newcommand{\dmgJunk}{67}
+
+% page grouping (runs/global_solve/page_grouping.json)
+\newcommand{\ariOneFrom}{0.76}\newcommand{\ariOneTo}{0.94}\newcommand{\ariTwoFrom}{0.73}\newcommand{\ariTwoTo}{0.93}
+\newcommand{\ariSrFrom}{0.75}\newcommand{\ariSrTo}{0.84}
+
+% large piles: shortlist scoring validated on 3,212 strips (runs/scale/*.npz)
+\newcommand{\slTopSparse}{71.2}\newcommand{\slTopDense}{71.4}\newcommand{\slRecall}{77}\newcommand{\slCeil}{79}
+\newcommand{\slPairs}{1.14}\newcommand{\slDense}{41}
+% the 10,648-strip pile (runs/scale/sr_pile10k.json)
+\newcommand{\pileStrips}{10{,}648}\newcommand{\pilePages}{193}\newcommand{\pileDocs}{25}
+\newcommand{\pileNb}{71.9}\newcommand{\pileNbInk}{93.6}\newcommand{\pileAri}{0.61}\newcommand{\pileMinutes}{35}
+\newcommand{\pileRecall}{98.6}\newcommand{\pileBlank}{2{,}355}\newcommand{\pileBlankMargin}{2{,}175}\newcommand{\pilePrec}{89.4}
+\newcommand{\pileRevTriple}{19.0}\newcommand{\pileRevNine}{11.3}\newcommand{\pileTopInk}{94.4}
+
+% text scoring
+\newcommand{\lmPair}{100}\newcommand{\lmNext}{72}\newcommand{\lmQwen}{34}
+\newcommand{\txtFrom}{87.3}\newcommand{\txtTo}{90.1}
+
+% simulator realism
+\newcommand{\aucSim}{0.63}\newcommand{\aucSimLo}{0.52}\newcommand{\aucSimHi}{0.72}\newcommand{\aucReal}{0.999}
+
+% damaged set with long-range alignment and the junk rule (runs/global_solve/shred_sr_test_damaged_v1_lr*.json;
+% rule thresholds tuned on data/shred_sr_dev_damaged, runs/v2/junk_rule_v1_lr.json)
+\newcommand{\lrTorn}{13.7}\newcommand{\lrFold}{25.5}\newcommand{\lrNb}{56.3}
+\newcommand{\jrJunk}{31}\newcommand{\jrCaught}{27}\newcommand{\jrJunkN}{49}\newcommand{\jrReal}{1.0}
+
+% double-sided pages (runs/duplex/*; scripts/duplex_eval.py; blank-back rule and side weights chosen on runs/duplex/sr_dev_duplex,
+% runs/duplex/dev_weights.json)
+\newcommand{\dxWf}{0.50}\newcommand{\dxWb}{0.51}\newcommand{\dxWalone}{0.89}
+% full test documents: runs/duplex/full_duplex_eval.json, bench_full_front.json, bench_full_duplex.json
+\newcommand{\dxSheets}{103}\newcommand{\dxPrinted}{90}
+\newcommand{\dxFront}{92.3}\newcommand{\dxBoth}{96.3}\newcommand{\dxGainLo}{2.4}\newcommand{\dxGainHi}{5.9}
+\newcommand{\dxPrFront}{91.9}\newcommand{\dxPrBoth}{96.5}
+\newcommand{\dxBetter}{33}\newcommand{\dxWorse}{3}\newcommand{\dxPerfFront}{34}\newcommand{\dxPerfBoth}{42}
+\newcommand{\dxTopFront}{89.0}\newcommand{\dxTopBoth}{93.8}\newcommand{\dxNbFront}{90.8}\newcommand{\dxNbBoth}{95.5}
+\newcommand{\dxCllrFront}{0.077}\newcommand{\dxCllrBoth}{0.036}\newcommand{\dxRevFront}{25.2}\newcommand{\dxRevBoth}{17.6}
+% the 59 frozen test pages, 19 of 40 sheets printed on the back (runs/duplex/duplex_ink_eval.json)
+\newcommand{\dxSmallFront}{91.3}\newcommand{\dxSmallBoth}{96.4}
+
+% joins as forensic evidence (runs/forensic/forensic_lr.json, scripts/forensic_lr.py); Cllr in bits
+\newcommand{\fCllrOne}{0.052}\newcommand{\fCllrOneMin}{0.031}\newcommand{\fCllrTwo}{0.105}\newcommand{\fCllrTwoMin}{0.012}
+\newcommand{\fCllrSr}{0.131}\newcommand{\fCllrSrMin}{0.087}
+\newcommand{\fPageOne}{0.78}\newcommand{\fPageTwo}{0.92}\newcommand{\fPageThree}{1.25}
+\newcommand{\fPageMisOne}{47}\newcommand{\fPageMisTwo}{57}
+\newcommand{\fRecOne}{0.138}\newcommand{\fRecTwo}{0.131}\newcommand{\fRecSr}{0.377}\newcommand{\fRecDxF}{0.269}\newcommand{\fRecDxB}{0.165}
+\newcommand{\fRecMinOne}{0.093}\newcommand{\fRecMinTwo}{0.080}\newcommand{\fRecMinSr}{0.206}\newcommand{\fRecMinDxF}{0.185}\newcommand{\fRecMinDxB}{0.118}
+\newcommand{\fRecMisHOne}{1.5}\newcommand{\fRecMisLOne}{3.4}\newcommand{\fRecMisHTwo}{1.4}\newcommand{\fRecMisLTwo}{4.5}
+\newcommand{\fRecMisHSr}{11.3}\newcommand{\fRecMisLSr}{0.6}
+\newcommand{\fDxStrongSum}{0.069}\newcommand{\fDxStrongW}{0.003}\newcommand{\fDxStrongF}{0.005}
+
+% operating range: one condition varied at a time, v1 model, no tuning (runs/usability/map.json, scripts/usability_map.py)
+\newcommand{\uFontSeven}{92.8}\newcommand{\uFontEight}{97.6}\newcommand{\uFontHi}{98.6}
+\newcommand{\uWidthTwo}{51.1}\newcommand{\uWidthThree}{89.4}\newcommand{\uWidthEight}{95.0}
+\newcommand{\uDpiLo}{93.4}\newcommand{\uJpegLo}{89.1}\newcommand{\uResaved}{89.6}\newcommand{\uWidthFour}{92.7}\newcommand{\uBase}{92.6}
+
+% against Paixao et al. on their own later measures (runs/deep/s0tta/bench_*.json literature_accuracy: whole set as one
+% mixed pile, upright; runs/global_solve/review_*.npz with the chosen margin rule, 25% of joins reviewed)
+\newcommand{\cmpMixOne}{97.6}\newcommand{\cmpMixTwo}{97.6}
+\newcommand{\hitlCaught}{77}\newcommand{\hitlFrom}{91.7}\newcommand{\hitlTo}{98.1}
+
+% 95% normal-approximation intervals of the seed-0 single-page means (sd/sqrt(n): D1 60 pages, D2 20 pages)
+\newcommand{\dOneCI}{96.6--98.2}\newcommand{\dTwoCI}{93.0--100}
+% review with a fixed 25% budget, margin rule, held-out sets (runs/global_solve/review_*.npz)
+\newcommand{\hitlOne}{69}\newcommand{\hitlTwo}{81}
+% edge model retrained on wider and damaged simulations (v2), D3 single page, mirror TTA (runs/v2/eval_chain*.log; v1: runs/deep/s0tta)
+\newcommand{\vOneDev}{93.4}\newcommand{\vTwoDev}{89.5}
+
+% Serbian 4 mm test without the protocol's 7 near-duplicate pages, character 5-gram Jaccard >= 0.5
+% (runs/review/leakage.json; runs/global_solve/near_dup_subset.json)
+\newcommand{\srFourNoDup}{93.4}
+% rank-average review rule, the protocol's first choice (runs/global_solve/review_queue.json, 99.9% / 99%)
+\newcommand{\raTripleOne}{49.3}\newcommand{\raTripleTwo}{43.7}\newcommand{\raTripleSr}{41.0}
+% paired per-page comparisons, seed 0 with mirror TTA (runs/h2h/h2h.json, scripts/h2h_paixao*.py)
+\newcommand{\hhOne}{97.7}\newcommand{\hhTwo}{97.6}
+\newcommand{\hhPubOne}{+0.9}\newcommand{\hhPubOneCI}{$-0.3$, 2.3}\newcommand{\hhPubTwo}{+2.2}\newcommand{\hhPubTwoCI}{$-0.05$, 4.9}
+\newcommand{\hhReOne}{95.3}\newcommand{\hhReTwo}{97.3}\newcommand{\hhReDiffOne}{+2.3}\newcommand{\hhReOneCI}{$-0.4$, 6.1}
+\newcommand{\hhReDiffTwo}{+0.4}\newcommand{\hhReTwoCI}{$-2.2$, 3.0}\newcommand{\hhReSr}{11.6}\newcommand{\hhOursSr}{92.6}
+% whole-collection (mixed pile) accuracy without TTA (runs/global_solve/bench_learned.json, tsp nocut lit)
+% Fig. 2, D2 point (runs/global_solve/bench_learned.json, s_isri_ocr: top1, tsp nocut nb)
+\newcommand{\topTwoLearned}{94.4}\newcommand{\nbTwoLearned}{96.3}
+\newcommand{\cmpMixOneNo}{97.5}\newcommand{\cmpMixTwoNo}{96.2}
+% fine-tuned v2 edge model (runs/v2/eval_chain2.log; runs/global_solve/shred_sr_test_damaged_v2ft_lr.json)
+\newcommand{\vTwoFtDev}{90.9}\newcommand{\vTwoFtDmg}{58.1}
+% Serbian same-page LRs before and after the D3 map (runs/forensic/forensic_lr.json)
+\newcommand{\fSrHTwoRaw}{19.0}\newcommand{\fSrHTwoRec}{0.6}\newcommand{\fSrHOneRaw}{3.9}
+
+% duplex gain over documents (runs/duplex/full_duplex_eval.json, scripts/duplex_eval.py)
+\newcommand{\dxDocLo}{1.7}\newcommand{\dxDocHi}{6.6}\newcommand{\dxDocBetter}{12}\newcommand{\dxDocWorse}{1}
+% BCa interval for the D2 paired comparison with CVPR20 (runs/h2h/bca.json, scripts/h2h_bca.py)
+\newcommand{\hhBcaTwo}{0.3, 5.5}

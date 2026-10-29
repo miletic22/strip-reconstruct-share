@@ -1,0 +1,360 @@
+\documentclass[conference]{IEEEtran}
+% abstract without the "Abstract---" run-in label
+\makeatletter\renewenvironment{abstract}{\par\noindent\small\bfseries\ignorespaces}{\par\vspace{0.6\baselineskip}}\makeatother
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[serbian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\graphicspath{{../figs/sr/}{../figs/}}
+\input{numbers_sr}
+\definecolor{draftgray}{HTML}{6B7684}
+\renewcommand{\figurename}{Slika}
+\renewcommand{\tablename}{Tabela}
+
+\begin{document}
+
+\title{Ponovno sastavljanje isečenih dokumenata,\\ uz procenu pouzdanosti}
+
+\author{\IEEEauthorblockN{Goran Miletić}
+\IEEEauthorblockA{\textcolor{draftgray}{Radna verzija, 28. oktobar 2026. Nije recenzirana.}}}
+
+\maketitle
+
+\begin{abstract}
+Šreder koji seče na trake pretvara stranicu u oko 45 uskih traka. Svaki rez prolazi kroz svaki red teksta, pa se na ivicama traka vide polovine slova. Ovde proučavamo kako se takve trake ponovo slažu, na primeru dokumenata srpskih organa vlasti, pisanih ćirilicom i latinicom. Za srpski nismo našli objavljene podatke ni rezultate. Posebno nas zanima upotreba u dokazne svrhe: tada nije dovoljno složiti stranicu, već treba znati i koliko se može verovati svakom spoju dve trake.
+
+Sakupili smo \nPages{} stvarnih stranica iz \nDocs{} javnih dokumenata, napisali program koji simulira šreder i skener, i na tako isečenim stranicama obučili neuronsku mrežu da prepoznaje trake koje se dodiruju. Tokom obučavanja mreža nije videla nijednu stvarno isečenu stranicu ni nijedan tekst na drugom jeziku; jedan stvarni skup koristili smo samo za podešavanje (kalibracija, pragovi). Ipak, na javnim skupovima stvarno isečenih portugalskih i engleskih dokumenata složi \dOne\% i \dTwo\% spojeva tačno, koliko i najbolji objavljeni sistemi (96,8\% i 95,4\%).
+
+Uz svaki spoj sistem daje i verovatnoću da je tačan. Te verovatnoće su kalibrisane, odnosno pouzdane: na skupovima koje sistem nije koristio za podešavanje, prosečno odstupanje je \eceTwo--\eceOne\%. Kada čovek proverava spojeve po razlici u oceni, od najnesigurnijih, za 99,9\% tačnih spojeva treba da proveri \revTripleSr--\revTripleOne\% spojeva. Posmatrane kao forenzički odnosi verodostojnosti, ocene spojeva su informativne ($C_{\mathrm{llr}}$ \fCllrOne--\fCllrSr{} bita); kada je alternativa druga traka iste stranice, precenjuju; kalibracija određena na jednom stvarnom skupu to ispravlja na drugima, ali ne i na simuliranim srpskim trakama, pa su potrebne probne trake sa istog šredera. Pored toga, sistem iz izmešane gomile sam razvrstava trake po stranicama i radi i na gomili od \pileStrips{} traka. Ako je papir štampan obostrano, poleđina svakoj traci daje još jednu ivicu: u simulaciji, kada istom mrežom ocenimo i poleđine, tačnost na celim testnim dokumentima raste sa \dxFront\% na \dxBoth\%, bez ponovnog obučavanja. Ograničenja navodimo jednako jasno: sve srpske trake su simulirane; tačnost pada na gomilama sa praznim trakama, koje ne nose nikakav trag, i još 1--4 poena među trakama sa mastilom kada se trake po izgledu razlikuju od onih iz obuke; pocepane i presavijene trake za sada ostaju uglavnom nerešene.
+\end{abstract}
+
+\section{Uvod}
+Institucije i danas uništavaju papirne spise šrederom. Kada je samo uništavanje sporno, na primer kada se mimo zakonskog postupka uništavaju spisi koji moraju da se čuvaju, njihovo ponovno sastavljanje je od javnog interesa. Šreder koji seče na trake ostavlja uske uspravne trake. Svaka traka sadrži deo svakog reda na stranici, pa svaki spoj dve trake nosi trag: polovine slova na jednoj traci nastavljaju se na drugoj.
+
+Najbolji poznati sistemi uče da ocenjuju koliko se dve ivice slažu i zatim traže najbolji redosled svih traka~\cite{paixao2020cvpr,paixao2018sib}. Za praktičnu upotrebu nedostaju tri stvari. Prvo, nijedan objavljeni rad ne obuhvata ćirilicu. Drugo, nijedan sistem ne daje pouzdanost pojedinačnih spojeva potvrđenu na stvarno isečenim skupovima koji nisu korišćeni za podešavanje, a od toga zavisi da li rekonstrukcija može da posluži kao dokaz i koliko čovek mora da proveri. Treće, većina radova ocenjuje sisteme na jednoj po jednoj stranici, sa čistim trakama, dok se u stvarnosti nalazi džak traka sa mnogo stranica, od kojih su neke okrenute naopako, a neke oštećene.
+
+Doprinosi ovog rada:
+\begin{enumerate}
+\item zbirka od \nPages{} stvarnih stranica srpskih organa (\nDocs{} dokumenata, \nPublishers{} izdavača) i program koji simulira šreder, skener i oštećenja traka;
+\item neuronska mreža obučena samo na simuliranim srpskim trakama, koja je na stvarno isečenim engleskim i portugalskim dokumentima jednako dobra kao najbolji objavljeni sistemi;
+\item kalibrisane verovatnoće za svaki spoj i procena koliko ljudske provere, po razlici u oceni, je potrebno za 99\% i 99,9\% tačnih spojeva;
+\item ocena spojeva alatima forenzičkog izveštavanja ($C_{\mathrm{llr}}$, Tipetovi grafikoni), koja pokazuje da su ocene informativne u odnosu na celu gomilu, ali da za pitanje „ista stranica“ precenjuju; kalibracija određena na D3 to ispravlja na D1 i D2, ali ne i na simuliranim srpskim trakama;
+\item razvrstavanje traka po stranicama grupisanjem (klasterovanjem), bez ikakvih oznaka, i način da se obrade i gomile od više hiljada traka;
+\item slaganje obostrano štampanih stranica: poleđina svake trake ocenjuje se istom mrežom, a usput se složi i stranica sa poleđine;
+\item zapisan protokol merenja, uz navedena odstupanja od njega, i otvoren prikaz onoga što još ne radi.
+\end{enumerate}
+
+\section{Srodni radovi}
+Prvi sistemi su poredili boje i piksele duž reza i slagali trake pohlepno, jednu po jednu~\cite{marques2009}. Kasnije su problem formulisali kao kombinatorni, i za trake i za unakrsno sečenje~\cite{prandtstetter2008,schauer2010}, a pojavili su se i naučeni lokalni atributi~\cite{richter2013}. Paixão i saradnici su najpre poredili oblike slova~\cite{paixao2018tifs}, zatim obučili konvolutivnu neuronsku mrežu na prozorima koji prelaze preko reza~\cite{paixao2018sib}, a potom model koji svaku ivicu predstavlja vektorskom reprezentacijom, pa se svi parovi porede brzo~\cite{paixao2020cvpr}; izmešane gomile sa više stranica rešavali su jednim zajedničkim redosledom~\cite{paixao2020pr}. Ispitivano je i poređenje reči pročitanih sa traka optičkim prepoznavanjem znakova (OCR)~\cite{liang2020}. Ranca i Murray su procenjivali verovatnoće da se dve ivice poklapaju i poredili ih sa stvarnom učestalošću na simuliranim unakrsno isečenim komadima: procene su bile pouzdane za male zagonetke, a sve lošije kako raste broj komada~\cite{ranca2013}. Jedan sistem preporučuje čoveku koje delove rešenja da proveri~\cite{paixao2022prl}. Nijedan od njih ne kalibriše ocene niti ih proverava na stvarno isečenim skupovima koji nisu korišćeni za podešavanje. Noviji sistem spaja samonadgledanu mrežu za ocenu parova sa tačnim rešavačem problema trgovačkog putnika i postiže 86,5\% na sopstvenim stvarno isečenim kineskim stranicama i 94,8\% na D2, ali po drugoj meri (jedan minus udeo pogrešno postavljenih traka)~\cite{wu2026}, a slaganje traka isprobano je i na pismu tana (jezik divehi)~\cite{shihab2024}. Rad o ćirilici nismo našli, ni na engleskom ni u regionalnoj literaturi. Kinesko državno takmičenje iz matematičkog modelovanja 2013. uključilo je i unakrsno isečene stranice štampane obostrano, ali radovi koje smo pročitali rešavaju jednostrani slučaj~\cite{zhang2016}; za trake i naučeno poređenje nismo našli rad koji koristi poleđinu.
+
+Najveći poduhvat u praksi je virtuelno sastavljanje dosijea koje je Štazi 1989. pocepao rukom, oko 600 miliona komada; sistem instituta Fraunhofer IPK poredi obrise, boju papira i rukopis~\cite{nickolay2015}. Takmičenje DARPA Shredder Challenge (2011) zadalo je pet zagonetki od unakrsno isečenih komada, koje su uglavnom rešavale grupe ljudi uz pomoć programa; iskustvo jednog takvog tima pokazalo je koliko je saradnja ranjiva na sabotažu~\cite{stefanovitch2014}. Nijedan od ovih radova ne daje pouzdanost pojedinačnih spojeva.
+
+U forenzičkim naukama nalaz se izražava kao odnos verodostojnosti (LR) za navedene tvrdnje~\cite{enfsi2015,iso21043}, a sistemi koji daju LR ocenjuju se cenom $C_{\mathrm{llr}}$ i Tipetovim (Tippett) grafikonima~\cite{brummer2006,morrison2011}. Stohastička pretraga sa pravilom prihvatanja po uzoru na MCMC primenjena je u forenzičkom sastavljanju unakrsno isečenih komada~\cite{dong2025}; ona uzorkuje da bi našla jedan dobar redosled, a mi uzorkujemo da bismo procenili koliko je verovatan svaki spoj. Okvir LR ovde primenjujemo na spojeve.
+
+Traženje redosleda traka je problem trgovačkog putnika: treba proći kroz sve trake tako da susedni parovi budu što bolji. Kada se ne zna koja strana trake je gornja, problem postaje nešto složeniji, ali se svodi na običan~\cite{noon1993}; rešavamo ga programom LKH~\cite{helsgaun2000}. Naučeni rešavači~\cite{mena2018,diffassemble2024} prikazani su za najviše oko 900 delova. Veliki jezički modeli koji vide slike i dalje loše čitaju isečene stranice~\cite{shredbench2026}. Pouzdanost procena merimo uobičajenim postupcima~\cite{guo2017}.
+
+\section{Podaci i protokol merenja}
+\textbf{Srpski dokumenti.} Prikupili smo javno objavljene PDF dokumente Narodne skupštine, Kancelarije za javne nabavke, ministarstava, jednog javnog preduzeća i osam opština i gradova (Tabela~\ref{tab:corpus}). Izostavili smo stranice sa podacima o privatnim licima, skenove bez teksta, tabele, zastarela kodiranja slova i stranice koje ponavljaju tekst neke druge. Stranice smo podelili po dokumentu: \nTrainPages{} stranica čini skup za obučavanje, a \nTestPages{} stranica iz \nTestDocs{} drugih dokumenata zamrznut test skup. Sedam testnih stranica gotovo je istovetno obrascima iz skupa za obučavanje, a svi izdavači iz test skupa javljaju se i u skupu za obučavanje; to otvoreno navodimo.
+
+\begin{table}[t]
+\centering
+\caption{Srpski dokumenti. Podela po dokumentu; test skup je zamrznut.}
+\label{tab:corpus}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Deo & Stranice & Ćirilica & Latinica \\
+\midrule
+Obučavanje & \nTrainPages & \nTrainCyr & \nTrainLat \\
+Test & \nTestPages & \nTestCyr & \nTestLat \\
+\midrule
+Ukupno (\nDocs{} dokumenata, \nPublishers{} izdavača) & \nPages & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Simulirani šreder.} Program iscrtava stranicu u rezoluciji 300\,dpi i seče je na uspravne trake široke 4--6\,mm. Oponaša ono što se vidi na pravim trakama: iscepana vlakna duž reza, otpalo i razmazano mastilo, uvijanje i savijanje trake, neravne krajeve, kao i skeniranje (blagi nagib, osvetljenje, boju, zamućenje, šum i kompresiju). Može da doda i oštećenja: nedostajuće, pocepane, presavijene i izgužvane trake, pečate, potpise, mrlje, fotokopirane dvojnike traka i strane komade. Za obučavanje koristimo i isti srpski tekst prelomljen drugim fontovima, u oba pisma. Program može da štampa i obostrano: na poleđini lista je druga stranica istog dokumenta (stranice se uparuju po redosledu datoteka, pa nisu uvek uzastopne), a skeniraju se obe strane svake trake. Dodatak~A prikazuje jednu testnu stranicu kroz simulator. Glavni test skup seče se sa uobičajenim podešavanjima; drugi, teži test skup koristi podešavanja koja se od njih razlikuju i do 1,6 puta.
+
+\textbf{Stvarno isečeni dokumenti.} Tri javna skupa sadrže stvarno mehanički isečene i skenirane stranice~\cite{paixao2020pr}: D1 (S-MARQUES, 60 portugalskih stranica, 1.370 traka), D2 (S-ISRI-OCR, 20 engleskih stranica, 505 traka) i D3 (S-CDIP, 100 poslovnih stranica, 2.292 trake). D2 i D3 isečeni su istim modelom šredera.
+
+\textbf{Protokol merenja.} Uloge skupova zapisali smo pre konačnih merenja. D3 je stvarni skup za podešavanje: na njemu se određuju kalibracija, temperatura i pragovi za stvarne trake; D1 i D2 su test skupovi; srpski rezultati dolaze sa zamrznutih testnih stranica. Kasnije dodati delovi podešeni su na simuliranim skupovima za podešavanje, napravljenim od stranica za obučavanje (težine i prag za poleđine, pravilo za strane komade). Model za konačna merenja biran je samo na sintetičkim validacionim stranicama. Protokol nije doslovno ispoštovan u tri stvari. Prvo, pravilo za redosled ljudske provere izmenjeno je pošto su sva pravila već bila isprobana na svim skupovima, uključujući i test skupove: izmena je zamenila prosek rangova (izabran na D3 za 99\% tačnosti) razlikom u oceni (izabranom za 99,9\% na D3 i na srpskom skupu simuliranom od stranica za obučavanje), koja je najbolja i na test skupovima; navodimo oba. Drugo, pravilo za prazne poleđine dodato je pošto su rezultati na test skupu pokazali da prazne poleđine unose šum; njegovi pragovi i težine strana zatim su određeni na skupu za podešavanje. Treće, ponovo obučene mreže ocenjivane su tokom razvoja i na test skupovima. Ocena sa procenjenom orijentacijom na D1--D3, navedena u protokolu, nije urađena.
+
+\textbf{Šta merimo.} Tačnost stranice je udeo tačnih susednih parova kada se stranica slaže sama za sebe, sa uspravnim trakama; usrednjavamo je po stranicama (prosek $\pm$ standardna devijacija), kao u objavljenim radovima. Za izmešane gomile merimo udeo pravih susednih parova koje sistem spoji i koliko se dobro trake razvrstaju po stranicama (prilagođeni Randov indeks, ARI). Pouzdanost verovatnoća merimo prosečnim odstupanjem predviđene od stvarne tačnosti (ECE), a obim provere udelom spojeva koje čovek mora da pregleda da bi dostigao zadatu tačnost. Tačnost prvog izbora je udeo traka čiji je pravi desni sused najbolje ocenjen, pre bilo kakvog slaganja; tačnost spojeva je udeo tačnih spojeva zbirno za sve stranice, pa duže stranice imaju veću težinu nego u tačnosti stranice. Odnose verodostojnosti ocenjujemo cenom $C_{\mathrm{llr}}$ (odeljak „Spojevi kao forenzički dokaz“).
+
+\section{Metod}
+\textbf{Kako se porede ivice.} Dve male konvolutivne neuronske mreže (EdgeNet) pretvaraju pojas širok 24\,px uz desnu ivicu jedne trake i uz levu ivicu druge u nizove vektorskih reprezentacija, po jednu na svaka 4\,px duž trake. Ocena para je zbir sličnosti tih reprezentacija, pri čemu se jedna traka sme pomeriti gore-dole do 160\,px, a delovi trake još malo, zbog istezanja papira:
+\begin{equation}
+S_{ij} = \max_{|s| \le s_{\max}} \sum_{g} \max_{|\delta| \le \sigma} \sum_{p \in g} \langle b_i[p],\, t_j[p+s+\delta] \rangle .
+\end{equation}
+Ovde su $b_i[p]$ i $t_j[p]$ reprezentacije desne ivice trake $i$ i leve ivice trake $j$ na položaju $p$, $s$ pomeranje cele trake (najviše $s_{\max} = 160$\,px), a $\delta$ dodatno pomeranje svakog dela $g$ od 128 položaja (najviše $\sigma = 16$\,px). Svaka traka se predstavi samo jednom, pa je poređenje svih parova brzo. Obučavanje ne traži ručno označene podatke (samonadgledano je): pravi susedi u simuliranim trakama su pozitivni primeri, a svi ostali parovi u paketu negativni; funkcija greške je kontrastna (InfoNCE~\cite{oord2018}). Obučavanje traje 56 minuta na jednom laptopu (Slika~\ref{fig:training}). Logistička regresija, obučena na simuliranim validacionim stranicama i na D3 (sa jednakom težinom), ocenu pretvara u logaritam odnosa verodostojnosti $\lambda_{ij}$ za tvrdnju „traka $j$ dolazi odmah posle $i$“; uz početnu verovatnoću za gomilu od $m$ traka to daje verovatnoću da su trake susedi.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{training.pdf}
+\caption{Obučavanje mreže na simuliranim srpskim trakama: (a) funkcija greške; (b) koliko često je pravi sused prvi izbor, na sintetičkim validacionim stranicama.}
+\label{fig:training}
+\end{figure}
+
+\textbf{Redosled.} Trake jedne stranice ili cele gomile ređamo tako da zbir ocena susednih parova bude najveći. To je problem trgovačkog putnika; isti postupak prirodno razdvaja i više stranica u jednoj gomili. Kada trake mogu biti okrenute naopako, svaka traka se posmatra u oba položaja, a program bira i redosled i položaj.
+
+\textbf{Velike gomile.} Poređenje svih parova raste sa kvadratom broja traka: za 10.000 traka nepoznate orijentacije to je 400 miliona parova. Zato radimo u dva koraka. Najpre grubo, brzo poređenje bira 48 najverovatnijih suseda za svaku traku (kratka lista). Zatim se tačna ocena računa samo za te parove.
+
+\textbf{Obostrano štampane stranice.} Kada se traka okrene kao list knjige, poleđina se čita normalno, ali leva i desna ivica zamene mesta. Zato poleđine iste stranice idu obrnutim redom: ako na licu traka $j$ dolazi odmah posle trake $i$, na poleđini $i$ dolazi odmah posle $j$. Ocene dve strane se sabiraju, svaka sa svojom težinom:
+\begin{equation}
+L^{\mathrm{obe}}_{ij} = w_l\,\lambda^{\mathrm{lice}}_{ij} + w_p\,\lambda^{\mathrm{poleđina}}_{ji} + \log\tfrac{\pi}{1-\pi},
+\end{equation}
+gde je $\pi = 1/(m-1)$ početna verovatnoća spoja za $m$ traka; ostatak postupka se ne menja. Težine su bitne: dve strane nisu nezavisni tragovi, jer su obe ivice trake nastale istim rezom, sa istom linijom cepanja, i skenirane su zajedno, pa bi običan zbir otprilike dvostruko precenio trag. Logistička regresija na posebnom skupu za podešavanje, simuliranom od celih dokumenata iz skupa za obučavanje, daje $w_l = \dxWf$ i $w_p = \dxWb$ (samo lice: \dxWalone). Prazna poleđina ne nosi trag, samo šum, pa ako je na bilo kojoj od dve poleđine manje od 0,1\% mastila, za par se koristi samo ocena lica, bez težine; mastilo se meri 16\,px dalje od ivica, jer zgnječena vlakna na rezu izgledaju kao mastilo. Obe vrednosti određene su na istom skupu za podešavanje. Pretpostavljamo da je svaka poleđina uparena sa svojim licem, kao što to radi skener koji skenira obe strane.
+
+\textbf{Koliko je spoj siguran.} Za svaku stranicu program isproba mnogo mogućih redosleda, sa nasumičnim zamenama, tako da bolji redosledi dolaze češće. Iz toga se za svaki spoj dobija verovatnoća da je tačan. Jedini podešeni parametar određen je na D3. Za ljudsku proveru spojevi jedne stranice ređaju se po tome koliko je ocena spoja bolja od najbolje druge mogućnosti, od najmanje razlike naviše (pravilo izabrano na skupovima za podešavanje); isto pravilo koristi se i za veliku gomilu, a u poređenju obostrano štampanih gomila spojevi se ređaju po kalibrisanoj verovatnoći.
+
+\textbf{Razvrstavanje po stranicama.} Svaka traka jedne stranice preseca iste redove teksta, pa raspored mastila duž trake predstavlja otisak te stranice. Trake sa sličnim otiscima program razvrstava u stranice hijerarhijskim grupisanjem: spajaju se grupe čiji su prosečni otisci (ponderisani širinom) dovoljno slični, i to samo dok spojena grupa staje na jednu stranicu. Širina stranice je A4 za srpske skupove, a za D1--D3 srednja širina stranice iz stvarne podele. Tek zatim se svaka stranica slaže posebno.
+
+\textbf{Ocena tekstom.} Tekst pročitan optičkim prepoznavanjem znakova~\cite{smith2007} preko kandidata za spoj ocenjujemo jezičkim modelom. Srpski tekst ocenjuje mali srpski model (JeRTeh Vrabac~\cite{vrabac}) koji radi lokalno, na samom računaru; na engleskim i portugalskim skupovima D1--D3 koristimo model Qwen3-0.6B-Base i prepoznavanje znakova za engleski.
+
+\section{Rezultati}
+\textbf{Poređenje sa najboljim sistemima.} Tabela~\ref{tab:sota} koristi isti način merenja kao objavljeni radovi. Iako je obučena samo na simuliranim srpskim trakama, mreža postiže \dOne\% na D1 i \dTwo\% na D2, a najbolji objavljeni rezultati su 96,8\% i 95,4\%. Upoređivanje stranicu po stranicu, sa preslikavanjem traka pri testiranju (\hhOne\% i \hhTwo\%), ne pokazuje značajnu razliku od najboljih objavljenih rezultata po percentilnom bootstrap intervalu: \hhPubOne{} poena na D1 (interval poverenja od 95\%: [\hhPubOneCI]) i \hhPubTwo{} na D2 ([\hhPubTwoCI]). Na D2 je rezultat granični, u našu korist (BCa interval, [\hhBcaTwo], ne sadrži nulu). Testovi su sa verovatnoćom od 80\% mogli da otkriju samo razlike od oko 2 (D1) i 4 (D2) poena. Objavljeni model iz rada CVPR~2020, pokrenut po našem protokolu, postiže \hhReOne\% na D1 i \hhReTwo\% na D2, a na simuliranim srpskim testnim stranicama \hhReSr\%, prema \hhOursSr\% za naš sistem. Zato ne tvrdimo da smo bolji, već da smo jednako dobri, i to na drugom jeziku i pismu. Glavni brojevi su za jedno obučavanje, bez preslikavanja traka pri testiranju. Preko tri nezavisna obučavanja, uz preslikavanje i kalibraciju podešenu za svako obučavanje, proseci su \dOneSeeds{} i \dTwoSeeds{} (D3: \dThreeSeeds; srpski skup: \srFourSeeds), pa rezultat ne zavisi od srećnog izbora početnih vrednosti. Ista grupa objavila je i tačnost kada se sve trake jednog skupa slažu kao jedna izmešana gomila: 94,8--97,1\% na D1 i 95,2--97,2\% na D2~\cite{paixao2020cvpr,paixao2023}; mereno na isti način, naši rezultati su \cmpMixOneNo\% i \cmpMixTwoNo\% (sa preslikavanjem traka \cmpMixOne\% i \cmpMixTwo\%).
+
+\begin{table}[t]
+\centering
+\caption{Tačnost na stvarno isečenim stranicama (\%). Objavljeno: kako je navedeno u radovima. Ponovo pokrenut: objavljeni model iz rada CVPR~2020 po našem protokolu. Jedno obučavanje: prosek $\pm$ sd po stranicama. Tri obučavanja: prosek $\pm$ sd između obučavanja, uz preslikavanje traka pri testiranju i kalibraciju podešenu za svako obučavanje.}
+\label{tab:sota}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metod & D1 (portugalski) & D2 (engleski) \\
+\midrule
+Marques i Freitas~\cite{marques2009} & 29,2 & \phantom{0}8,1 \\
+Paixão i sar., oblici slova~\cite{paixao2018tifs} & 71,9 & 83,8 \\
+Paixão i sar., konvolutivna mreža~\cite{paixao2018sib} & 96,8 & 94,8 \\
+Paixão i sar., učenje metrike~\cite{paixao2020cvpr} & 93,1 & 95,4 \\
+Paixão i sar., učenje metrike, ponovo pokrenut & \hhReOne & \hhReTwo \\
+\midrule
+Naš sistem, jedno obučavanje & \dOne{} $\pm$ \dOneSd & \dTwo{} $\pm$ \dTwoSd \\
+Naš sistem, tri obučavanja & \dOneSeeds & \dTwoSeeds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Način slaganja.} Tabela~\ref{tab:solver} poredi načine slaganja na istim ocenama. Traženje najboljeg ukupnog redosleda (TSP) svuda je najbolje, a najviše pomaže tamo gde su ocene najslabije (na D3, 3,7 poena više od pohlepnog slaganja, traku po traku). Na simuliranim srpskim testnim stranicama tačnost je \srFour\% za trake od 4\,mm i \srFive\% za trake od 5,8\,mm; bez sedam testnih stranica koje su gotovo istovetne obrascima iz skupa za obučavanje, \srFourNoDup\% za 4\,mm. Slika~\ref{fig:curve} pokazuje koliko dobre moraju biti ocene: na simuliranim ocenama, da bi u izmešanoj gomili 95\% spojeva bilo tačno, pravi sused mora biti prvi izbor u oko 97\% slučajeva, a naše naučene ocene su bolje od te krive (D2: prvi izbor \topTwoLearned\%, tačni susedi \nbTwoLearned\%); linija pohlepnog algoritma je na tim simuliranim ocenama iznad TSP-a, ali ih ne koristimo za poređenje algoritama.
+
+\begin{table}[t]
+\centering
+\caption{Načini slaganja na istim ocenama. Prvi izbor: tačnost prvog izbora pre slaganja (\%). Ostale kolone: tačnost stranice (\%) i, u zagradi, udeo savršeno složenih stranica (\%). SR: simulirane srpske testne stranice. Primeri su u Dodatku~B.}
+\label{tab:solver}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Skup & prvi izbor & pohlepno & Sinkhorn & TSP \\
+\midrule
+D1 (test) & 97,7 & 97,3 (53) & 96,5 (30) & \textbf{97,4} (53) \\
+D2 (test) & 94,4 & 95,0 (60) & 94,6 (40) & \textbf{96,7} (75) \\
+D3 (podešavanje) & 85,1 & 88,2 (42) & 89,1 (16) & \textbf{91,9} (62) \\
+SR 4\,mm & 91,5 & 92,8 (54) & 92,9 (42) & \textbf{93,5} (56) \\
+SR 5,8\,mm & 91,9 & 93,2 (53) & 92,8 (41) & \textbf{93,3} (53) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{solver_curve.pdf}
+\caption{Tačnost spojeva u izmešanoj gomili u zavisnosti od kvaliteta ocena. Linije: sintetičke ocene; tačke: naši skupovi.}
+\label{fig:curve}
+\end{figure}
+
+\textbf{Kalibracija i provera.} Sa temperaturom $T{=}0{,}5$ izabranom na D3, verovatnoće spojeva su kalibrisane i na skupovima koji nisu korišćeni za podešavanje (Slika~\ref{fig:rel}, Tabela~\ref{tab:review}): kada program kaže 90\%, tačno je otprilike 90\% takvih spojeva. Na simuliranim srpskim trakama ECE je \eceSrFour\% (4\,mm) i \eceSrFive\% (5,8\,mm). Da bi 99,9\% spojeva bilo tačno, čovek treba da proveri \revTripleOne\% spojeva na D1, \revTripleTwo\% na D2 i \revTripleSr\% na srpskom skupu, a za 99\% dovoljno je \revNineTwo--\revNineOne\%. Prvo izabrano pravilo, prosek rangova, za 99,9\% traži \raTripleOne\%, \raTripleTwo\% i \raTripleSr\%. Na ovim skupovima cilj od 99,9\% ostavlja neproverena najviše 1 (D1), 0 (D2) i 2 (SR) pogrešna spoja, pa svaki udeo zavisi od mesta jednog od poslednjih pogrešnih spojeva i nije precizan; na D2 jednak je trudu da se nađu sve greške (Tabela~\ref{tab:review}, poslednja kolona). Redosled samo po verovatnoći je loš, jer je većina verovatnoća blizu jedan. Ako se umesto toga unapred odredi koliko se proverava, provera četvrtine najnesigurnijih spojeva pronalazi \hitlOne\% grešaka na D1 i \hitlTwo\% na D2. Na D3, gde je sistem iz~\cite{paixao2022prl} uz istu količinu provere uklonio oko 40\% grešaka svog rešenja, pronalazi \hitlCaught\% i podiže tačnost sa \hitlFrom\% na \hitlTo\%; uslovi se razlikuju, jer mi proveravamo stranice složene jednu po jednu, a oni jedno rešenje cele zbirke, a D3 je i deo skupa na kome je naše pravilo izabrano.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\columnwidth]{reliability.pdf}
+\caption{Predviđena i stvarna tačnost spojeva na skupovima koji nisu korišćeni za podešavanje.}
+\label{fig:rel}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Kalibracija i obim provere. Tačnost: tačni spojevi zbirno za sve stranice (\%). ECE: prosečno odstupanje predviđene od stvarne tačnosti (\%). Poslednje dve kolone: udeo spojeva (\%) koje čovek mora da proveri, počev od najmanje razlike u oceni, za navedenu tačnost.}
+\label{tab:review}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Skup & Tačnost & ECE & 99\% & 99,9\% & 100\% \\
+\midrule
+D1 (test) & 97,6 & \eceOne & \revNineOne & \revTripleOne & \revAllOne \\
+D2 (test) & 96,7 & \eceTwo & \phantom{0}\revNineTwo & \revTripleTwo & \revAllTwo \\
+SR 4\,mm (test) & 93,1 & \eceSrFour & \revNineSr & \revTripleSr & \revAllSr \\
+D3 (podešavanje) & 91,7 & 3,2 & 32,3 & 92,8 & 94,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Trake drugačijeg izgleda i trake okrenute naopako.} Drugi srpski test skup isečen je sa podešavanjima koja se razlikuju od onih iz obučavanja, sa zadržanim praznim trakama sa margina i sa polovinom traka okrenutih naopako (Tabela~\ref{tab:robust}). Pravi sused je tada prvi izbor u \offTop\% slučajeva umesto \cenTop\%. Najveći deo pada potiče od praznih traka koje ovaj skup zadržava (\offBlank{} od \offStrips, od toga \offBlankMargin{} sa margina), a koje ne nose nikakav trag: bez spojeva praznih traka sa margina pravi sused je prvi izbor u \offTopNoMargin\% slučajeva, a među trakama sa mastilom u \offTopInk\%, prema \cenTopInk\% na glavnom skupu. Kada je poznato koja strana trake je gornja, tačnost stranice je \offGiven\% na svim trakama, a na trakama sa mastilom \offGivenInk\% prema \cenGivenInk\% na glavnom skupu, a kada nije, \offUnknown\% (smer čitanja cele stranice određuje se tek ocenom tekstom). Naopake trake, dakle, gotovo ne smetaju; najveći deo gubitka dolazi od praznih traka, a među trakama sa mastilom drugačiji izgled traka odnosi \offTopInkGap{} poena prvog izbora, ali samo \offGivenInkGap{} poena tačnosti stranice, kada se susedima smatraju samo trake sa mastilom koje se na stranici dodiruju. Pri tome verovatnoće više nisu pouzdane (ECE \offEce\%), pa za 99,9\% treba proveriti \offRevTriple\% spojeva. Glavni otvoreni problemi su prazne trake i ponovno podešavanje verovatnoća za svaki šreder.
+
+\textbf{Oštećenja.} Na oštećenoj verziji tog skupa tačno je \dmgNb\% spojeva, a među neoštećenim parovima \dmgClean\% (Tabela~\ref{tab:robust}). Spojevi ispod pečata i potpisa tačni su češće od neoštećenih (\dmgStamp\% i \dmgSign\% prema \dmgClean\%), verovatno zato što padaju na delove sa mastilom; gužvanje i nabori malo smanjuju tačnost. Presavijene (\dmgFold\%) i pocepane trake (\dmgTorn\%), kao i spojevi preko nedostajuće trake (\dmgMissing\%), za sada ostaju uglavnom nerešeni, a \dmgJunk\% stranih komada spojeno je sa pravim trakama. Mreža ponovo obučena na raznovrsnijim i oštećenim simulacijama nije poboljšala skup za podešavanje (\vTwoDev\% obučena iznova, \vTwoFtDev\% doobučena, prema \vOneDev\% za prvobitnu), mada doobučena mreža malo popravlja ovu oštećenu gomilu (\vTwoFtDmg\% prema \lrNb\%, uz traženje položaja duž cele trake opisano niže).\par\textbf{Traženje duž cele trake i strani komadi.} Pocepani komadi mogu biti pomereni više od 160\,px, pa za kratke komade tražimo položaj duž cele druge trake: pocepane trake tada su tačne u \lrTorn\%, presavijene u \lrFold\% slučajeva, a cela gomila u \lrNb\%; pocepani komadi i dalje su daleko od rešenih. Pravilo za strane komade, podešeno na posebnom oštećenom skupu (jako obojen papir, ili kratak komad bez sigurnog spoja), izdvaja \jrCaught{} od \jrJunkN{} stranih komada pre slaganja, a pogrešno izdvoji \jrReal\% pravih traka; strani komadi su tada spojeni sa pravim trakama u \jrJunk\% slučajeva umesto \dmgJunk\%.
+
+\textbf{Obostrano štampane stranice.} Simulirali smo obostranu štampu \nTestDocs{} testnih dokumenata, tako da su na licu i poleđini lista dve stranice istog dokumenta, i isekli ih po objavljenom protokolu (ukupno listova: \dxSheets; sa odštampanom poleđinom: \dxPrinted; Tabela~\ref{tab:duplex}). To su sve stranice testnih dokumenata, izostavljene iz obučavanja kao i \nTestPages{} zamrznutih testnih stranica, koje su među njima. Kada se dodaju poleđine, tačnost raste sa \dxFront\% na \dxBoth\% (95\% interval dobitka [\dxDocLo, \dxDocHi] kada se uzorkuju celi dokumenti, jer listovi istog dokumenta imaju sličan prelom; Wilcoxon po dokumentima $p<0{,}001$, bolje složenih dokumenata \dxDocBetter, lošije \dxDocWorse): broj bolje složenih listova je \dxBetter, lošije složenih \dxWorse, a savršeno složenih \dxPerfBoth{} umesto \dxPerfFront. Listovi sa praznom poleđinom ne menjaju se, kako je i zamišljeno. Na prvobitnih \nTestPages{} testnih stranica, gde samo 19 od 40 listova ima odštampanu poleđinu, tačnost tih listova raste sa \dxSmallFront\% na \dxSmallBoth\% ($p{=}0{,}055$; 6 bolje, 2 lošije). Za 99,9\% tačnosti treba proveriti \dxRevBoth\% spojeva umesto \dxRevFront\%, a cena $C_{\mathrm{llr}}$ pada sa \dxCllrFront{} na \dxCllrBoth{} bita. Sa običnim zbirom umesto težina tačnost je ista, ali \fDxStrongSum\% pogrešnih parova dobija snažno zavaravajući LR veći od 100, prema \fDxStrongW\% sa težinama (samo lice: \fDxStrongF\%). Svaka rekonstrukcija daje i stranicu sa poleđine, gde god je odštampana, sa istom tačnošću.
+
+\begin{table}[t]
+\centering
+\caption{Obostrano štampane stranice, simulirano: celi testni dokumenti (ukupno listova: \dxSheets), ista mreža, samo lice prema obe strane. Savršeno složeni listovi: broj. Provera: udeo spojeva koje treba proveriti za 99,9\% tačnosti u izmešanoj gomili, po kalibrisanoj verovatnoći; $C_{\mathrm{llr}}$ za sve parove u gomili, u bitima.}
+\label{tab:duplex}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Samo lice & Obe strane \\
+\midrule
+Tačnost stranice (\%) & \dxFront & \dxBoth \\
+\quad listovi sa odštampanom poleđinom (\dxPrinted) & \dxPrFront & \dxPrBoth \\
+Savršeno složeni listovi (od \dxSheets) & \dxPerfFront & \dxPerfBoth \\
+Tačan prvi izbor (\%) & \dxTopFront & \dxTopBoth \\
+Tačni spojevi u gomili (\%) & \dxNbFront & \dxNbBoth \\
+$C_{\mathrm{llr}}$ (biti) & \dxCllrFront & \dxCllrBoth \\
+Provera za 99,9\% (\%) & \dxRevFront & \dxRevBoth \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Teži srpski skup (59 stranica). Gore: tačnost stranice. Dole: tačni spojevi u izmešanoj gomili po vrsti oštećenja (\%).}
+\label{tab:robust}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Pravi sused prvi izbor, \% (uobičajeno: \cenTop) & \offTop \\
+\quad među trakama sa mastilom (glavni skup: \cenTopInk) & \offTopInk \\
+Stranica, orijentacija poznata / nepoznata & \offGiven{} / \offUnknown \\
+\quad orijentacija poznata, samo trake sa mastilom (glavni skup: \cenGivenInk) & \offGivenInk \\
+Pohlepno slaganje, orijentacija nepoznata & \offGreedy \\
+\midrule
+Oštećena gomila, svi spojevi & \dmgNb \\
+\quad neoštećeni parovi & \dmgClean \\
+\quad pečat / potpis & \dmgStamp{} / \dmgSign \\
+\quad gužvanje / nabor & \dmgWrinkle{} / \dmgCrease \\
+\quad presavijena / pocepana / preko nedostajuće & \dmgFold{} / \dmgTorn{} / \dmgMissing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Spojevi kao forenzički dokaz.} LR spojeva su informativni u odnosu na celu gomilu, ali precenjuju kada je alternativa druga traka iste stranice; kalibracija određena na D3 to ispravlja na D1 i D2, ali ne i na srpskim trakama. Forenzički izveštaj navodi odnos verodostojnosti (LR) za par tvrdnji~\cite{enfsi2015,iso21043}. Za spoj su to H1 „traka $j$ dolazi odmah posle $i$“ i H2 „ne dolazi“, a LR je $e^{\lambda_{ij}}$. Ocenjujemo ga kao što se ocenjuju forenzički sistemi~\cite{brummer2006,morrison2011}: cenom $C_{\mathrm{llr}}$ (0 bita je savršeno, 1 bit znači da LR ne govori ništa), njenim minimumom posle najbolje monotone kalibracije ($C_{\mathrm{llr}}^{\min}$, koji meri samo razlikovanje), udelom zavaravajućih LR i Tipetovim grafikonima (Tabela~\ref{tab:forensic}, Sl.~\ref{fig:tippett}). U odnosu na sve druge trake u gomili, LR su informativni, uz malu cenu: $C_{\mathrm{llr}}$ je \fCllrOne{} na D1, \fCllrTwo{} na D2 i \fCllrSr{} na srpskom skupu, s tim što na D2 veći deo te male cene otpada na kalibraciju ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin). Ali tvrdnja je bitna. Ako H2 obuhvata samo druge trake iste stranice, što je pitanje pred veštakom kada je stranica već složena, isti LR precenjuju: \fPageMisOne\% (D1) i \fPageMisTwo\% (D2) pogrešnih parova sa iste stranice dobija LR $>1$, a $C_{\mathrm{llr}}$ je \fPageOne{} i \fPageTwo{} (D3: \fPageThree, gore nego da se ne kaže ništa), iako razlikovanje ostaje dobro. Linearna kalibracija za tu tvrdnju, određena samo na D3, prenosi se na D1 i D2: $C_{\mathrm{llr}}$ \fRecOne{} na D1 i \fRecTwo{} na D2; na D1 \fRecMisHOne\% pravih spojeva dobija LR $<1$, a \fRecMisLOne\% pogrešnih parova LR $>1$. Na srpske trake se ne prenosi: uklanja većinu pogrešnih parova sa LR $>1$ (sa \fSrHTwoRaw\% na \fSrHTwoRec\%), ali mnoge prave spojeve gura ispod LR $=1$ (sa \fSrHOneRaw\% na \fRecMisHSr\%), a to su rezovi kroz prazne delove ili redak tekst; među srpskim skupovima najmanju cenu daju obe strane obostrano štampanih listova (\fRecDxB). Pouka je forenzička: LR je kalibrisan za navedenu tvrdnju i populaciju, i mora se ponovo kalibrisati kada se bilo šta od toga promeni.
+
+\begin{table}[t]
+\centering
+\caption{Spojevi kao forenzički dokaz: $C_{\mathrm{llr}}$ (biti) za LR spojeva i $C_{\mathrm{llr}}^{\min}$ posle najbolje monotone kalibracije. Gomila: H2 je bilo koja druga traka; ista stranica: H2 je druga traka iste stranice, uz kalibraciju određenu na D3.}
+\label{tab:forensic}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Gomila} & \multicolumn{2}{c}{Ista stranica} \\
+Skup & $C_{\mathrm{llr}}$ & min & $C_{\mathrm{llr}}$ & min \\
+\midrule
+D1 (test) & \fCllrOne & \fCllrOneMin & \fRecOne & \fRecMinOne \\
+D2 (test) & \fCllrTwo & \fCllrTwoMin & \fRecTwo & \fRecMinTwo \\
+SR 4\,mm & \fCllrSr & \fCllrSrMin & \fRecSr & \fRecMinSr \\
+SR obostrano, lice & \dxCllrFront & 0{,}061 & \fRecDxF & \fRecMinDxF \\
+SR obostrano, obe strane & \dxCllrBoth & 0{,}032 & \fRecDxB & \fRecMinDxB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{tippett.pdf}
+\caption{Tipetovi grafikoni LR spojeva za tvrdnju „ista stranica“ (kalibracija sa D3): udeo pravih spojeva (H1, puna linija) i pogrešnih parova sa iste stranice (H2, isprekidana) čiji je LR najmanje $x$.}
+\label{fig:tippett}
+\end{figure}
+
+\textbf{Razvrstavanje po stranicama.} Bez razvrstavanja, izmešane gomile spajaju različite stranice preko praznih margina. Grupisanje po otiscima redova, sa pragom izabranim na D3, podiže slaganje sa stvarnom podelom na stranice (ARI) sa \ariOneFrom{} na \ariOneTo{} na D1, sa \ariTwoFrom{} na \ariTwoTo{} na D2 i sa \ariSrFrom{} na \ariSrTo{} na srpskom skupu, a tačnost spojeva za 4--8 poena. Na težem skupu otisci su slabiji (ARI 0,60).
+
+\textbf{Radni opseg.} Slika~\ref{fig:usability} menja uslove jedan po jedan na srpskom testnom materijalu, sa modelom iz prvog obučavanja, preslikavanjem traka pri testiranju i bez novog podešavanja (kao u redu za tri obučavanja u Tabeli~\ref{tab:sota}; tačnost na 4\,mm je tada \uBase\%). Tačnost se drži od slova veličine 8\,pt naviše (\uFontEight\% na 8\,pt, najmanje \uFontHi\% od 9\,pt; \uFontSeven\% na 7\,pt) i od traka širine 3\,mm naviše (\uWidthThree\% na 3\,mm, \uWidthEight\% na 8\,mm), a pada na 2\,mm (\uWidthTwo\%), gde ivica preseca premalo svakog slova. JPEG kvalitet do 15 menja tačnost za manje od jednog poena. Ponovno čuvanje komada u JPEG formatu smanjuje tačnost za oko tri poena (\uResaved\% prema \uBase\% za iste komade kakvi su skenirani), pa grafikoni za rezoluciju i JPEG počinju niže. Manja rezolucija zatim vraća tačnost, do \uDpiLo\% na 100\,dpi, verovatno zato što smanjenje rezolucije uklanja šum kompresije.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{usability.pdf}
+\caption{Tačnost po stranici kada se menja jedan uslov, a ostali su kao u srpskom skupu od 4\,mm. Veličina slova: 10 stranica test teksta po veličini, Times New Roman; širina trake: \nTestPages{} testnih stranica; rezolucija i JPEG kvalitet: njihovi komadi od 4\,mm, pogoršani posle skeniranja. Tačka za 2\,mm (\uWidthTwo\%) je ispod ose i označena je sa $\blacktriangledown$.}
+\label{fig:usability}
+\end{figure}
+
+\textbf{Velike gomile.} Na 3.212 traka težeg skupa dvokoračno poređenje daje iste ocene kao poređenje svih parova (korelacija 1,000) i istu tačnost prvog izbora (\slTopSparse\% prema \slTopDense\%), a računa \slPairs{} miliona parova umesto \slDense{} miliona; kratka lista od 48 kandidata sadrži pravog suseda za \slRecall\% spojeva, prema \slCeil\% za 48 najboljih po tačnoj oceni. Gomila od \pileStrips{} traka iz \pileDocs{} testnih dokumenata (ukupno stranica: \pilePages), sa praznim trakama i polovinom traka okrenutih naopako, obrađuje se za \pileMinutes{} minuta na laptopu. Od toga je \pileBlank{} praznih traka (\pileBlankMargin{} sa margina), koje se izdvajaju. Među trakama sa tekstom, kratka lista sadrži pravog suseda u \pileRecall\% slučajeva, pravi sused je prvi izbor u \pileTopInk\%, a pronađeno je \pileNbInk\% pravih spojeva (\pileNb\% ako se računaju i prazne trake). Spojevi koje program napravi tačni su u \pilePrec\% slučajeva, a za 99,9\% tačnosti čovek treba da proveri \pileRevTriple\% njih, po razlici u oceni (za 99\%: \pileRevNine\%). Prazne trake ostaju kao zasebni komadi, pa je razvrstavanje po stranicama slabije (ARI \pileAri) i nijedna stranica ne izlazi kao jedan komad.
+
+\textbf{Ocena tekstom.} Na čistim redovima iz PDF dokumenata srpskih organa jezički model u \lmPair\% od 400 slučajeva razlikuje pravi red od reda u koji je umetnut komad drugog reda širine trake, a pravi sledeći red među 20 kandidata pogodi u \lmNext\% slučajeva (Qwen3-0.6B: \lmQwen\%). Na stvarnim trakama, ponovno čitanje šest najnesigurnijih spojeva po stranici modelom Qwen3 (težina određena na D3) podiže tačnost na prvih 50 stranica D3 sa \txtFrom\% na \txtTo\% (test znakova, $p{=}0{,}008$), ali ne menja značajno nijedan od skupova koji nisu korišćeni za podešavanje i ne pomaže na simuliranim srpskim trakama. Tekst pomaže tamo gde su ivice slabe; gde su jake, nema mnogo šta da popravi.
+
+\section{Diskusija}
+Za dokaznu upotrebu rezultat nije sama stranica, već stranica i spisak spojeva koje treba potvrditi, svaki sa odnosom verodostojnosti za jasno navedenu tvrdnju. Iz rezultata slede tri pouke. Prvo, kalibracija verovatnoća prenosi se sa jednog stvarnog skupa na drugi, ali nije uspela (ECE \offEce\%) na simuliranom skupu koji istovremeno menja podešavanja šredera, orijentaciju i prazne trake; zato je za svaki šreder i skener treba ponovo podesiti na probnim trakama. Drugo, nije dovoljno proveriti po nekoliko spojeva na svakoj stranici, jer je program u neke pogrešne spojeve vrlo siguran; provera treba da prati redosled za celu gomilu. Udeli provere koje navodimo izmereni su u odnosu na stvarni redosled; koliko proveravati bez njega, na primer dok očekivani broj preostalih pogrešnih spojeva ne padne ispod zadate granice, još nije provereno. Treće, preostale greške su tamo gde trake nose malo traga: na praznim marginama, u retkom tekstu i kod oštećenja koja kriju ivice. Više tragova po spoju pomaže više od bolje mreže za iste tragove: mreže ponovo obučene na raznovrsnijim i oštećenim trakama bile su lošije na skupu za podešavanje i tek malo bolje na oštećenim trakama, dok je poleđina, gde je odštampana, uklonila oko polovinu preostalih grešaka. Zato kod obostrano štampanog materijala treba skenirati obe strane svake trake.
+
+\section{Ograničenja}
+Sve srpske trake su simulirane. Teško je čak i izmeriti koliko su simulirane trake slične pravim: jednostavni klasifikatori savršeno razlikuju i dva \emph{stvarna} skupa, D2 i D3, zbog razlika u skeneru. Konvolutivna mreža na isečcima ivica razlikuje simulirane od stvarnih traka iz D3 sa AUC \aucSim{} [\aucSimLo; \aucSimHi] (gde je 0,5 nasumično pogađanje), a stvarne D2 od D3 sa \aucReal. Srpski test skup je mali (\nTestPages{} stranica, od toga \nTestLat{} latinicom) i deli izdavače sa skupom za obučavanje. Test skupovi su tokom razvoja ocenjivani više puta (Protokol merenja), a nepoznata orijentacija proverena je samo na simuliranim trakama. Rezultati za obostrano štampane stranice su simulirani; pretpostavljaju da je svaka poleđina tačno uparena sa svojim licem, a težine dve strane određene su na simuliranim trakama i za stvarne mogu biti drugačije. Uparivanje stvarnih skenova po obliku trake još nije urađeno. D2 i D3 potiču sa istog modela šredera. Šrederi koji seku na sitne komade, kao i spaljen ili u kašu pretvoren papir, van su obima ovog rada.
+
+\section{Etika i moguća zloupotreba}
+Sistem može da složi bilo čiji isečen papir. Objavljujemo kod, podešavanja simulatora i spiskove izvora, ali ne i dokumente ni rekonstrukcije. Stranice sa podacima o privatnim licima izostavljene su. Preporučujemo da svaka rekonstrukcija upotrebljena kao dokaz za svaki spoj sadrži odnos verodostojnosti za navedene tvrdnje i podatke korišćene za kalibraciju, ljudsku proveru spojeva po redosledu koji daje sistem i zapisnik o tome ko je i kada rukovao fizičkim trakama, kao i da se ne pokušava rekonstrukcija nezakonito pribavljenog materijala.
+
+\section{Ponovljivost}
+Protokol merenja, sa izmenom, zapisan je u repozitorijumu pre konačnih merenja. Brojevi u tekstu čitaju se iz datoteka sa rezultatima navedenih u izvoru (nekoliko vrednosti u tabelama prepisano je iz njih ručno), a slike generišu skripte iz tih datoteka. Sve je izvršeno na jednom laptopu Apple M5 Pro (48\,GB). Zbirka dokumenata se deli kao spisak javnih adresa sa brojevima stranica i kontrolnim zbirovima, jer neki izvori ne dozvoljavaju ponovno objavljivanje.
+
+\section{Zaključak}
+Mala neuronska mreža obučena samo na simuliranim srpskim trakama slaže stvarno isečene dokumente na drugim jezicima jednako dobro kao najbolji objavljeni sistemi. Uz svaki spoj daje i kalibrisanu verovatnoću, a redosled po razlici u ocenama omogućava da čovek, proverom \revTripleSr--\revTripleOne\% spojeva, dostigne 99,9\% tačnih spojeva. Trake iz izmešane gomile razvrstava po stranicama, a radi i na gomilama od deset hiljada traka. U simulaciji obostrano štampanih stranica poleđina daje dodatni trag za svaki spoj i vraća i drugu stranicu. Sledeći koraci su stvarno isečeni srpski dokumenti štampani obostrano, uparivanje poleđina sa licem po obliku trake, podešavanje za svaki šreder posebno i bolje slaganje pocepanih traka.
+
+\section*{Upotreba alata veštačke inteligencije}
+Kod, eksperimenti i nacrti ovog rada nastali su uz pomoć AI asistenta za programiranje (Claude, Anthropic). Autor je pregledao metode, rezultate i tekst i za njih preuzima odgovornost.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{marques2009} M.~A.~O. Marques and C.~O.~A. Freitas, ``Reconstructing strip-shredded documents using color as feature matching,'' in \emph{Proc. ACM SAC}, 2009.
+\bibitem{prandtstetter2008} M.~Prandtstetter and G.~R. Raidl, ``Combining forces to reconstruct strip shredded text documents,'' in \emph{Hybrid Metaheuristics}, 2008.
+\bibitem{schauer2010} C.~Schauer, M.~Prandtstetter, and G.~R. Raidl, ``A memetic algorithm for reconstructing cross-cut shredded text documents,'' in \emph{Hybrid Metaheuristics}, 2010.
+\bibitem{richter2013} F.~Richter, C.~X. Ries, N.~Cebron, and R.~Lienhart, ``Learning to reassemble shredded documents,'' \emph{IEEE Trans. Multimedia}, 2013.
+\bibitem{nickolay2015} B.~Nickolay, J.~Schneider, H.~Zoberbier, „Technologia i możliwe zastosowania zautomatyzowanej wirtualnej rekonstrukcji podartych akt Stasi (ePuzzler)“, \emph{Przegląd Archiwalny Instytutu Pamięci Narodowej}, no.~8, pp.~109--136, 2015 (na poljskom).
+\bibitem{stefanovitch2014} N.~Stefanovitch, A.~Alshamsi, M.~Cebrian, I.~Rahwan, ``Error and attack tolerance of collective problem solving: the DARPA Shredder Challenge,'' \emph{EPJ Data Science}, vol.~3, art.~13, 2014.
+\bibitem{enfsi2015} ENFSI, \emph{ENFSI Guideline for Evaluative Reporting in Forensic Science}, v3.0, 2015.
+\bibitem{iso21043} ISO 21043-4:2025, \emph{Forensic sciences --- Part 4: Interpretation}, 2025.
+\bibitem{brummer2006} N.~Brümmer, J.~du Preez, ``Application-independent evaluation of speaker detection,'' \emph{Computer Speech \& Language}, vol.~20, no.~2--3, pp.~230--275, 2006.
+\bibitem{morrison2011} G.~S.~Morrison, ``Measuring the validity and reliability of forensic likelihood-ratio systems,'' \emph{Science \& Justice}, vol.~51, no.~3, pp.~91--98, 2011.
+\bibitem{paixao2018tifs} T.~M. Paix\~ao \emph{et al.}, ``Exploring character shapes for unsupervised reconstruction of strip-shredded text documents,'' \emph{IEEE Trans. Inf. Forensics Security}, 2018.
+\bibitem{paixao2018sib} T.~M. Paix\~ao \emph{et al.}, ``A deep learning-based compatibility score for reconstruction of strip shredded text documents,'' in \emph{Proc. SIBGRAPI}, 2018.
+\bibitem{paixao2020cvpr} T.~M. Paix\~ao \emph{et al.}, ``Fast(er) reconstruction of shredded text documents via self-supervised deep asymmetric metric learning,'' in \emph{Proc. CVPR}, 2020.
+\bibitem{paixao2020pr} T.~M. Paix\~ao \emph{et al.}, ``Self-supervised deep reconstruction of mixed strip-shredded text documents,'' \emph{Pattern Recognition}, 2020.
+\bibitem{liang2020} Y.~Liang and X.~Li, ``Reassembling shredded document stripes using word-path metric and greedy composition optimal matching solver,'' \emph{IEEE Trans. Multimedia}, 2020.
+\bibitem{mena2018} G.~Mena, D.~Belanger, S.~Linderman, and J.~Snoek, ``Learning latent permutations with Gumbel-Sinkhorn networks,'' in \emph{Proc. ICLR}, 2018.
+\bibitem{diffassemble2024} G.~Scarpellini \emph{et al.}, ``DiffAssemble: A unified graph-diffusion model for 2D and 3D reassembly,'' in \emph{Proc. CVPR}, 2024.
+\bibitem{shredbench2026} Z.~Guo \emph{et al.}, ``ShredBench: Evaluating the semantic reasoning capabilities of multimodal LLMs in document reconstruction,'' in \emph{Findings of ACL}, 2026, arXiv:2604.23813.
+\bibitem{helsgaun2000} K.~Helsgaun, ``An effective implementation of the Lin--Kernighan traveling salesman heuristic,'' \emph{European J. Operational Research}, vol.~126, no.~1, 2000.
+\bibitem{noon1993} C.~E. Noon and J.~C. Bean, ``An efficient transformation of the generalized traveling salesman problem,'' \emph{INFOR}, vol.~31, no.~1, 1993.
+\bibitem{guo2017} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, 2017.
+\bibitem{oord2018} A.~van den Oord, Y.~Li, and O.~Vinyals, ``Representation learning with contrastive predictive coding,'' arXiv:1807.03748, 2018.
+\bibitem{smith2007} R.~Smith, ``An overview of the Tesseract OCR engine,'' in \emph{Proc. ICDAR}, 2007.
+\bibitem{vrabac} JeRTeh, ``gpt2-vrabac,'' Hugging Face model, CC BY-SA 4.0.
+\bibitem{paixao2022prl} T.~M. Paix\~ao \emph{et al.}, ``A human-in-the-loop recommendation-based framework for reconstruction of mechanically shredded documents,'' \emph{Pattern Recognition Letters}, vol.~164, pp.~1--8, 2022.
+\bibitem{paixao2023} T.~M. Paix\~ao, M.~C.~S. Boeres, and T.~Oliveira-Santos, ``Unveiling the secrets: reconstruction of shredded documents using deep learning,'' in \emph{Proc. SIBGRAPI (extended abstracts)}, 2023, pp.~49--55.
+\bibitem{ranca2013} R.~Ranca and I.~Murray, ``A composable strategy for shredded document reconstruction,'' in \emph{Proc. CAIP}, LNCS 8048, pp.~324--331, 2013.
+\bibitem{wu2026} Y.-C. Wu, P.-S. Chiang, and Y.-C. Liu, ``Autonomous reconstruction of strip-shredded documents via self-supervised deep learning and global optimization,'' \emph{IAES Int. J. Robotics and Automation}, vol.~15, no.~1, pp.~107--121, 2026.
+\bibitem{shihab2024} R.~M. Shihab and I.~Thorig, ``Gauging the effectiveness of strip cut un-shredding techniques on Dhivehi text-based documents,'' \emph{AIP Conf. Proc.}, vol.~3245, art.~050006, 2024.
+\bibitem{zhang2016} C.~Zhang and S.~Wang, ``Algorithm design of restoring two-way single/double-sided shredded documents,'' \emph{Advances in Applied Mathematics}, vol.~5, no.~2, pp.~159--165, 2016 (na kineskom).
+\bibitem{dong2025} A.~Dong and V.~Melnykov, ``A stochastic optimization approach for shredded document reconstruction in forensic investigations,'' \emph{J. Forensic Sciences}, vol.~71, no.~1, pp.~492--508, 2026.
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\section*{Dodatak A: Simulirani podaci}
+Slika~\ref{fig:appendix} prati jednu test stranicu kroz simulirani šreder: zakon koji je objavila Narodna skupština. Deo (b) prikazuje trake bez oštećenja, (c) sa oštećenjima; uvećanja (d)--(h) su u punoj rezoluciji skenera, a (i) je deo gomile onakve kakvu program dobija.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{appendix_sim.pdf}
+\caption{Simulirani podaci za jednu srpsku test stranicu (zakon, ćirilica): (a) izvorna stranica; (b) simulirane trake od 4\,mm u pravom redosledu; (c) sa realističnim oštećenjima (nedostajuća traka crvenom); (d) stvarni rez iz D3 i (e) simulirani rez u istoj razmeri; (f) pečat preko traka; (g) presavijen kraj trake; (h) pocepana traka; (i) uzorak skenirane gomile.}
+\label{fig:appendix}
+\end{figure}
+
+\clearpage
+\section*{Dodatak B: Ponovo složene stranice}
+Trake svake stranice se izmešaju, a zatim ih mreža oceni i program poređa; svaki spoj upoređujemo sa pravim redosledom. Samo radi prikaza, trake su ispravljene i poravnate po visini.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{appendix_recon.pdf}
+\caption{Ponovo složene stranice. Spojevi: zeleno tačno, crveno pogrešno; trouglovi: spojevi u koje je program najmanje siguran. (a) trake sa mastilom srpske stranice sa Slike~\ref{fig:appendix}, izmešane; (b) ponovo složene po objavljenom protokolu; (c) ista stranica iz težeg skupa, sa zadržanim praznim trakama i nepoznatom orijentacijom; (d) stvarna stranica iz D2 i (e) iz D1; (f) uvećanje dela (b) u rezoluciji skeniranja.}
+\label{fig:recon}
+\end{figure}
+
+\end{document}

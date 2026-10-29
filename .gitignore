@@ -1,0 +1,38 @@
+.venv/
+__pycache__/
+*.pyc
+data/*
+# released: source PDFs and the small probe set; simulated shreds are regenerated from them
+!data/sr_gov_pdfs/
+!data/sr_pile10k_pdfs/
+!data/train_pdfs/
+!data/sample_pdfs/
+!data/sr_probe/
+runs/
+.pytest_cache/
+.DS_Store
+.env
+
+# Large or regenerable artifacts
+models/*
+!models/deep/
+models/deep/*
+!models/deep/edgenet_s0.pt
+!models/deep/calibration_s0.json
+!models/deep/calibration_s0tta.json
+# Demo data is exported from runs (scripts/export_demo*.py); demo2 holds renders of
+# Serbian government pages, some under no-redistribution licences
+
+# Paper build output and figure crops of third-party pages (regenerable)
+paper/main.pdf
+paper/figs/seam_*.jpg
+paper/figs/appendix_sim.pdf
+paper/figs/appendix_recon.pdf
+paper/figs/appendix_recon.json
+paper/full/*.pdf
+paper/full/numbers_sr.tex
+paper/figs/sr/appendix_*
+paper/figs/sr/seam_*.jpg
+paper/figs/sr/*.json
+dist/
+
