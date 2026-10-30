@@ -1,6 +1,6 @@
 # strip-reconstruct
 
-_Last updated on 29 October 2026, 14:37 PDT._
+_Last updated on 30 October 2026, 08:43 PDT._
 
 Reassembling documents cut by a strip-cut shredder, with a calibrated
 confidence for every join. Built for Serbian official documents (Cyrillic and
