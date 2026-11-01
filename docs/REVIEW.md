@@ -1,11 +1,10 @@
 # Cross-review log
 
-Two AI sessions built this repository: one for Model 1 (reassembly), one for Model 2
-(readable page). Before sharing, each one reviewed the other's model and the November 2026
-restructure. Both sessions are the same AI model (Claude), so this review is not
-independent. It catches slips, not shared blind spots. See [`AI_USE.md`](../AI_USE.md).
+Before release, each model and the November 2026 restructure were cross-checked against
+their result files in an AI-assisted review pass (Claude; see [`AI_USE.md`](../AI_USE.md)).
+Both checks used the same AI model, so they catch slips, not shared blind spots.
 
-## Model 2, reviewed by the Model 1 session (1 Nov 2026)
+## Model 2 (1 Nov 2026)
 
 Scope:
 - every Model 2 headline number against its result file;
@@ -36,6 +35,25 @@ All runs were read-only.
 | 15 | `solve_pile.py`, `run_pile.py`, `pile_rerank.py`, `pile_ci.py` parse `sys.argv` by hand, so `--help` errors; `physical_tests/fit.py` needs an unshipped run output | pre-existing, not caused by the move; listed in Model 1 DATA.md |
 | A–E | `AI_USE.md` overstated the checks: Model 1's piles were rerun after each freeze; the cross-review is not independent; unit tests cover only part of the library; intervals do not cover simulator fidelity | all corrected in `AI_USE.md` |
 
-## Model 1, reviewed by the Model 2 session
+## Model 1 (1 Nov 2026)
 
-*Pending: to be filled in before the pull request is merged.*
+Scope:
+- every number in `model1_reassembly/MODEL_CARD.md` and the Model 1 part of `docs/RESULTS.md`,
+  checked against `model1_reassembly/results/*.json`;
+- `TRAINING.md` and `DATA.md` against the weights and data the repository ships;
+- the mixed-pile data set.
+
+**Numbers.** These match their files:
+- the 9 large-pile cells (joins found, joins right, review share, with intervals);
+- single-page accuracy on S-MARQUES (97.8 ± 0.3) and S-ISRI-OCR (97.6 ± 0.6);
+- sideways test C (94.7%);
+- the feed detector (97.8 / 98.9 / 97.5 / 99.7%; mixed pile 95.9%, 413 misrouted);
+- perfect-routing joins found (94.8%).
+
+| # | Finding | Outcome |
+|---|---|---|
+| R1 | Calibration error 1.5–1.8% and review share 26–41% cited `seeds_summary.json`, which holds neither. They come from `posterior_learned.json` (MCMC ECE: 1.8% S-MARQUES, 1.5% S-ISRI-OCR) and `review_complete.json` (41%, 35.5%, 25.7%). "26–41%" includes the simulated Serbian test, not only real benchmarks | both files shipped and cited; values confirmed; the model card and the root README now give the split (36–41% real, 26% simulated Serbian) |
+| R2 | The EdgeNet calibration uses S-CDIP (third-party) as a development check | `DATA.md` lists which Model 1 results need third-party data; no large-pile result does |
+| R3 | Weights behind reported numbers were not shipped: `rhythm_s0.pt` (part of the frozen sideways system, test C), `edgenet_s1.pt` and `edgenet_s2.pt` with their calibrations (the 3-seed results), `edgenet_s0_sideways.pt` (the intermediate step in TRAINING §3) | added to `models/deep/` (`calibration_s1tta.json`, `calibration_s2tta.json` from `runs/deep/s{1,2}tta/`) |
+| R4 | The mixed test pile's 12,274 piece links were absolute paths into the owner's checkout | `make_pile_mixed.py` now writes relative links. The data release ships its JSON files only, and `tools/fetch_data.py` rebuilds the links after fetching both source piles. Checked: the rebuild gives a byte-identical manifest and feed truth, and ground truth with identical content |
+| R5 | `docs/RESULTS.md` pointed at old doc paths | fixed |

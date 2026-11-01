@@ -7,9 +7,29 @@ file wins: please open an issue.
 **All Serbian results are on simulated shreds.** The 95% intervals cover the sampling of
 pages or documents only, not how faithful the simulator is to a real shredder.
 
-## Model 1: reassembly
+## Model 1: strip reassembly
 
-*Filled in by the Model 1 session (see `model1_reassembly/MODEL_CARD.md`).*
+Every number below is printed by a script from the file named; the small result files are
+copied into `model1_reassembly/results/`. Serbian results are on simulated shreds; real-shred
+results are on third-party benchmarks. Intervals cover sampling of pages, documents or
+training seeds only, not the simulator's fidelity to real shredders.
+
+| Number | Value | File (`model1_reassembly/results/`) | Script |
+|---|---|---|---|
+| Single-page accuracy, S-MARQUES (real), 3 seeds | 97.8 ± 0.3% | `seeds_summary.json` → `sets.s_marques.across_seeds.single_tsp_mean` | `single_page/eval_seeds.py summary` |
+| Single-page accuracy, S-ISRI-OCR (real), 3 seeds | 97.6 ± 0.6% | `seeds_summary.json` → `sets.s_isri_ocr…single_tsp_mean` | same |
+| Calibration error (ECE), seed 0 | 1.8% S-MARQUES, 1.5% S-ISRI-OCR | `posterior_learned.json` (paper `numbers.tex`: `eceOne`, `eceTwo`) | `solver_studies/posterior_learned.py` |
+| Review for 99.9% join precision, seed 0 | 41% S-MARQUES, 36% S-ISRI-OCR, 26% Serbian 4 mm | `review_complete.json` → `review_999` | `solver_studies/review_complete.py` |
+| Sideways single page, test set C | 94.7% (93.7–95.4) | `sideways_testC_single_page.json` → `inked_single_page`, `ci95` | `sideways_feed/sideways_eval.py` |
+| Normal-feed test pile: joins found / right / review | 96.1% (95.6–96.6) / 98.5% (98.2–98.7) / 4.2% (3.4–5.4) | `pile_normal_v2_test.json`, `pile_normal_v2_ci95.json` | `large_piles/run_pile.py`, `pile_ci.py` |
+| Sideways test pile | 92.6% (92.1–93.1) / 98.3% (98.1–98.6) / 11.5% (10.3–13.6) | `pile_sideways_test.json`, `pile_sideways_ci95.json` | same |
+| Mixed-feed test pile | 90.8% (89.9–91.5) / 96.6% (96.1–97.0) / 13.4% (11.0–15.6) | `pile_mixed_v2_test.json`, `pile_mixed_v2_ci95.json` | `large_piles/solve_pile.py`, `pile_ci.py` |
+| Mixed pile with perfect feed routing: joins found | 94.8% | `pile_mixed_v2_oracle_routing.json` → `combined.true_joins_recovered` | `solve_pile.py --oracle-feed` |
+| Feed detector, inked strips right | 97.8% normal, 98.9% sideways (single-page tests); 97.5% / 99.7% (test piles); 95.9% mixed pile (413 wrong) | `feed_net.json`, `pile_mixed_v2_test.json` | `python -m strip.feed_net eval` |
+
+Runs on the same test pile: the sideways pile was run four times and the normal pile twice,
+each after a new committed freeze (`model1_reassembly/docs/sideways_results.md`, `model1_reassembly/docs/normal_pile_v2_frozen.md`).
+The table gives the last run of each.
 
 ## Model 2: readable page
 
@@ -29,7 +49,7 @@ Files: `model2_readable_page/results/final/<config>.json`, written by
 | Without the gap filler | 0.693 (0.606–0.763) | `frozen_nofill.json` |
 | True strip order | 0.773 (0.719–0.821) | `frozen_true.json` |
 | 10k-strip pile, same 25 documents | 0.777 (0.736–0.810) | `pile10k_full.json` |
-| Paired differences: word correction +0.103 (0.085–0.123); filler +0.011 (−0.001–0.025); true order +0.068 (0.012–0.133); full vs today +0.492 (0.407–0.572) | | per-document `doc_recall` in the five `frozen_*.json`, paired bootstrap over documents, seed 0 (§6.5 of `docs/readable_pdf_investigation.md`) |
+| Paired differences: word correction +0.103 (0.085–0.123); filler +0.011 (−0.001–0.025); true order +0.068 (0.012–0.133); full vs today +0.492 (0.407–0.572) | | per-document `doc_recall` in the five `frozen_*.json`, paired bootstrap over documents, seed 0 (§6.5 of `model2_readable_page/docs/readable_pdf_investigation.md`) |
 | Without the 7 near-duplicate test pages (24 documents) | 0.706 (0.616–0.782) | recomputed in the cross-review from the same `texts.json`, which is not shipped (`docs/REVIEW.md` #3) |
 | Recall by word kind, false-word rate (27 per 100 shown, 56% of them real words) | | `error_breakdown.json`, written by `pipeline_eval/error_breakdown.py` |
 
@@ -42,7 +62,7 @@ Files: `model2_readable_page/results/final/<config>.json`, written by
 | Same, simulation-only filler | 0.764 (0.713–0.823); 0.165 (0.137–0.206) | same |
 | Tesseract word recall, A4 + filler vs Model 1's page | +3.8 points (+1.9 to +5.6), better on 14/19 pages | `results/d2/eval_d2_cv.json` (`recall`), paired bootstrap over pages, seed 0 |
 
-The report (`docs/readable_pdf_investigation.md` §6.4) gives intervals that differ from
+The report (`model2_readable_page/docs/readable_pdf_investigation.md` §6.4) gives intervals that differ from
 these in the third decimal (e.g. 0.774–0.897): an earlier bootstrap with another
 resampling order. The point estimates are identical.
 
@@ -56,5 +76,5 @@ resampling order. The point estimates are identical.
 ### Development-set numbers
 
 The numbers on the 29-page dev set (`kill_dev`), used to choose settings, are in
-`docs/readable_pdf_investigation.md` §6.1–6.4. Their run outputs are not shipped; rerun the
+`model2_readable_page/docs/readable_pdf_investigation.md` §6.1–6.4. Their run outputs are not shipped; rerun the
 scripts named there on `stage2_kill_dev` to reproduce them.

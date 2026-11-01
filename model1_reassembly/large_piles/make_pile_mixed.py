@@ -45,7 +45,7 @@ def main():
             f = m[k]["file"]
             dst = out / f
             if not dst.exists():
-                os.symlink((src / f).resolve(), dst)
+                os.symlink(os.path.relpath((src / f).resolve(), dst.parent.resolve()), dst)   # relative: the pile moves with the repo
             man.append({"id": k, "file": f})
     meta = json.loads((NORMAL / "manifest.json").read_text())
     meta["pieces"] = sorted(man, key=lambda e: e["id"])

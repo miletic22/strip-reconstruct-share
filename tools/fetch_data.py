@@ -4,6 +4,8 @@
     python tools/fetch_data.py stage2_frozen_test      # one or more sets
     python tools/fetch_data.py --model 2               # every set of one model
     python tools/fetch_data.py --all
+    Priority 1: test and dev sets behind every reported number; 2: training sets;
+    3: training caches (large, about 27 GB).
 
 Each set is `<set>.tar.zst`, split into `<set>.tar.zst.partNN` (≤ 2 GB) in release
 `data-v1` (tools/data_sets.json). Every part is checked against the release's SHA256SUMS
@@ -15,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -47,6 +50,8 @@ def gh_download(patterns: list[str], dest: Path):
 
 def fetch(name: str, keep: bool):
     s = CFG["sets"][name]
+    for dep in s.get("needs", []):              # sets this one is built from
+        fetch(dep, keep)
     if all((ROOT / p).exists() for p in s["paths"]):
         print(f"{name}: already present, skipped (delete {s['paths']} to fetch again)")
         return
@@ -69,6 +74,9 @@ def fetch(name: str, keep: bool):
         sys.exit(f"{name}: decompression failed")
     if not keep:
         shutil.rmtree(d)
+    if s.get("rebuild"):                        # e.g. links into other sets, made on this machine
+        print(f"{name}: {s['rebuild']}")
+        subprocess.run(shlex.split(s["rebuild"]), cwd=ROOT, check=True)
     print(f"{name}: done -> {', '.join(s['paths'])}")
 
 
@@ -83,7 +91,7 @@ def main():
     if a.list or not (a.sets or a.all or a.model):
         for n, s in CFG["sets"].items():
             here = "present" if all((ROOT / p).exists() for p in s["paths"]) else "-"
-            print(f"{n:28s} model {s['model']}  {here:8s} {s['role']}")
+            print(f"{n:24s} model {s['model']}  priority {s.get('priority', '-')}  {here:8s} {s['role']}")
         return
     names = list(CFG["sets"]) if a.all else [n for n, s in CFG["sets"].items() if s["model"] == a.model] if a.model else a.sets
     unknown = [n for n in names if n not in CFG["sets"]]

@@ -1,0 +1,76 @@
+{
+ "pile": "data/sr_pile_mixed_v2",
+ "feed": {
+  "feed": "mixed",
+  "sideways_share": 0.5811,
+  "inked_strips": 10022,
+  "strip_accuracy_inked": 1.0,
+  "misrouted_inked": 0,
+  "length_rule_accuracy": 1.0
+ },
+ "parts": {
+  "normal": {
+   "strips": 5438,
+   "shortlist_recall": 0.9700374531835206,
+   "shortlist_recall_inked": 0.9700374531835206,
+   "top1": 0.9548689138576779,
+   "top1_inked": 0.9548689138576779,
+   "blank_strips": 0,
+   "neighbour": 0.9631086142322097,
+   "strict": 0.49737827715355803,
+   "page_ari": 0.8329308651754549,
+   "perfect_pages": 0.14285714285714285,
+   "chains_per_page": 2.7346938775510203,
+   "true_joins_recovered": 0.9631086142322097,
+   "true_joins_recovered_inked": 0.9631086142322097,
+   "join_precision": 0.9867613200306984,
+   "review_99": 0.005372217958557176,
+   "review_999": 0.044512663085188024,
+   "n_joins": 5212,
+   "timing": {
+    "features": 46.5,
+    "solve": 65.7,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "runs/scale/pile_rerank_normal.joblib"
+   }
+  },
+  "sideways": {
+   "strips": 6836,
+   "shortlist_recall": 0.910547396528705,
+   "shortlist_recall_inked": 0.910547396528705,
+   "top1": 0.8851802403204272,
+   "top1_inked": 0.8851802403204272,
+   "blank_strips": 0,
+   "neighbour": 0.9359145527369827,
+   "strict": 0.4288681204569055,
+   "page_ari": 0.5030486726283144,
+   "perfect_pages": 0.010526315789473684,
+   "chains_per_page": 5.526315789473684,
+   "true_joins_recovered": 0.9359145527369827,
+   "true_joins_recovered_inked": 0.9359145527369827,
+   "join_precision": 0.9867062871441977,
+   "review_99": 0.05286205817954332,
+   "review_999": 0.0980606818892712,
+   "n_joins": 6394,
+   "timing": {
+    "features": 39.6,
+    "solve": 78.8,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "runs/scale/pile_rerank_sideways9.joblib"
+   }
+  }
+ },
+ "combined": {
+  "joins": 11606,
+  "join_precision": 0.9867310012062727,
+  "true_joins": 12081,
+  "true_joins_recovered": 0.9479347736114561,
+  "review_99": 0.011718076856798208,
+  "review_999": 0.09943132862312597,
+  "accepted_without_review_999": 10452
+ }
+}

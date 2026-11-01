@@ -3,13 +3,232 @@
  "repo": "miletic22/strip-reconstruct-share",
  "part_size": "1900m",
  "sets": {
-  "stage2_frozen_test": {"model": 2, "role": "Model 2 frozen test (evaluated once)", "paths": ["runs/stage2/frozen_test"]},
-  "stage2_kill_dev": {"model": 2, "role": "Model 2 dev pile", "paths": ["runs/stage2/kill_dev"]},
-  "stage2_lines_train": {"model": 2, "role": "line reader training, oracle-placed lines", "paths": ["data/stage2_lines/train_a", "data/stage2_lines/train_b", "data/stage2_lines/train_c"]},
-  "stage2_lines_compose": {"model": 2, "role": "line reader training, Stage 1-style lines", "paths": ["data/stage2_lines/compose_a", "data/stage2_lines/compose_b", "data/stage2_lines/compose_c"]},
-  "stage2_lines_a4": {"model": 2, "role": "line reader training, A4-frame lines", "paths": ["data/stage2_lines/a4_a", "data/stage2_lines/a4_b", "data/stage2_lines/a4_c"]},
-  "stage2_lines_dev": {"model": 2, "role": "line reader dev", "paths": ["data/stage2_lines/dev", "data/stage2_lines/dev_j25"]},
-  "stage2_fill_train": {"model": 2, "role": "gap filler training pairs", "paths": ["data/stage2_fill/train", "data/stage2_fill/train_a", "data/stage2_fill/train_c", "data/stage2_fill/agreement.json"]},
-  "stage2_fill_dev": {"model": 2, "role": "gap filler dev pairs", "paths": ["data/stage2_fill/dev"]}
+  "shred_sr_damaged": {
+   "model": 1,
+   "priority": 1,
+   "role": "damage study: test (seed 919) and dev (seed 1919), realistic damage",
+   "paths": [
+    "data/shred_sr_test_damaged",
+    "data/shred_sr_dev_damaged"
+   ],
+   "dereference": false
+  },
+  "shred_sr_test": {
+   "model": 1,
+   "priority": 1,
+   "role": "single-page Serbian test, 59 pages (seed 909)",
+   "paths": [
+    "data/shred_sr_test",
+    "data/shred_sr_test_far"
+   ],
+   "dereference": false
+  },
+  "sr_devpile_normal_v2": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile dev, normal feed (151 training-side pages, seed 3031); re-scorer fitted here",
+   "paths": [
+    "data/sr_devpile_normal_v2"
+   ],
+   "dereference": false
+  },
+  "sr_devpile_sideways": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile dev, sideways (151 training-side pages, seed 3030); re-scorer fitted here",
+   "paths": [
+    "data/sr_devpile_sideways"
+   ],
+   "dereference": false
+  },
+  "sr_pile10k": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile test, normal feed, original simulator (same 193 pages, seed 2024); also Model 2's pile10k_full",
+   "paths": [
+    "data/sr_pile10k"
+   ],
+   "dereference": false
+  },
+  "sr_pile_mixed_v2": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile test, mixed feeds: manifest only; its pieces are links into sr_pile_normal_v2 and sr_pile_sideways",
+   "paths": [
+    "data/sr_pile_mixed_v2/ground_truth.json",
+    "data/sr_pile_mixed_v2/manifest.json",
+    "data/sr_pile_mixed_v2/feed_truth.json"
+   ],
+   "dereference": false,
+   "rebuild": "uv run python model1_reassembly/large_piles/make_pile_mixed.py data/sr_pile_mixed_v2 --v2",
+   "needs": [
+    "sr_pile_normal_v2",
+    "sr_pile_sideways"
+   ]
+  },
+  "sr_pile_normal_v2": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile test, normal feed (193 held-out pages, seed 2025)",
+   "paths": [
+    "data/sr_pile_normal_v2"
+   ],
+   "dereference": false
+  },
+  "sr_pile_sideways": {
+   "model": 1,
+   "priority": 1,
+   "role": "large-pile test, sideways feed (193 held-out pages, seed 2024)",
+   "paths": [
+    "data/sr_pile_sideways",
+    "data/sr_pile_sideways_pdfs"
+   ],
+   "dereference": false
+  },
+  "sr_single_normal": {
+   "model": 1,
+   "priority": 1,
+   "role": "single-page sets, normal feed, 4 mm: dev and test (paper's Serbian 4 mm)",
+   "paths": [
+    "runs/deep/sr_dev_4mm",
+    "runs/deep/sr_test_4mm"
+   ],
+   "dereference": false
+  },
+  "sr_single_sideways": {
+   "model": 1,
+   "priority": 1,
+   "role": "single-page sets, sideways feed: dev, dev v2, test A/B/C, with their rotated page PDFs",
+   "paths": [
+    "runs/deep/sr_dev_sideways",
+    "runs/deep/sr_dev_sideways_pdfs",
+    "runs/deep/sr_dev_sideways_v2",
+    "runs/deep/sr_dev_sideways_v2_pdfs",
+    "runs/deep/sr_test_4mm_sideways",
+    "runs/deep/sr_test_4mm_sideways_pdfs",
+    "runs/deep/sr_testB_sideways",
+    "runs/deep/sr_testB_sideways_pdfs",
+    "runs/deep/sr_testC_sideways_v2",
+    "runs/deep/sr_testC_sideways_v2_pdfs"
+   ],
+   "dereference": false
+  },
+  "shred_sr_train": {
+   "model": 1,
+   "priority": 2,
+   "role": "training-side shreds, 510 pages x 3 seeds (101, 202, 303); also read by Model 2's make_fill_data.py",
+   "paths": [
+    "data/shred_sr_train_a",
+    "data/shred_sr_train_b",
+    "data/shred_sr_train_c"
+   ],
+   "dereference": false
+  },
+  "sr_train2": {
+   "model": 1,
+   "priority": 2,
+   "role": "train2, normal and sideways feed: feed detector and contour calibration training; source of the sideways dev pile",
+   "paths": [
+    "runs/deep/sr_train_normal_v2",
+    "runs/deep/sr_train_normal_v2_pdfs",
+    "runs/deep/sr_train_sideways_v2",
+    "runs/deep/sr_train_sideways_v2_pdfs"
+   ],
+   "dereference": false
+  },
+  "edgenet_cache_sideways": {
+   "model": 1,
+   "priority": 3,
+   "role": "sideways EdgeNet training cache; sr_sideways_only is relative links into sr_sideways",
+   "paths": [
+    "runs/deep/cache/sr_sideways",
+    "runs/deep/cache/sr_sideways_only"
+   ],
+   "dereference": false
+  },
+  "edgenet_cache_v1": {
+   "model": 1,
+   "priority": 3,
+   "role": "EdgeNet v1 training cache (edge bands, 3,250 pages); exact build options not recorded, so this is the only exact copy",
+   "paths": [
+    "runs/deep/cache/sr_v1",
+    "runs/deep/cache/sr_v2"
+   ],
+   "dereference": false
+  },
+  "stage2_fill_dev": {
+   "model": 2,
+   "role": "gap filler dev pairs",
+   "paths": [
+    "data/stage2_fill/dev"
+   ],
+   "priority": 1
+  },
+  "stage2_frozen_test": {
+   "model": 2,
+   "role": "Model 2 frozen test (evaluated once)",
+   "paths": [
+    "runs/stage2/frozen_test"
+   ],
+   "priority": 1
+  },
+  "stage2_kill_dev": {
+   "model": 2,
+   "role": "Model 2 dev pile",
+   "paths": [
+    "runs/stage2/kill_dev"
+   ],
+   "priority": 1
+  },
+  "stage2_lines_dev": {
+   "model": 2,
+   "role": "line reader dev",
+   "paths": [
+    "data/stage2_lines/dev",
+    "data/stage2_lines/dev_j25"
+   ],
+   "priority": 1
+  },
+  "stage2_fill_train": {
+   "model": 2,
+   "role": "gap filler training pairs",
+   "paths": [
+    "data/stage2_fill/train",
+    "data/stage2_fill/train_a",
+    "data/stage2_fill/train_c",
+    "data/stage2_fill/agreement.json"
+   ],
+   "priority": 2
+  },
+  "stage2_lines_a4": {
+   "model": 2,
+   "role": "line reader training, A4-frame lines",
+   "paths": [
+    "data/stage2_lines/a4_a",
+    "data/stage2_lines/a4_b",
+    "data/stage2_lines/a4_c"
+   ],
+   "priority": 2
+  },
+  "stage2_lines_compose": {
+   "model": 2,
+   "role": "line reader training, Stage 1-style lines",
+   "paths": [
+    "data/stage2_lines/compose_a",
+    "data/stage2_lines/compose_b",
+    "data/stage2_lines/compose_c"
+   ],
+   "priority": 2
+  },
+  "stage2_lines_train": {
+   "model": 2,
+   "role": "line reader training, oracle-placed lines",
+   "paths": [
+    "data/stage2_lines/train_a",
+    "data/stage2_lines/train_b",
+    "data/stage2_lines/train_c"
+   ],
+   "priority": 2
+  }
  }
 }

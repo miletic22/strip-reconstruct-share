@@ -1,0 +1,30 @@
+{
+ "s_cdip": {
+  "joins": 2192,
+  "wrong": 181,
+  "left_unchecked_at_999": 2,
+  "review_999": 0.9279,
+  "review_100": 0.9457
+ },
+ "s_marques": {
+  "joins": 1310,
+  "wrong": 32,
+  "left_unchecked_at_999": 1,
+  "review_999": 0.4115,
+  "review_100": 0.4313
+ },
+ "s_isri_ocr": {
+  "joins": 485,
+  "wrong": 16,
+  "left_unchecked_at_999": 0,
+  "review_999": 0.3546,
+  "review_100": 0.3546
+ },
+ "sr_test_4mm": {
+  "joins": 2547,
+  "wrong": 175,
+  "left_unchecked_at_999": 2,
+  "review_999": 0.2568,
+  "review_100": 0.2988
+ }
+}

@@ -9,9 +9,9 @@ documents.
   published state of the art on real shreds: single-page accuracy 97.8 ± 0.3%
   (S-MARQUES) and 97.6 ± 0.6% (S-ISRI-OCR) over three training seeds, against
   96.8% and 95.4% published.
-- Every join gets a probability; on held-out benchmarks the calibration error is
-  1.5–1.8%, and 99.9% join precision needs a person to check 26–41% of joins,
-  least confident first.
+- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%.
+  For 99.9% join precision, a person checks 26–41% of joins, least confident first
+  (36–41% on the real benchmarks, 26% on simulated Serbian shreds).
 - Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
   whether the pages went into the shredder normally, sideways or both: 91–96% of
   true joins found, 96.6–98.5% of joins right (see [Large piles](#large-piles)).
@@ -38,7 +38,7 @@ Paper: `paper/full/en.tex` (English) and `paper/full/sr.tex` (Serbian), built by
 
 Model 1's output is Model 2's input. Each model folder has a 5-minute quickstart.
 Every headline number, with the file it comes from: [`docs/RESULTS.md`](docs/RESULTS.md).
-How AI was used to build this, and how the work was checked: [`AI_USE.md`](AI_USE.md).
+Use of AI tools, and how results were checked: [`AI_USE.md`](AI_USE.md).
 
 ## How it works
 
@@ -236,9 +236,8 @@ repository and say what you changed. To cite it, use `CITATION.cff` (GitHub's
 
 ## Author
 
-Goran Miletić. Much of the code, the experiments and the documents were produced with an
-AI assistant (Claude, Anthropic) under the author's direction; see [`AI_USE.md`](AI_USE.md)
-for what was done by AI, what by the author, and how the work was checked.
+Goran Miletić. An AI coding assistant (Claude, Anthropic) was used as a tool during
+development; see [`AI_USE.md`](AI_USE.md).
 
 ## Contributing
 

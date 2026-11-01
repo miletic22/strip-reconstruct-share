@@ -1,0 +1,26 @@
+{
+ "shortlist_recall": 0.9674338649603668,
+ "shortlist_recall_inked": 0.9674338649603668,
+ "top1": 0.9555916340368638,
+ "top1_inked": 0.9555916340368638,
+ "blank_strips": 0,
+ "neighbour": 0.9611307420494699,
+ "strict": 0.4426511316970681,
+ "page_ari": 0.8328090761450886,
+ "perfect_pages": 0.12953367875647667,
+ "chains_per_page": 2.8911917098445596,
+ "true_joins_recovered": 0.9611307420494699,
+ "true_joins_recovered_inked": 0.9611307420494699,
+ "join_precision": 0.9848321753596242,
+ "review_99": 0.009296408650552892,
+ "review_999": 0.0420784812603973,
+ "n_joins": 10219,
+ "timing": {
+  "features": 99.6,
+  "solve": 123.6,
+  "contour_k": 16,
+  "pool": 4,
+  "sigma": 64,
+  "rerank": "runs/scale/pile_rerank_normal.joblib"
+ }
+}
