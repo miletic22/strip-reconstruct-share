@@ -9,7 +9,12 @@
 Reports shortlist recall, compatibility top-1, neighbour accuracy (all joins and
 joins between inked strips, orientation-agnostic per page), page ARI, perfect
 pages, review share for 99% / 99.9% join precision, and time per stage.
-usage: run_pile.py <dataset_dir> <sparse.npz> [out.json]"""
+usage: run_pile.py <dataset_dir> <sparse.npz> [out.json] [page_width_px] [min_sim] [break_pct] [blank_ink]
+page_width_px: the page's extent across the cuts (A4 at 300 dpi: 2480 fed normally, 3508 fed sideways).
+min_sim: the page-signature similarity needed to merge fragments (default 0.4; above 1 = no merging).
+break_pct: the break cost, as a percentile of the views' best candidate log-odds (default 15).
+blank_ink: share of dark pixels below which a strip is set aside as blank (default 0.002; 0 keeps
+every strip, for sideways piles where the cut edge alone can place a blank strip)."""
 import json, sys, time
 from pathlib import Path
 
@@ -29,6 +34,10 @@ BLANK_INK = 0.002          # share of dark pixels below which a strip counts as 
 def main():
     ds, npz = Path(sys.argv[1]), Path(sys.argv[2])
     out = Path(sys.argv[3]) if len(sys.argv) > 3 else Path("runs/scale") / f"{ds.name}.json"
+    page_width = float(sys.argv[4]) if len(sys.argv) > 4 else 2480.0
+    min_sim = float(sys.argv[5]) if len(sys.argv) > 5 else 0.4
+    break_pct = float(sys.argv[6]) if len(sys.argv) > 6 else 15.0
+    blank_ink = float(sys.argv[7]) if len(sys.argv) > 7 else BLANK_INK
     res, t = {}, {}
     z = np.load(npz)
     ids = [str(x) for x in z["ids"]]
@@ -38,8 +47,8 @@ def main():
     up = lambda p: 2 * pos[p] + int(gt.pieces[p].flipped)          # the piece's upright view
 
     t0 = time.time()
-    pieces = {p.id: p for p in load_dataset(ds, load_manifest(ds), workers=8)}
-    blank = np.array([(pieces[p].ink > 0.5).mean() < BLANK_INK for p in ids])
+    pieces = {p.id: p for p in load_dataset(ds, load_manifest(ds), workers=4)}
+    blank = np.array([(pieces[p].ink > 0.5).mean() < blank_ink for p in ids])
     length = max(p.ink.shape[1] for p in pieces.values()) // BIN + 1
     S = np.stack([signature(pieces[p], length) for p in ids]).astype(np.float32)
     W = np.array([pieces[p].height for p in ids], np.float64)
@@ -66,10 +75,10 @@ def main():
     val = np.where(bview[:, None] | bview[np.maximum(idx, 0)], -np.inf, val)
     compat = Compat.from_topk(np.where(np.isfinite(val), idx, -1), val, flips=True)
     best = val[~bview].max(1)
-    brk = float(np.percentile(best[np.isfinite(best)], 15))
+    brk = float(np.percentile(best[np.isfinite(best)], break_pct))
     s = Settings(method="tsp", strategy="cluster", break_logodds=brk, time_limit=20, confidence="margin")
     t0 = time.time()
-    sol = solve_pages(ids, compat, S, s, W, 2480.0, 0.4, allow_flips=True)
+    sol = solve_pages(ids, compat, S, s, W, page_width, min_sim, allow_flips=True)
     t["solve"] = time.time() - t0
     ev = evaluate(gt, sol)
     res.update(neighbour=ev["neighbor_accuracy"], strict=ev["strict_neighbor_acc"], page_ari=ev["page_ari"],

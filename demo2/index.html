@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekonstrukcija isečenih dokumenata</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" aria-hidden="true"><div id="board"></div></div>
+
+<button id="script-toggle" type="button" aria-label="Pismo / Писмо">Ćirilica</button>
+
+<main id="story">
+  <section class="step">
+    <div class="card">
+      <p class="eyebrow">Rekonstrukcija isečenih dokumenata · radna verzija</p>
+      <h1>Jedna stranica.</h1>
+      <p>Stvarni dokument državnog organa iz testnog skupa. Model ga nikada nije video. Skrolujte da ga isečemo, zajedno sa ostalima, i da ga model ponovo sastavi.</p>
+      <p class="hint">Skrolujte ↓</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card">
+      <h2><span data-bind="n_pages"></span> stranica</h2>
+      <p>Izveštaji, odluke, javne nabavke i zakoni sa zvaničnih sajtova (Narodna skupština, ministarstva, opštine). Ćirilica i latinica.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card">
+      <h2>Sečenje</h2>
+      <p>Sekač papira seče svaku stranicu na trake širine <span data-bind="strip_mm"></span> mm, uspravno, preko svakog reda teksta: oko 47 traka po stranici, <span data-bind="n_pieces"></span> ukupno.</p>
+      <p class="note">Trake su simulirane (iskrzane ivice, gubitak boje na rezu, savijanje, šum skenera), jer fizičko sečenje nije rađeno.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card">
+      <h2>Mešanje</h2>
+      <p>Trake se mešaju i skeniraju jedna po jedna. Model dobija samo gomilu slika: bez redosleda, bez brojeva stranica.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card wide">
+      <h2>1 · Ivice</h2>
+      <p>Neuronska mreža sa dve grane (po uzoru na <span class="nt">Paixão</span> i sar., <span class="nt">CVPR</span> 2020) pretvara desnu ivicu jedne trake i levu ivicu druge u vektore. Ivice koje su se dodirivale završavaju blizu. Učena je samo na srpskim dokumentima, bez ručnog označavanja.</p>
+      <p>Za ovu traku, pet najboljih kandidata za desnog suseda:</p>
+      <div id="cands" class="cands"></div>
+      <p class="note">Ocene su sirove (još nisu kalibrisane u verovatnoće). Model je na <span data-bind="checkpoint"></span>. koraku od 6000.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card">
+      <h2>2 · Redosled</h2>
+      <p>Iz ocena svih parova traži se najbolji redosled traka, kao problem trgovačkog putnika (<span class="nt">LKH</span>). Za 50.000 traka to traje oko minut.</p>
+      <p class="note">Merenje: rešavač nije usko grlo. Za 95% tačnosti, model ivica treba da pogodi pravog suseda u oko 95% slučajeva.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card wide">
+      <h2>3 · Tekst</h2>
+      <p>Mali srpski jezički model (<span class="nt">JeRTeh Vrabac</span>, lokalno, bez interneta) proverava da li reči preko spoja imaju smisla. Pogrešna traka ubacuje tuđa slova u svaki red koji preseca.</p>
+      <div id="lm-examples"></div>
+      <p class="note">Model ne piše tekst; samo ocenjuje ono što je na skenu. Ovaj korak još nije uključen u rezultat ispod.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card">
+      <h2>4 · Sastavljanje</h2>
+      <p>Ovo je stvarni izlaz rešavača: trake u redosledu koji je pronašao.</p>
+      <p class="legend"><span class="sw ok"></span> tačan spoj <span class="sw bad"></span> pogrešan spoj <span class="sw page"></span> prelaz između stranica</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="card wide">
+      <h2>Rezultat</h2>
+      <div id="metrics"></div>
+    </div>
+  </section>
+
+  <section class="step tall">
+    <div class="card wide">
+      <h2>Šta smo do sada saznali</h2>
+      <div id="findings"></div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

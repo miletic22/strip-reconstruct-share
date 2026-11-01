@@ -1,7 +1,5 @@
 # strip-reconstruct
 
-_Last updated on 30 October 2026, 08:43 PDT._
-
 Reassembling documents cut by a strip-cut shredder, with a calibrated
 confidence for every join. Built for Serbian official documents (Cyrillic and
 Latin), evaluated on public benchmarks of real shredded English and Portuguese
@@ -14,14 +12,19 @@ documents.
 - Every join gets a probability; on held-out benchmarks the calibration error is
   1.5–1.8%, and 99.9% join precision needs a person to check 26–41% of joins,
   least confident first.
-- Mixed piles are sorted into pages by text-line fingerprints; a shortlist
-  scorer handles a 10,648-strip pile on one laptop in 35 minutes.
+- Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
+  whether the pages went into the shredder normally, sideways or both: 91–96% of
+  true joins found, 96.6–98.5% of joins right (see [Large piles](#large-piles)).
+- A second stage turns the reassembled strips into a page a person can read: strips
+  aligned on an A4 frame, ink lost at the cuts drawn back in red, and a searchable
+  text layer. On 25 unseen documents it reads 71% of the words (95% CI 62–78%),
+  against 22% for standard OCR (see [Readable page](#readable-page-stage-2)).
 - All Serbian shreds are simulated. Accuracy drops on strips that look different
   from the training ones, and torn or folded strips are largely unsolved. See
   the paper's limitations.
 
 Paper: `paper/full/en.tex` (English) and `paper/full/sr.tex` (Serbian), built by
-`paper/full/build.sh`; the built PDFs are `paper/full/en.pdf` and `sr.pdf`.
+`paper/full/build.sh`. Story page (Serbian): `demo3/`.
 
 ## How it works
 
@@ -32,24 +35,91 @@ PDF pages ─► simulated shredder and scanner (src/strip/shredder.py)
           ─► page grouping by text-line fingerprints (src/strip/global_solve.py)
           ─► order: asymmetric / generalised TSP with LKH (src/strip/global_solve.py)
           ─► per-join posteriors (MCMC) and a review queue
+          ─► Stage 2, readable page (scripts/ocr_probe/run_pipeline.py):
+             A4 frame and per-strip alignment ─► gap filler (U-Net, added ink in red)
+             ─► line reader (CRNN) ─► word correction (SrbAI lexicon + gpt2-orao)
 ```
 
-Large piles: `src/strip/scale.py` scores a shortlist of 48 candidates per strip
-instead of all pairs (validated against all-pairs scoring on 3,212 strips).
+## Large piles
+
+`scripts/scale/solve_pile.py <pile> <out_dir>` takes a heap of strips and:
+
+1. detects for each strip whether its page was fed normally or sideways
+   (`src/strip/feed_net.py`, a small CNN reading letter orientation), and splits a
+   mixed pile in two;
+2. shortlists 48 candidates per strip instead of scoring all pairs (`src/strip/scale.py`);
+3. re-scores the shortlist on the full-resolution cut contour and each edge's roughness
+   (`scripts/scale/pile_contour.py`, `scripts/scale/pile_rerank.py`), which tells a cut
+   from a straight page edge;
+4. groups strips into pages and orders them (`scripts/scale/run_pile.py`).
+
+Results on the held-out test piles (193 pages each, edge-calibrated simulator).
+Settings were frozen on separate dev piles and committed before each single test
+run. The 95% intervals come from resampling whole pages
+(`scripts/scale/pile_ci.py`).
+
+| Pile | Strips | Joins found | Joins right | To review for 99.9% precision |
+|---|---|---|---|---|
+| Normal feed | 10,664 | 96.1% (95.6–96.6) | 98.5% (98.2–98.7) | 4.2% (3.4–5.4) |
+| Sideways | 13,823 | 92.6% (92.1–93.1) | 98.3% (98.1–98.6) | 11.5% (10.3–13.6) |
+| Mixed feeds | 12,274 | 90.8% (89.9–91.5) | 96.6% (96.1–97.0) | 13.4% (11.0–15.6) |
+
+The intervals cover the choice of pages only. All strips are simulated; whether real
+cuts tear like the simulator is the largest open question. Details:
+`docs/normal_pile_v2_frozen.md`, `docs/sideways_pile_frozen.md`,
+`docs/sideways_results.md`, `docs/mixed_pile_results.md`.
+
+## Readable page (Stage 2)
+
+Stage 1 gives the order of the strips; Stage 2 turns that into a page a person can
+read. The strips are placed at their true spacing on an A4 or Letter frame and
+aligned to their neighbours. A small U-Net draws back the ink lost at each cut,
+**always in red**: red ink is the model's guess, not the scan. A line reader trained
+on cut-damaged Serbian lines and a word corrector (SrbAI lexicon, local Serbian
+GPT-2) make a searchable text layer. Numbers are never corrected.
+
+Run once on a frozen test pile (25 unseen documents, 59 pages, 4 mm strips, fully
+mixed), Stage 1's own order and page grouping, word recall per document with 95%
+intervals over documents:
+
+| | Words read correctly |
+|---|---|
+| Today: Stage 1's page, standard OCR (Tesseract) | 22% (19–25) |
+| **Stage 1 → Stage 2** | **71% (62–78)** |
+| without word correction | 60% (51–67) |
+| with the true strip order | 77% (72–82) |
+| 10k-strip pile, same documents | 78% (74–81) |
+
+On 19 real shredded English pages (D2), 83% of the red ink matches real ink. 27% of
+the words in the text layer are wrong, half of them real words, so the text is a
+search index and the page image is the record. Not yet checked: real Serbian shreds
+and reading by people (a blind-reading pack is in `scripts/ocr_probe/make_blind_pack.py`).
+
+```bash
+uv run --with rapidfuzz --with pymupdf --with scikit-learn python scripts/ocr_probe/run_pipeline.py \
+    --set <shredded set> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
+```
+
+Details, ablations and error analysis: `docs/readable_pdf_investigation.md` (§6.4–6.5).
 
 ## Repository
 
 | Path | What |
 |---|---|
 | `src/strip/` | library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
-| `scripts/` | experiments behind every number in the paper |
+| `scripts/` | experiments behind every number in the paper; `scripts/exploration/` holds one-off checks |
 | `scripts/global_solve/` | solver, posterior, review-queue, page-grouping and damage studies |
-| `scripts/scale/` | the 10,648-strip pile: build it, evaluate it |
-| `scripts/paper_*.py` | paper figures, read from result files |
+| `scripts/scale/` | large piles: build them (`make_pile_*.py`), solve them (`solve_pile.py`), score them (`pile_ci.py`) |
+| `scripts/ocr_probe/` | Stage 2: from reassembled strips to a readable page (`docs/readable_pdf_investigation.md`) |
+| `models/stage2/` | Stage 2 weights: gap filler `fill_v3.pt`, line reader `rec_v3.pt` |
+| `scripts/paper_*.py`, `scripts/export_demo3.py` | figures and story-page data, read from result files |
 | `docs/evaluation_protocol.md` | roles of every dataset, fixed before the final measurements |
 | `docs/damage_model.md` | what the damage simulator does |
+| `docs/sideways_*.md`, `docs/*_pile_*.md` | pre-registered settings and results for sideways feed and large piles |
+| `docs/physical_protocol*.md` | blind tests with a real shredder (written, not yet run) |
 | `data_sources/sr_gov_sources.csv` | the Serbian corpus as public URLs, page numbers and checksums |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |
+| `demo3/` | the Serbian scroll story (static; data exported by `scripts/export_demo3.py`) |
 | `tests/` | unit tests (`uv run pytest`) |
 
 ## Reproduce
@@ -103,11 +173,32 @@ between the current state and that:
 
 | Released | Not released |
 |---|---|
-| All code, paper sources and figures, under CC BY 4.0 | Simulated shreds (most of `data/`, about 13 GB): regenerate them from the source PDFs with the simulator settings and seed stored in each set |
+| All code, paper sources and figures, under CC BY 4.0 (the model files under `models/` and `runs/scale/` included) | Simulated shreds (most of `data/`, about 13 GB): regenerate them from the source PDFs with the simulator settings and seed stored in each set |
 | The simulator and its settings | The third-party real benchmarks (get them from their authors) |
-| The Serbian source PDFs (`data/sr_gov_pdfs/`, `data/sr_pile10k_pdfs/`, `data/train_pdfs/`, `data/sample_pdfs/`, `data/sr_probe/`); some sources state no licence or forbid redistribution | |
+| The Serbian source PDFs (`data/sr_gov_pdfs/`, `data/sr_pile10k_pdfs/`, `data/train_pdfs/`, `data/sample_pdfs/`, `data/sr_probe/`), the demo data (`demo*/data/`) and example figures made from them; see [Source documents](#source-documents) for their terms | |
 | The corpus as a source list with checksums, and the trained edge model (`models/deep/edgenet_s0.pt`; `calibration_s0tta.json` is the paper's calibration, a copy of `runs/deep/s0tta/calibration.json`, and `calibration_s0.json` is the default of `strip.scale`) | |
 | The evaluation protocol, result scripts and paper sources | Reconstructions of any real material |
+
+## Source documents
+
+The Serbian pages come from public websites of state bodies, cities and public
+enterprises; `data_sources/sr_gov_sources.csv` lists each page's URL, publisher,
+checksum and the terms its site states. They are **not** under this repository's
+CC BY licence:
+
+- Laws, regulations, decisions and other official materials of state bodies are not
+  protected by copyright in Serbia (Zakon o autorskom i srodnim pravima, čl. 6). This
+  covers most of the corpus, including pages whose site footer says "all rights
+  reserved".
+- 15 pages of the Fiscal Council (Фискални савет) are under
+  [CC BY-NC-ND 3.0 RS](https://creativecommons.org/licenses/by-nc-nd/3.0/rs/): share
+  them unchanged, with credit and not commercially.
+- 144 pages are reports of the Government's Social Inclusion and Poverty Reduction
+  Unit (© Inkluzija, no reuse licence stated), and 19 come from public enterprises
+  (Putevi Srbije, Srbijagas). Whether they count as official materials is less clear;
+  treat them as research use.
+
+Simulated shreds and figures made from a page carry that page's terms.
 
 ## Responsible use
 

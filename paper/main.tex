@@ -1,0 +1,217 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\newcommand{\Done}{D1}
+\newcommand{\Dtwo}{D2}
+\newcommand{\Dthree}{D3}
+\definecolor{draftgray}{HTML}{6B7684}
+
+\begin{document}
+
+\title{Reassembling Strip-Shredded Documents\\ Across Scripts from Simulated Serbian Shreds}
+
+\author{\IEEEauthorblockN{Anonymous authors}
+\IEEEauthorblockA{\textcolor{draftgray}{Working draft, 28 October 2026. Not peer reviewed. Numbers from the run outputs of that date (seed 0, final checkpoint).}}}
+
+\maketitle
+
+\begin{abstract}
+Strip-cut shredders turn a page into about 45 vertical strips whose cuts cross every line of text. We study reconstruction for Serbian government documents, written in Cyrillic and Latin, a setting with no published data or results. We assemble a corpus of 569 real Serbian government pages, simulate strip shredding, and train a self-supervised edge-embedding network only on simulated Serbian shreds. Without any real or non-Serbian training data, it transfers to three public benchmarks of real mechanically shredded English and Portuguese documents: single-page accuracy is 97.4\% on S-MARQUES and 96.7\% on S-ISRI-OCR, matching the best published results (96.8\% and 95.4\%). Ordering is solved as an asymmetric or generalised travelling-salesman problem, and per-join posterior probabilities are estimated by Markov chain Monte Carlo over orders. With one temperature fitted on a development benchmark, these probabilities are calibrated on the held-out benchmarks (expected calibration error 1.8\% and 1.5\%), and tell a human reviewer which joins to check: 99\% join precision after reviewing 10--14\% of joins, 99.9\% after 26--41\%. We report negative and open results as well, including the limited realism of the simulator.
+\end{abstract}
+
+\section{Introduction}
+Shredding is still how institutions destroy paper records, and reconstructing shredded records is of public interest when their destruction is itself contested. Strip-cut shredders produce vertical strips a few millimetres wide; each strip carries fragments of every line on the page, so every join carries evidence, unlike guillotine cuts that fall between lines or on blank paper. The state of the art on the public benchmarks~\cite{paixao2020cvpr,paixao2018sib} learns an edge compatibility score from simulated shreds and orders strips with an exact travelling-salesman solver. No published work covers Cyrillic, and no published system reports how far its join scores can be trusted, which is what matters when reconstructed pages are used as evidence.
+
+We contribute: (i)~a corpus of 569 real Serbian government pages from 236 documents and 15 publishers, split by source document, with a strip-shredding simulator (released as a recipe, since some sources forbid redistribution); (ii)~evidence that an edge-embedding network trained \emph{only} on simulated Serbian shreds matches the state of the art on real English and Portuguese shreds; (iii)~calibrated per-join posteriors from sampling over orders, with the human review effort they imply; (iv)~page grouping for mixed piles; and (v)~an honest account of what did not work yet, including text-based verification and simulator realism.
+
+\section{Related Work}
+Early systems matched colour and pixel profiles across cuts and ordered strips greedily~\cite{marques2009}; combinatorial formulations followed for strip and cross-cut shreds~\cite{prandtstetter2008,schauer2010}, as did learned local features~\cite{richter2013}. Paix\~ao et al.\ matched character shapes~\cite{paixao2018tifs}, then trained a CNN on windows straddling the cut~\cite{paixao2018sib} and an asymmetric metric-learning model whose per-edge embeddings make all-pairs scoring cheap~\cite{paixao2020cvpr}; mixed multi-page piles were handled by a single global tour~\cite{paixao2020pr}. OCR word-level metrics were also explored~\cite{liang2020}. Learned permutation solvers~\cite{mena2018,diffassemble2024} have only been shown up to about 900 pieces, and multimodal LLMs remain weak at reading shredded pages~\cite{shredbench2026}. For the ordering itself we use LKH~\cite{helsgaun2000} with the Noon--Bean transformation for unknown orientation~\cite{noon1993}; for confidence we follow standard calibration practice~\cite{guo2017}.
+
+\section{Data and Protocol}
+\textbf{Serbian corpus.} We collected text-layer PDFs from the National Assembly, the Public Procurement Office, ministries, a state-owned enterprise and eight municipalities. Pages with personal data about private individuals, scans without text layers, and legacy font encodings were excluded. Training uses 510 pages (363 Cyrillic, 147 Latin); 59 pages (48 Cyrillic, 11 Latin) from 25 other documents form a frozen test set. Seven test pages are near-duplicate templates of training pages.
+
+\textbf{Simulation.} Pages are rendered at 300\,dpi and cut into vertical strips of 4--6\,mm with per-strip width jitter. The simulator models fibre fray, ink loss and smear at the cut, curl and bow, stretch, ragged ends, and scanner noise, blur, lighting and JPEG. Training also uses Serbian text re-laid out with system fonts in both scripts.
+
+\textbf{Real benchmarks.} D1 (S-MARQUES, 60 Portuguese pages, 1{,}370 strips), D2 (S-ISRI-OCR, 20 English pages, 505 strips) and D3 (S-CDIP, 100 scanned business pages, 2{,}292 strips) are real mechanically shredded documents scanned at 300\,dpi~\cite{paixao2020pr}. We fix their roles in advance: D3 is the development set for every calibration and threshold; D1 and D2 are held-out tests that no decision looks at.
+
+\textbf{Metrics.} Single-page accuracy is the published protocol: each page is solved alone and the share of correct adjacencies is averaged over pages (mean $\pm$ sd), strips upright. For mixed piles we report neighbour accuracy, the share of true adjacent pairs that the solution joins. Calibration is measured by expected calibration error (ECE).
+
+\section{Method}
+\textbf{Edge embeddings.} Two small CNNs (EdgeNet) map a $24$-row band at the right edge of strip $i$ and the left edge of strip $j$ to sequences of 64-dimensional embeddings $b_i[p]$ and $t_j[p]$, one every 4\,px along the strip. The compatibility is
+\begin{equation}
+S_{ij} = \max_{|s| \le s_{\max}} \sum_p \langle b_i[p],\, t_j[p+s] \rangle ,
+\end{equation}
+so each strip is embedded once and all pairs cost one matrix product per shift $s$. Training is self-supervised: true neighbours in simulated shreds are positives, and every other pairing in the batch is a negative under a symmetric InfoNCE loss~\cite{oord2018}, with augmentations for fray, ink loss, blur, binarisation and misalignment. A logistic model over $S_{ij}$ and its row and column margins, fitted on synthetic pages only, turns scores into log-odds $L_{ij}$. Training takes 56 minutes on one Apple M5 Pro GPU (Fig.~\ref{fig:training}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/training.pdf}
+\caption{EdgeNet training on simulated Serbian shreds: (a) loss; (b) top-1 accuracy of the true neighbour on held-out synthetic pages.}
+\label{fig:training}
+\end{figure}
+
+\textbf{Ordering.} A page, or a mixed pile, is ordered by an asymmetric travelling-salesman path that maximises $\sum L_{ij}$ over consecutive strips, with a dummy node for the open ends; arc costs are capped at a break value, so one tour is an optimal path cover of several pages. When strips may be upside down, each strip becomes a cluster of two views and the problem a generalised TSP. Beyond about 5{,}000 strips, mutual-best fragments are contracted and clustered before solving each cluster.
+
+\textbf{Posterior joins and review.} We sample orders of each page by Metropolis moves (swap, relocate, reverse) on the energy $-\sum L_{ij}/T$, and report for every join the posterior probability that it is correct. The temperature $T$ is chosen on D3. Joins are queued for human review from least to most confident.
+
+\textbf{Page grouping.} Strips are grouped into pages by a layout signature of each mutual-best fragment (paper tint, line pitch, x-height, margin) before ordering.
+
+\textbf{Text scoring.} Serbian lines read by OCR~\cite{smith2007} across a candidate seam are scored by pointwise mutual information under a small local Serbian GPT-2 model (JeRTeh Vrabac~\cite{vrabac}), after transliteration to Latin.
+
+\section{Results}
+\textbf{Comparison with the state of the art.} Table~\ref{tab:sota} uses the published single-page protocol. Trained only on simulated Serbian shreds, our model reaches 97.4\% on D1 and 96.7\% on D2, against the best published 96.8\% and 95.4\%. With one training seed, the differences on D1 and D2 are within one standard deviation and should not yet be read as an improvement; matching the state of the art across languages and scripts is the result.
+
+\begin{table}[t]
+\centering
+\caption{Single-page accuracy on real shreds (\%, mean $\pm$ sd over pages). Ours: one seed, final checkpoint, TSP solver.}
+\label{tab:sota}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & D1 (Portuguese) & D2 (English) \\
+\midrule
+Marques \& Freitas~\cite{marques2009} & 29.2 & \phantom{0}8.1 \\
+Paix\~ao et al., char.\ shapes~\cite{paixao2018tifs} & 71.9 & 83.8 \\
+Paix\~ao et al., CNN~\cite{paixao2018sib} & 96.8 & 94.8 \\
+Paix\~ao et al., metric learning~\cite{paixao2020cvpr} & 93.1 & 95.4 \\
+\midrule
+Ours (trained on simulated Serbian only) & \textbf{97.4} $\pm$ 3.1 & \textbf{96.7} $\pm$ 8.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Solver.} Table~\ref{tab:solver} compares solvers on the same scores. The TSP gives the best single-page accuracy everywhere and the largest gains where compatibility is weakest (D3: $+3.7$ points over greedy). On simulated Serbian test shreds the system reaches 93.5\% (4\,mm) and 93.3\% (5.8\,mm). Fig.~\ref{fig:curve} places our sets on a synthetic sweep of compatibility quality: a whole-pile top-1 of about 95\% is needed for 95\% neighbour accuracy in a mixed pile. When half the strips are upside down, the generalised TSP keeps 98.4\% neighbour accuracy on D2-sized synthetic piles where greedy assembly falls to 89.3\%.
+
+\begin{table}[t]
+\centering
+\caption{Solver comparison with learned scores. Single-page accuracy (\%, mean) and, in brackets, the share of pages reconstructed perfectly. SR: simulated shreds of the Serbian test pages.}
+\label{tab:solver}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Set & top-1 & Greedy & Sinkhorn & TSP \\
+\midrule
+D1 (test) & 97.7 & 97.3 (53) & 96.5 (30) & \textbf{97.4} (53) \\
+D2 (test) & 94.4 & 95.0 (60) & 94.6 (40) & \textbf{96.7} (75) \\
+D3 (dev) & 85.1 & 88.2 (42) & 89.1 (16) & \textbf{91.9} (62) \\
+SR 4\,mm & 91.5 & 92.8 (54) & 92.9 (42) & \textbf{93.5} (56) \\
+SR 5.8\,mm & 91.9 & 93.2 (53) & 92.8 (41) & \textbf{93.3} (53) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/solver_curve.pdf}
+\caption{Mixed-pile neighbour accuracy against compatibility top-1. Lines: synthetic score matrices of D3's size. Dots: learned scores on real (D1--D3) and simulated Serbian (SR) shreds, TSP solver.}
+\label{fig:curve}
+\end{figure}
+
+\textbf{Calibration and review.} With $T{=}0.5$ chosen on D3, the posterior join probabilities are calibrated on the held-out sets (Fig.~\ref{fig:rel}, Table~\ref{tab:review}), and on simulated Serbian shreds (ECE 2.4\% at 4\,mm, 3.3\% at 5.8\,mm). For evidentiary use the target is 99.9\% join precision after review. The review order was chosen at that target on a development pool of D3 and a separately simulated Serbian set (51 training-side pages, test-set simulator settings with a new seed): reviewing joins with the smallest score margin first needs the least review there (67\% of joins, against 75--83\% for the alternatives). On the test sets this rule reaches 99.9\% precision after reviewing 41\% of joins on D1, 36\% on D2 and 26\% on the Serbian 4\,mm set, and 99\% after 10--14\%. Ranking by posterior probability alone performs poorly because most posteriors saturate near one and tie.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\columnwidth]{figs/reliability.pdf}
+\caption{Reliability of posterior join probabilities on the held-out benchmarks (temperature fitted on D3). Bins with fewer than three joins omitted.}
+\label{fig:rel}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Calibration and review effort. ECE: expected calibration error of posterior join probabilities. Review: share of joins a person must check, smallest score margin first (rule chosen on the development pool), to reach the stated join precision.}
+\label{tab:review}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Set & Join acc. & ECE & Review for 99\% & for 99.9\% \\
+\midrule
+D1 (test) & 97.6 & 1.8 & 14.0 & 41.1 \\
+D2 (test) & 96.7 & 1.5 & \phantom{0}9.7 & 35.5 \\
+SR 4\,mm (test) & 93.1 & 2.4 & 12.0 & 25.7 \\
+D3 (dev) & 91.7 & 3.2 & 32.3 & 92.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Page grouping.} Without grouping, mixed piles chain pages through their blank margins. Fragment signatures, with the similarity threshold chosen on D3, raise page-grouping agreement (adjusted Rand index) from 0.76 to 0.94 on D1, 0.73 to 0.93 on D2 and 0.75 to 0.84 on the Serbian 4\,mm set, and raise mixed-pile neighbour accuracy by 4--8 points.
+
+\textbf{Text scoring.} On clean lines from Serbian government PDFs, the Serbian LM preferred the intact line over one with a strip-width chunk from another line in 100\% of 400 cases, and picked the true next line among 20 in 72\% (Qwen3-0.6B: 34\%). On real strips, a text step that re-reads only the six least confident joins per page (weight fixed on D3) improves the first 50 D3 pages from 87.3\% to 90.1\% (15 pages better, 3 worse; sign test $p{=}0.008$), but changes neither held-out set significantly (D1 97.6\%$\to$97.6\%, D2 96.7\%$\to$97.4\%), and does not help on simulated Serbian development shreds. Across the three real sets its overrides of the edge model were right 12 times and wrong twice. Text evidence helps where edges are weak; where they are strong, it has little left to fix.
+
+\textbf{Damage.} Prototypes on synthetic data handle missing strips (the number missing per page is estimated from strip widths, but locating gaps is unreliable), duplicate photocopies (twin detection precision 93--100\%), junk pieces (2.3\% joined on a real pile with a tuned break cost) and torn strips (92\% column accuracy with strong tear evidence, much lower otherwise).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.38\columnwidth]{figs/seam_0.jpg}\hspace{6pt}
+\includegraphics[width=0.38\columnwidth]{figs/seam_1.jpg}
+\caption{A Serbian Latin strip (left of each pair) with its true right neighbour (left pair: ``tr\v{z}|i\v{s}t'') and the runner-up candidate (right pair). Simulated 4\,mm shreds, enlarged.}
+\label{fig:seam}
+\end{figure}
+
+\section{Limitations and Ethics}
+All Serbian shreds are simulated. Realism is hard to measure: feature classifiers separate the two \emph{real} benchmarks D2 and D3 perfectly (ROC AUC 1.0, from scanner and session differences), so they also separate simulated from real strips (0.99). A CNN on edge patches, not used during simulator tuning, separates simulated from real D3 strips with AUC 0.63 [0.52, 0.72], against 0.999 for real D2 versus D3. The model trained before this calibration still transfers to real shreds, but the Serbian numbers must be read as simulation results. Results are from one training seed; the Serbian test set is small (59 pages, 11 Latin) and shares publishers with training. D2 and D3 were cut on the same shredder model. The system can reconstruct anyone's shredded paper; we release code and recipes, not documents, and recommend that every reconstruction used as evidence keep per-join probabilities, human confirmation of low-confidence joins, and a documented chain of custody for the physical strips.
+
+\section{Conclusion}
+A compact edge-embedding model trained only on simulated Serbian shreds matches the state of the art on real shredded documents in other languages and scripts, and posterior sampling over orders yields join probabilities calibrated well enough to plan human review. Next steps are multi-seed training, a more realistic simulator, and testing text verification on real errors.
+
+\begin{thebibliography}{99}\small
+\bibitem{marques2009} M.~A.~O. Marques and C.~O.~A. Freitas, ``Reconstructing strip-shredded documents using color as feature matching,'' in \emph{Proc. ACM SAC}, 2009.
+\bibitem{prandtstetter2008} M.~Prandtstetter and G.~R. Raidl, ``Combining forces to reconstruct strip shredded text documents,'' in \emph{Hybrid Metaheuristics}, 2008.
+\bibitem{schauer2010} C.~Schauer, M.~Prandtstetter, and G.~R. Raidl, ``A memetic algorithm for reconstructing cross-cut shredded text documents,'' in \emph{Hybrid Metaheuristics}, 2010.
+\bibitem{richter2013} F.~Richter, C.~X. Ries, N.~Cebron, and R.~Lienhart, ``Learning to reassemble shredded documents,'' \emph{IEEE Trans. Multimedia}, 2013.
+\bibitem{paixao2018tifs} T.~M. Paix\~ao \emph{et al.}, ``Exploring character shapes for unsupervised reconstruction of strip-shredded text documents,'' \emph{IEEE Trans. Inf. Forensics Security}, 2018.
+\bibitem{paixao2018sib} T.~M. Paix\~ao \emph{et al.}, ``A deep learning-based compatibility score for reconstruction of strip shredded text documents,'' in \emph{Proc. SIBGRAPI}, 2018.
+\bibitem{paixao2020cvpr} T.~M. Paix\~ao \emph{et al.}, ``Fast(er) reconstruction of shredded text documents via self-supervised deep asymmetric metric learning,'' in \emph{Proc. CVPR}, 2020.
+\bibitem{paixao2020pr} T.~M. Paix\~ao \emph{et al.}, ``Self-supervised deep reconstruction of mixed strip-shredded text documents,'' \emph{Pattern Recognition}, 2020.
+\bibitem{liang2020} Y.~Liang and X.~Li, ``Reassembling shredded document stripes using word-path metric and greedy composition optimal matching solver,'' \emph{IEEE Trans. Multimedia}, 2020.
+\bibitem{mena2018} G.~Mena, D.~Belanger, S.~Linderman, and J.~Snoek, ``Learning latent permutations with Gumbel-Sinkhorn networks,'' in \emph{Proc. ICLR}, 2018.
+\bibitem{diffassemble2024} G.~Scarpellini \emph{et al.}, ``DiffAssemble: A unified graph-diffusion model for 2D and 3D reassembly,'' in \emph{Proc. CVPR}, 2024.
+\bibitem{shredbench2026} ``ShredBench,'' in \emph{Findings of ACL}, 2026, arXiv:2604.23813.
+\bibitem{helsgaun2000} K.~Helsgaun, ``An effective implementation of the Lin--Kernighan traveling salesman heuristic,'' \emph{European J. Operational Research}, vol.~126, no.~1, 2000.
+\bibitem{noon1993} C.~E. Noon and J.~C. Bean, ``An efficient transformation of the generalized traveling salesman problem,'' \emph{INFOR}, vol.~31, no.~1, 1993.
+\bibitem{guo2017} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, 2017.
+\bibitem{oord2018} A.~van den Oord, Y.~Li, and O.~Vinyals, ``Representation learning with contrastive predictive coding,'' arXiv:1807.03748, 2018.
+\bibitem{smith2007} R.~Smith, ``An overview of the Tesseract OCR engine,'' in \emph{Proc. ICDAR}, 2007.
+\bibitem{vrabac} JeRTeh, ``gpt2-vrabac,'' Hugging Face model, CC BY-SA 4.0.
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\section*{Simulated Data Examples}
+Fig.~\ref{fig:appendix} follows one page of the frozen Serbian test set through the simulator: a law published by the National Assembly (official acts are not protected by copyright in Serbia). Panel (b) is the clean test set, panel (c) the damaged test set (\texttt{-{}-damage realistic}); close-ups (d)--(h) are at full scanning resolution, and (i) is a random sample of the pile as the solver receives it. All panels are generated by \texttt{scripts/paper\_appendix.py} from the datasets and their ground truth.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figs/appendix_sim.pdf}
+\caption{Simulated data examples for one Serbian test page (law, Cyrillic). (a) the source page; (b) simulated 4\,mm strips in true order; (c) the same page with realistic damage (missing strip in red); (d) real cut from D3 and (e) simulated cut, at the same scale; (f) a stamp crossing strips; (g) a strip whose end is folded over; (h) a torn strip, both outlined with neighbours for context; (i) a sample of the scanned pile, as given to the solver.}
+\label{fig:appendix}
+\end{figure}
+
+\clearpage
+\section*{Reassembled Pages}
+In Fig.~\ref{fig:recon} each page's strips are shuffled, scored pairwise by the frozen edge model (no text step) and ordered by the TSP solver, then drawn in the solver's order and orientation and checked against ground truth. For display only, each strip is straightened row by row and shifted vertically to line up with its left neighbour by ink correlation along the shared edge; scoring and solving never see this. Triangles mark the joins with the smallest score margin over the runner-up candidate, which a reviewer would see first (\texttt{scripts/paper\_reconstruct.py}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth,height=0.39\textheight,keepaspectratio]{figs/appendix_recon.pdf}
+\caption{Pages reassembled by the edge model and the TSP solver. Seams: green correct, red wrong; triangles: lowest-margin joins (10\% per page). (a)--(c) the Serbian test page of Fig.~\ref{fig:appendix}: (a) its inked strips shuffled, (b) the reconstruction under the published protocol (blank strips dropped, strips upright), (c) the same page from a second test set simulated with settings outside the training range (rougher edges, more scan noise), with blank margin strips kept and half the strips upside down. (d) the worst D2 page above 75\% accuracy; (e) the D1 page with the most ink among the perfect ones. (f) a close-up of (b): the reassembled Cyrillic text reads as the source.}
+\label{fig:recon}
+\end{figure}
+
+\textbf{What the examples show.} Under the published protocol the Serbian page is reassembled without error (b), as are 56\% of the 59 test pages (mean 93.5\% $\pm$ 10.9). Panel (c) comes from a harder set: simulator settings outside the training range, blank strips kept, orientation unknown. Mean page accuracy falls to 71.7\% $\pm$ 13.1. Two thirds of the wrong joins (597 of 896) touch a blank strip: in (c) the text block is assembled correctly and the red seams are the margins, whose order nothing on the strip can decide. Blank strips should be set aside before solving. Orientation is not the main cost: with the orientation-aware solver, the same set scores 74.9\% with orientation unknown and 75.6\% with it given (each join scored either way round). The loss comes from the shift in strip appearance (compatibility top-1 0.71 against 0.92). Calibration does not transfer either (ECE 19.8\% against 2.4\%), and 99.9\% precision then needs 49\% review. The edge model's robustness, not the solver, is the main open gap (preliminary; not pre-registered).
+
+\textbf{Real shreds.} On real pages, errors concentrate where strips carry little evidence: the five wrong joins in (d) all lie in the right half of the page, among strips that cross the seal and the ragged ends of short lines, while the photograph and caption in (e) are reassembled exactly. None of these languages or scanners were seen in training.
+
+\textbf{Which errors a reviewer catches.} A small per-page budget does not catch most errors. Flagging the 10\% of joins with the smallest margin per page catches 4 of 16 wrong joins on D2, 18 of 32 on D1 and 71 of 178 on the Serbian test set, and only 2 of the 5 in (d); several wrong joins in (d) have a clearly positive margin, so the solver placed them against a weaker runner-up with confidence. Hence the pile-wide calibrated rule of Table~\ref{tab:review}: the output for evidence is a reconstruction plus a ranked list of joins to confirm.
+
+\textbf{Damaged strips} (Fig.~\ref{fig:appendix}c) are not shown. On the damaged version of the harder set, mixed-pile neighbour accuracy is 54.7\% with page grouping. Torn fragments (5.7\%), joins across a missing strip (24\%) and folded strips (19\%) are effectively unsolved, and 67\% of junk pieces are joined to real strips.
+
+\end{document}

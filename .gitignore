@@ -20,6 +20,7 @@ models/deep/*
 !models/deep/edgenet_s0.pt
 !models/deep/calibration_s0.json
 !models/deep/calibration_s0tta.json
+!models/stage2/
 # Demo data is exported from runs (scripts/export_demo*.py); demo2 holds renders of
 # Serbian government pages, some under no-redistribution licences
 
@@ -35,4 +36,3 @@ paper/figs/sr/appendix_*
 paper/figs/sr/seam_*.jpg
 paper/figs/sr/*.json
 dist/
-

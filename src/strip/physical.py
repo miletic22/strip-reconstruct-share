@@ -87,7 +87,7 @@ def _one(args) -> dict:
     return piece_features(np.ascontiguousarray(img), pid)
 
 
-def extract_features(dataset: Path, cache: Path | None = None, workers: int = 10) -> dict:
+def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4) -> dict:
     """Per-piece features of a dataset in manifest order, padded to the longest strip
     (nan contours, zero ink past a strip's end). Cached as npz."""
     if cache is not None and Path(cache).exists():

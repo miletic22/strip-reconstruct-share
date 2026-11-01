@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Fixed on 28 October 2026, after an internal research review.
+Fixed on 28 October 2026, after the research review (docs/research_review.md).
 Changing it later must be recorded here, with the reason.
 
 ## Roles of the real benchmarks
