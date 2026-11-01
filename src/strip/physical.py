@@ -18,7 +18,7 @@ back's llr):
                calib_features) go through a logistic fitted on dev data. Pairs without
                two usable contours (flat: rectangular crops) get 0.
   2. blade     A worn or nicked blade would mark its slot on every page. Measured
-               only (scripts/physical/blade.py); no pair term.
+               only (model1_reassembly/physical_tests/blade.py); no pair term.
   3. widths    Blade pitch is fixed, so thickness says little about the neighbour;
                but a page's first and last strips can be partial, and a page's
                factory edge is straight. Per-node "this edge is a page end" posterior
@@ -28,7 +28,7 @@ back's llr):
   4. layout    Where a strip sits on its page: per-row ink occupancy (shared text
                lines between neighbours) and a per-strip position estimate from
                strip_layout_features (gradient boosting on dev), as pair features
-               (layout_pair_features). Tried on dev only (scripts/physical/
+               (layout_pair_features). Tried on dev only (model1_reassembly/physical_tests/
                layout_dev.py); it did not help and is not part of the combination.
 
 Every fit uses development data only (D3 for the real benchmarks, simulated Serbian
@@ -87,7 +87,7 @@ def _one(args) -> dict:
     return piece_features(np.ascontiguousarray(img), pid)
 
 
-def extract_features(dataset: Path, cache: Path | None = None, workers: int = 10) -> dict:
+def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4) -> dict:
     """Per-piece features of a dataset in manifest order, padded to the longest strip
     (nan contours, zero ink past a strip's end). Cached as npz."""
     if cache is not None and Path(cache).exists():

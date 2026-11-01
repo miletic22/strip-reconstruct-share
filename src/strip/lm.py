@@ -19,7 +19,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from .serbian import to_latin
 
-# Chosen by scripts/lm_bakeoff.py on held-out Serbian government text (28 Oct 2026):
+# Chosen by model1_reassembly/single_page/lm_bakeoff.py on held-out Serbian government text (28 Oct 2026):
 # with Latin transliteration it scored 100% on the swap and foreign-chunk tests and
 # 72% next-line top-1, against 34% for Qwen3-0.6B. JeRTeh, CC BY-SA 4.0.
 DEFAULT_MODEL = "jerteh/gpt2-vrabac"

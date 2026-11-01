@@ -1,0 +1,104 @@
+{
+ "model": "models/feed_net.pt",
+ "sets": {
+  "runs/deep/sr_train_normal_v2": {
+   "truth": "normal",
+   "role": "train",
+   "strip_accuracy": 0.9737,
+   "wrong": 285,
+   "feed": "normal",
+   "sideways_share": 0.0263,
+   "inked_strips": 10824
+  },
+  "runs/deep/sr_train_sideways_v2": {
+   "truth": "sideways",
+   "role": "train",
+   "strip_accuracy": 0.9903,
+   "wrong": 110,
+   "feed": "sideways",
+   "sideways_share": 0.9903,
+   "inked_strips": 11373
+  },
+  "runs/deep/sr_dev_4mm": {
+   "truth": "normal",
+   "role": "dev",
+   "strip_accuracy": 0.9884,
+   "wrong": 26,
+   "feed": "normal",
+   "sideways_share": 0.0116,
+   "inked_strips": 2251
+  },
+  "runs/deep/sr_dev_sideways": {
+   "truth": "sideways",
+   "role": "dev",
+   "strip_accuracy": 0.997,
+   "wrong": 7,
+   "feed": "sideways",
+   "sideways_share": 0.997,
+   "inked_strips": 2357
+  },
+  "runs/deep/sr_dev_sideways_v2": {
+   "truth": "sideways",
+   "role": "dev",
+   "strip_accuracy": 0.9962,
+   "wrong": 9,
+   "feed": "sideways",
+   "sideways_share": 0.9962,
+   "inked_strips": 2389
+  },
+  "runs/deep/sr_test_4mm": {
+   "truth": "normal",
+   "role": "test",
+   "strip_accuracy": 0.9779,
+   "wrong": 56,
+   "feed": "normal",
+   "sideways_share": 0.0221,
+   "inked_strips": 2530
+  },
+  "runs/deep/sr_test_4mm_sideways": {
+   "truth": "sideways",
+   "role": "test",
+   "strip_accuracy": 0.9892,
+   "wrong": 29,
+   "feed": "sideways",
+   "sideways_share": 0.9892,
+   "inked_strips": 2693
+  },
+  "runs/deep/sr_testB_sideways": {
+   "truth": "sideways",
+   "role": "test",
+   "strip_accuracy": 0.9966,
+   "wrong": 30,
+   "feed": "sideways",
+   "sideways_share": 0.9966,
+   "inked_strips": 8719
+  },
+  "runs/deep/sr_testC_sideways_v2": {
+   "truth": "sideways",
+   "role": "test",
+   "strip_accuracy": 0.9978,
+   "wrong": 13,
+   "feed": "sideways",
+   "sideways_share": 0.9978,
+   "inked_strips": 6004
+  },
+  "data/sr_pile10k": {
+   "truth": "normal",
+   "role": "test",
+   "strip_accuracy": 0.9746,
+   "wrong": 212,
+   "feed": "normal",
+   "sideways_share": 0.0254,
+   "inked_strips": 8343
+  },
+  "data/sr_pile_sideways": {
+   "truth": "sideways",
+   "role": "test",
+   "strip_accuracy": 0.9968,
+   "wrong": 35,
+   "feed": "sideways",
+   "sideways_share": 0.9968,
+   "inked_strips": 10907
+  }
+ }
+}

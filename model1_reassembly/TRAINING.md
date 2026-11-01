@@ -1,0 +1,158 @@
+# Model 1: how each weight file was made
+
+Run everything from the repository root with `uv run`. Training uses PyTorch on Apple MPS
+(falls back to CPU). Run heavy jobs one at a time, through `tools/run_pool.py`, which starts
+work only while CPU and RAM are below 75%. Large GPU jobs should also set
+`PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`.
+
+Commands are copied from the run records. Where a step was not recorded exactly, this file
+says so (⚠). Data sets named here are described in [DATA.md](DATA.md).
+
+## Held-out documents
+
+One rule decides which source documents are held out, in Model 1 and Model 2 alike:
+`sha1(doc_id) % 1000 / 1000 < 0.12` (`src/strip/deep/train.py`, `PageStore`, `--val-frac 0.12`).
+Training never reads those documents. Calibration is fitted on them. The test documents
+(`data/sr_gov_pdfs`, split `test`) are a separate set and are never read in training or
+calibration.
+
+## 1. EdgeNet v1, seed 0: `models/deep/edgenet_s0.pt`
+
+Self-supervised: the bottom edge of strip k and the top edge of strip k+1 of the same
+simulated page are positives; every other pairing in the batch is a negative.
+
+1. Training caches, edge bands of simulated shreds of the training documents:
+   `runs/deep/cache/sr_v1` (1,406 pages, 60 documents) and `runs/deep/cache/sr_v2`
+   (1,844 pages, 90 documents), built with `python -m strip.deep.bands` (pages from the PDFs
+   plus re-laid-out copies). ⚠ The exact `bands` options for sr_v1 and sr_v2 were not
+   recorded; later caches used `--real-copies 3 --relayouts 3 --seed N`.
+2. Train (2,902 train pages from 135 documents, 348 validation pages from 15 documents):
+   ```bash
+   uv run python -m strip.deep.train a --cache runs/deep/cache/sr_v1 runs/deep/cache/sr_v2 \
+       --out models/deep/edgenet_s0.pt --steps 6000 --eval-every 1000 --seed 0
+   ```
+   Defaults: ResNet-18, dim 64, lr 2e-3, 16 groups × 10 strips per batch, 512 px crops.
+   About 56 minutes on an M-series laptop (`runs/deep/train_a.log`). Seeds 1 and 2 use the
+   same command with `--seed 1` / `--seed 2` (`edgenet_s1.pt`, `edgenet_s2.pt`, not shipped).
+
+Seeds 1 and 2 (`edgenet_s1.pt`, `edgenet_s2.pt`): the same command with `--seed 1` / `--seed 2`
+and the matching `--out`; about 1 h 55 min each (`runs/deep/train_a_s1.log`). Their
+calibrations: `single_page/eval_seeds.py run --seed N --stage calibrate`, which writes
+`runs/deep/s{N}tta/calibration.json`, copied to `models/deep/calibration_s{N}tta.json`.
+
+## 2. Calibrations: `models/deep/calibration_s0tta.json`, `calibration_s0.json`
+
+Logistic calibration of EdgeNet scores to join log-odds, fitted on 6 synthetic sets of
+20 validation pages (15 held-out documents), with S-CDIP as the development check:
+
+```bash
+uv run python -m strip.deep.calibrate --cache runs/deep/cache/sr_v1 runs/deep/cache/sr_v2 \
+    --edgenet models/deep/edgenet_s0.pt --out runs/deep/s0tta/calibration.json \
+    --dev data/s_cdip runs/deep/s0tta/s_cdip_raw.npz
+cp runs/deep/s0tta/calibration.json models/deep/calibration_s0tta.json
+```
+
+The raw S-CDIP scores come first: `python -m strip.deep.compat data/s_cdip runs/deep/s0tta/s_cdip_raw.npz --edgenet models/deep/edgenet_s0.pt`
+(mirror TTA on, no calibration). The full benchmark procedure per seed is
+`single_page/eval_seeds.py run --seed N`.
+
+⚠ `calibration_s0.json` (the `strip.scale` default) has the same settings (20 pages × 6 sets,
+15 documents, S-CDIP dev) but different weights; its exact command was not recorded.
+
+## 3. Sideways EdgeNet: `models/deep/edgenet_s0_sidewaysonly.pt`
+
+Two fine-tuning steps from `edgenet_s0.pt`:
+
+1. Cache with half the pages fed sideways:
+   ```bash
+   uv run python -m strip.deep.bands data/sr_gov_pdfs/train --out runs/deep/cache/sr_sideways \
+       --real-copies 2 --relayouts 2 --sideways 0.5 --workers 10 --seed 5
+   ```
+   (2,016 pages). `runs/deep/cache/sr_sideways_only` is the index of its sideways pages only
+   (1,030 pages, 207 documents); ⚠ the filtering command was not recorded.
+2. Mixed-feed fine-tune, then sideways only:
+   ```bash
+   uv run python -m strip.deep.train a --cache runs/deep/cache/sr_sideways \
+       --init models/deep/edgenet_s0.pt --out models/deep/edgenet_s0_sideways.pt \
+       --steps 3000 --lr 5e-4 --eval-every 1000 --prefetch
+   uv run python -m strip.deep.train a --cache runs/deep/cache/sr_sideways_only \
+       --init models/deep/edgenet_s0_sideways.pt --out models/deep/edgenet_s0_sidewaysonly.pt \
+       --steps 5000 --lr 5e-4 --eval-every 1000 --prefetch
+   ```
+   About 26 minutes each (`runs/deep/train_a_s0_sideways*.log`).
+3. Calibration: `models/deep/calibration_s0_sidewaysonly.json`
+   ```bash
+   uv run python -m strip.deep.calibrate --cache runs/deep/cache/sr_sideways_only \
+       --edgenet models/deep/edgenet_s0_sidewaysonly.pt \
+       --out models/deep/calibration_s0_sidewaysonly.json --pages 15
+   ```
+
+Frozen in `docs/sideways_frozen.md`.
+
+## 3b. Line-rhythm model: `models/deep/rhythm_s0.pt`
+
+Trained on the sideways training cache (933 train pages, 97 validation pages; the held-out
+documents follow the same 0.12 rule):
+
+```bash
+uv run python -m strip.deep.rhythm train --cache runs/deep/cache/sr_sideways_only \
+    --out models/deep/rhythm_s0.pt --steps 3000
+```
+
+Defaults: batch 4 pages, lr 2e-3, seed 0. About 30 minutes (`runs/deep/train_rhythm.log`;
+best validation same-page top-1 34.7%: rhythm alone is weak, and it is used only in
+combination). Scoring a set: `python -m strip.deep.rhythm score <dataset> <out.npz> --model
+models/deep/rhythm_s0.pt`.
+
+The combination for sideways single pages (`comb2_edge_rhythm_contour.json`) is a logistic
+regression on dev2 pairs within a page; features are each term (edge llr, rhythm logit,
+contour llr), each term times the log ink at the cut, and the log ink. It and the sideways
+contour calibration (`contour_cal.json`) are fitted by `sideways_feed/sideways_eval.py` on the
+dev sets only. Frozen in `docs/sideways_frozen.md` and `docs/sideways_frozen_v2.md`.
+
+## 4. Feed detector: `models/feed_net.pt`
+
+CNN on 32 × 256 windows (up to 6 per strip, most inked first; each also turned 180°),
+12 epochs, on the two training-side sets `runs/deep/sr_train_normal_v2` (train2 pages fed
+normally, seed 4040, made by `sideways_feed/feed_train_set.py`) and
+`runs/deep/sr_train_sideways_v2`:
+
+```bash
+uv run python -m strip.feed_net train     # -> models/feed_net.pt
+uv run python -m strip.feed_net eval      # -> runs/sideways/feed_net.json
+```
+
+The training and test sets are listed in `src/strip/feed.py` (`TRAIN`, `DEV`, `TEST`).
+
+## 5. Pile contour calibration: `models/scale/pile_contour_cal.json`
+
+Logistic on pooled contour features (σ 64 px, pool 4, window 32), fitted on
+`runs/deep/sr_train_sideways_v2` by `large_piles/pile_contour.py` the first time it runs
+without a calibration file (pooled top-1 on that set: 74.7%, stored in the file).
+
+## 6. Pile re-scorers: `models/scale/pile_rerank_*.joblib`
+
+Gradient-boosted classifier on the shortlisted pairs of a **dev pile**; never fitted on the
+pile it is applied to. First build the dev pile's shortlist and contour evidence
+(`strip.scale`, then `large_piles/pile_contour.py`), then:
+
+```bash
+# sideways, 9 features (frozen, freeze 3)
+uv run python model1_reassembly/large_piles/pile_rerank.py fit data/sr_devpile_sideways \
+    runs/scale/sr_devpile_sideways_contour.npz --model models/scale/pile_rerank_sideways9.joblib
+# normal feed, 9 features
+uv run python model1_reassembly/large_piles/pile_rerank.py fit data/sr_devpile_normal_v2 \
+    runs/scale/sr_devpile_normal_v2_contour.npz --model models/scale/pile_rerank_normal.joblib
+```
+
+`pile_rerank.joblib` (7 features) is the same fit before the roughness features were added.
+Held-out dev top-1 among shortlisted candidates: 97.4% (sideways, 9 features). Frozen in
+`docs/sideways_pile_frozen.md` (freeze 3) and `docs/normal_pile_v2_frozen.md`.
+
+## Reproducing the results
+
+| Result | Command |
+|---|---|
+| Single-page benchmarks, 3 seeds | `single_page/eval_seeds.py run --seed N`, then `summary --seeds 0 1 2` |
+| A large pile, end to end | `large_piles/solve_pile.py <pile> <out_dir>` (`--oracle-feed` for perfect routing) |
+| 95% intervals for a pile | `large_piles/pile_ci.py <pile> <out_dir>/*_solution.json` |

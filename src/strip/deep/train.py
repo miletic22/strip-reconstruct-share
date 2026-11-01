@@ -171,7 +171,7 @@ def augment(x: torch.Tensor) -> torch.Tensor:
 
 
 def damage(b: torch.Tensor, t: torch.Tensor, jitter: torch.Tensor, p: float = 0.5):
-    """Real-world damage on positive pairs (docs/damage_model.md), in band space.
+    """Real-world damage on positive pairs (model1_reassembly/docs/damage_model.md), in band space.
 
     b, t: (N, R, L) bottom band of strip k and top band of strip k + 1, nearest row
     first; the top band is offset by `jitter` px (a point at x in b is at x - jitter

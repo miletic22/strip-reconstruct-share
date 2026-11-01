@@ -415,7 +415,7 @@ Evaluation hygiene, so the result survives scrutiny:
   cross-database. Pick hyperparameters on synthetic or held-out data, not by sweeping on
   the test set (the d=8 results show how a sweep inflates numbers).
 - Keep a separate, physically shredded Serbian test set with ground truth, built per
-  `docs/physical_protocol.md`, that is never used for training or tuning.
+  `model1_reassembly/docs/physical_protocol.md`, that is never used for training or tuning.
 
 ---
 

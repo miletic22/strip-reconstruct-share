@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strip Reconstruction</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" aria-hidden="true">
+  <div id="board"></div>
+  <div id="blades"></div>
+</div>
+
+<main id="story">
+  <section class="step" data-phase="intro">
+    <div class="card">
+      <p class="eyebrow">Strip reconstruction</p>
+      <h1>One page.</h1>
+      <p>A real document from the test set. Scroll to cut it up, together with every other page, and watch a model put them back.</p>
+      <p class="hint">Scroll ↓</p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="grid">
+    <div class="card">
+      <h2><span data-bind="n_pages"></span> pages</h2>
+      <p>The whole test set, lined up. None of these documents were seen during training.</p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="cut">
+    <div class="card">
+      <h2>Cut</h2>
+      <p>A guillotine cutter takes the stack in one go, so every page is cut at roughly the same heights. That gives <span data-bind="n_pieces"></span> strips. Some cuts run through a line of text; many fall between lines or on blank paper.</p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="mix">
+    <div class="card">
+      <h2>Mix</h2>
+      <p>The strips are shuffled and scanned one by one. Some land upside down. This is all the solver gets: a pile of images, with no order, no page numbers, and no hint of which way up they go.</p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="extract">
+    <div class="card wide">
+      <h2>1 · Read each scan</h2>
+      <p>Each scan is separated from the blue backing by colour, deskewed and cropped to the page edges. Ink is measured along both cut edges. OCR reads the text in both orientations, and a language model judges which reading is fluent, which tells which way up the strip is.</p>
+      <div class="pair" id="extract-demo"></div>
+    </div>
+  </section>
+
+  <section class="step" data-phase="pixels">
+    <div class="card wide">
+      <h2>2 · Match the edges</h2>
+      <p>For a strip, every other strip is a possible next one: <span data-bind="n_pairs"></span> ordered pairs in all. Cheap pixel and layout evidence ranks them: do strokes continue across the cut, do word gaps line up, does the line spacing keep its rhythm? Only each strip's top 8 go on to the next stage.</p>
+      <div id="cands-pixels" class="cands"></div>
+    </div>
+  </section>
+
+  <section class="step" data-phase="lm">
+    <div class="card wide">
+      <h2>3 · Ask a language model</h2>
+      <p>For each shortlisted pair, a local language model (<span data-bind="lm"></span>) scores how much the last full line above the cut predicts the first full line below it. This is pointwise mutual information: how much more likely the lower line becomes once you have read the upper one.</p>
+      <div id="cands-lm" class="cands"></div>
+      <p class="note" id="lm-note"></p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="assemble">
+    <div class="card">
+      <h2>4 · Reassemble</h2>
+      <p>A second model combines both kinds of evidence. Joins are then accepted from most to least confident: each strip gets at most one neighbour above and one below, and no loops are allowed. Finally each assembled page is turned the right way up using the evidence from all of its strips.</p>
+      <p class="legend"><span class="sw ok"></span> correct join <span class="sw bad"></span> wrong join, judged against ground truth</p>
+    </div>
+  </section>
+
+  <section class="step" data-phase="result">
+    <div class="card wide">
+      <h2>Result</h2>
+      <div id="metrics"></div>
+      <p class="note" id="trained"></p>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

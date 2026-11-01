@@ -84,6 +84,7 @@ def stack_bands(bands: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray,
 def _task(args) -> dict | None:
     kind, src, pno, seed, script, paras_from = args[:6]
     wide = args[6] if len(args) > 6 else None
+    sideways = args[7] if len(args) > 7 else 0.0
     from . import pages, shred
     rng = np.random.default_rng(seed)
     try:
@@ -96,6 +97,9 @@ def _task(args) -> dict | None:
             if sum(len(x) for x in paras) < 300:
                 return None
             gray = pages.layout_page(paras, rng, script)
+        turned = bool(rng.random() < sideways)
+        if turned:                                  # fed sideways: the cuts run along the text lines
+            gray = np.ascontiguousarray(np.rot90(gray, 1 if rng.random() < 0.5 else 3))
         info = None
         if wide is None:
             strips = [(k, rgb, ink, None) for k, rgb, ink in shred.shred_page(gray, rng)]
@@ -119,6 +123,7 @@ def _task(args) -> dict | None:
                "ink": np.array(inks, np.float32)}
         if info is not None:
             res["_info"] = info
+        res["_sideways"] = turned
         return res
     except Exception as e:  # a bad PDF page must not stop a long build
         print(f"skip {kind} {src} {pno}: {type(e).__name__}: {e}", flush=True)
@@ -126,7 +131,7 @@ def _task(args) -> dict | None:
 
 
 def build(pdf_dirs: list[Path], out: Path, real_copies: int, relayouts: int, workers: int,
-          seed: int = 0, limit: int | None = None, wide: dict | None = None) -> None:
+          seed: int = 0, limit: int | None = None, wide: dict | None = None, sideways: float = 0.0) -> None:
     from . import pages
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -148,8 +153,8 @@ def build(pdf_dirs: list[Path], out: Path, real_copies: int, relayouts: int, wor
     rng.shuffle(tasks)
     if limit:
         tasks = tasks[:limit]
-    if wide is not None:
-        tasks = [t + (wide,) for t in tasks]
+    if wide is not None or sideways:
+        tasks = [t + (wide, sideways) for t in tasks]
     index, t0 = [], time.time()
     with ProcessPoolExecutor(workers) as ex:
         futs = {ex.submit(_task, t): t for t in tasks}
@@ -160,12 +165,15 @@ def build(pdf_dirs: list[Path], out: Path, real_copies: int, relayouts: int, wor
                 continue
             name = f"{len(index):05d}.npz"
             info = res.pop("_info", None)
+            turned = res.pop("_sideways")
             np.savez(out / name, **res)
             src = t[1]
             index.append({"file": name, "kind": t[0], "doc": doc_key(Path(src)) if t[0] == "pdf" else src,
                           "src": src, "page": t[2], "script": t[4], "n": int(len(res["k"]))})
             if info is not None:
                 index[-1]["wide"] = info
+            if turned:
+                index[-1]["sideways"] = True
             if len(index) % 50 == 0:
                 print(f"{len(index)}/{len(tasks)} pages, {time.time() - t0:.0f}s", flush=True)
     (out / "index.json").write_text(json.dumps(index, indent=0))
@@ -192,9 +200,11 @@ def main() -> None:
                          "(on top of shred.random_params); enables the wide mode (shred.shred_page_wide)")
     ap.add_argument("--damage-share", type=float, default=0.0,
                     help="wide mode: share of pages with realistic damage (shred.DAMAGE_TRAIN)")
+    ap.add_argument("--sideways", type=float, default=0.0,
+                    help="share of pages turned 90 degrees before shredding (fed sideways)")
     a = ap.parse_args()
     wide = None if a.spreads is None else {"spreads": a.spreads, "damage_share": a.damage_share}
-    build(a.pdf_dirs, a.out, a.real_copies, a.relayouts, a.workers, a.seed, a.limit, wide)
+    build(a.pdf_dirs, a.out, a.real_copies, a.relayouts, a.workers, a.seed, a.limit, wide, a.sideways)
 
 
 if __name__ == "__main__":

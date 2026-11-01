@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-Fixed on 28 October 2026, after an internal research review.
+Fixed on 28 October 2026, after the research review (docs/research_review.md).
 Changing it later must be recorded here, with the reason.
 
 ## Roles of the real benchmarks
@@ -21,7 +21,7 @@ are recorded as such and replaced by the frozen-model results.
   and every test publisher also appears in train: results are reported on all 59
   pages and on the 52 pages without near-duplicates.
 - All Serbian shreds are simulated. Every table says so. The realism check
-  (scripts/calibrate_shredder.py, real-vs-simulated AUC) is reported next to them.
+  (model1_reassembly/single_page/calibrate_shredder.py, real-vs-simulated AUC) is reported next to them.
 
 ## Model selection
 - Checkpoints are chosen on synthetic validation pages only.
@@ -47,4 +47,4 @@ do not saturate; the rules differ mainly when they do. The earlier choice
 - 95% bootstrap CIs over pages; paired per-page tests against published results.
 - Calibration: ECE and reliability on D1/D2 with calibration fitted on synthetic
   plus D3; the review budget needed for 99% and 99.9% join precision.
-- Clean and damaged conditions are reported separately (docs/damage_model.md).
+- Clean and damaged conditions are reported separately (model1_reassembly/docs/damage_model.md).

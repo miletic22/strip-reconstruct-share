@@ -1,0 +1,49 @@
+{
+ "set": "C",
+ "terms": [
+  "edge",
+  "rhythm",
+  "contour"
+ ],
+ "comb": "runs/sideways/comb2_edge_rhythm_contour.json",
+ "pages": 105,
+ "documents": 14,
+ "inked_single_page": 0.9466,
+ "ci95": [
+  0.9365,
+  0.9542
+ ],
+ "perfect_pages": 0.1429,
+ "by_cut_ink": {
+  "0": {
+   "share": 0.091,
+   "acc": 0.831
+  },
+  "<1%": {
+   "share": 0.193,
+   "acc": 0.917
+  },
+  "<3%": {
+   "share": 0.142,
+   "acc": 0.931
+  },
+  ">=3%": {
+   "share": 0.573,
+   "acc": 0.981
+  }
+ },
+ "claimed_vs_actual": {
+  ">0.99": {
+   "n": 4299,
+   "share_of_strips": 0.8164,
+   "actual": 0.9998,
+   "actual_ci_low": 0.9987
+  },
+  ">0.999": {
+   "n": 3745,
+   "share_of_strips": 0.7112,
+   "actual": 1.0,
+   "actual_ci_low": 0.999
+  }
+ }
+}

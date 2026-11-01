@@ -1,4 +1,4 @@
-"""Score a solution at the level of the damage (docs/damage_model.md).
+"""Score a solution at the level of the damage (model1_reassembly/docs/damage_model.md).
 
 Works on datasets made with `strip.shredder --damage ...`, whose ground_truth.json
 carries, besides the contract fields:
