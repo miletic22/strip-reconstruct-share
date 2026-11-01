@@ -19,6 +19,11 @@ Results on simulated Serbian shreds and real third-party benchmarks, with 95% in
 and Portuguese shreds; on 10,000–14,000-strip simulated Serbian piles, 91–96% of true joins
 found and 96.6–98.5% of joins right.
 
+![From shuffled strips to Model 1's page](../docs/img/pipeline.jpg)
+
+Model 1 trains and is tested on simulated shreds; the root README shows how the simulator
+cuts and damages pages.
+
 ## Quickstart (about 10 minutes)
 
 From the repository root:

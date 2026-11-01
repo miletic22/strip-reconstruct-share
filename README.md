@@ -26,6 +26,21 @@ documents.
 Paper: `paper/full/en.tex` (English) and `paper/full/sr.tex` (Serbian), built by
 `paper/full/build.sh`. Story page (Serbian): `demo3/`.
 
+## What it does
+
+![From shuffled strips to a readable page](docs/img/pipeline.jpg)
+
+One page of a Serbian law from the test set, which no model was trained on. It was cut into
+37 strips of 4 mm. **Input:** the scanned strips, shuffled; in practice they are mixed with
+the strips of every other page in the bag. **Model 1** finds which strips belong to the page,
+puts them in order and aligns them. Text is already legible in places but cut at every
+seam: standard OCR reads 24% of this page's words. **Model 2** places the strips on an A4
+page and draws back the ink lost at each cut, always in red, so a guess is never mistaken
+for the scan. Our reader gets 89% of the words on this page; the average over the test set
+is 71%.
+
+![The same lines, enlarged](docs/img/pipeline_zoom.jpg)
+
 ## Two models
 
 | | Model 1: reassembly | Model 2: readable page |
@@ -53,6 +68,37 @@ PDF pages ─► simulated shredder and scanner (src/strip/shredder.py)
              A4 frame and per-strip alignment ─► gap filler (U-Net, added ink in red)
              ─► line reader (CRNN) ─► word correction (SrbAI lexicon + gpt2-orao)
 ```
+
+## Training data: simulated shreds
+
+No Serbian document has been through a real shredder for this project yet, so every model
+trains on shreds the simulator makes from public PDF pages (`src/strip/shredder.py`). It cuts a
+rendered page into strips about 4 mm wide, frays and tears the cut edges, loses a little ink
+along each cut, skews and bends the strips, and scans them on a blue backing with realistic
+lighting, blur, noise and JPEG compression. Its cut-edge settings were calibrated against
+real shredded paper from the public benchmarks (`model1_reassembly/single_page/calibrate_shredder.py`).
+
+![How a page is cut](docs/img/sim_cutting.jpg)
+
+A page can go into the shredder normally, with the cuts across the text lines, or sideways,
+with the cuts running along them, which is much harder. Both are simulated, and so are piles
+that mix the two.
+
+![Cut directions and a stain](docs/img/sim_variants_a.jpg)
+
+![Stamps, wrinkles, tears](docs/img/sim_variants_b.jpg)
+
+Each panel is the same page, its strips in true order as they come off the scanner, before
+any alignment. The damage options (`--damage realistic`, or one by one) include:
+- stains, stamps and signatures;
+- wrinkles and creases;
+- torn and folded strips;
+- missing strips, duplex pages and show-through;
+- phone photos instead of scans;
+- mixed strip widths and junk paper.
+
+What each option does, and how strong it is: `model1_reassembly/docs/damage_model.md`. The
+figures are made by `model1_reassembly/demos/readme_figures.py`.
 
 ## Large piles
 
