@@ -16,6 +16,8 @@ Results (frozen test, 25 unseen documents, simulated 4 mm shreds, run once): 71%
 document's words read correctly (95% CI 62–78%) against 22% for standard OCR on Model 1's
 page. Full numbers and caveats: [MODEL_CARD.md](MODEL_CARD.md).
 
+![Model 1 output and Model 2 output, the same lines](../docs/img/pipeline_zoom.jpg)
+
 ## Quickstart (5 minutes)
 
 From the repository root:
