@@ -23,7 +23,7 @@ From the repository root:
 ```bash
 uv sync --extra dev --extra stage2
 uv run pytest                                          # 54 pass, 1 skipped
-uv run python tools/fetch_data.py stage2_frozen_test   # the frozen test pile, once release data-v1 is published
+uv run python tools/fetch_data.py stage2_frozen_test   # the frozen test pile (release data-v1)
 # or rebuild it from the source PDFs instead:
 #   uv run python model2_readable_page/pipeline_eval/make_frozen_test.py
 uv run python model2_readable_page/pipeline_eval/run_pipeline.py \

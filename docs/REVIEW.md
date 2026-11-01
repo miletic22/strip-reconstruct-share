@@ -25,7 +25,7 @@ All runs were read-only.
 | 4 | Scoring drops one-letter words. Precision is reported only per pile, so recall alone could be raised by emitting extra words | both stated in the Model 2 README and MODEL_CARD; pile precision 0.73 shown next to the headline |
 | 5 | Bootstrap over documents, not pages, is the right unit | confirmed |
 | 6 | Words on merged page images count for the majority document only, which is conservative | confirmed |
-| 7 | Quickstart used `tools/fetch_data.py` before it existed and before the release exists | `tools/fetch_data.py` added; the quickstart says "once data-v1 is published" and gives the rebuild command |
+| 7 | Quickstart used `tools/fetch_data.py` before it existed and before the release exists | `tools/fetch_data.py` added; release data-v1 published (30 files, 30.8 GB) and checked from a fresh clone: fetched sets byte-identical to the originals, mixed-pile links all resolve; the quickstart also gives the rebuild command |
 | 8 | Quickstart used bare `python` | changed to `uv run python` |
 | 9 | Extra dependencies passed as `--with` flags | `stage2` extra added to `pyproject.toml` (rapidfuzz, rich); `uv sync --extra dev --extra stage2` |
 | 10 | First-run downloads not listed | listed: gpt2-orao (2.9 GB), SrbAI dictionaries, Tesseract `srp`/`srp_latn` (baseline only) |
