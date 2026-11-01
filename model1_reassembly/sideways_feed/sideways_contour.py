@@ -7,7 +7,7 @@ Fit: runs/deep/sr_train_sideways_v2 (training-side documents, edge-calibrated si
 sigma and shift window chosen there by whole-set top-1 of the true successor among
 sigma {16, 32, 64} x window {16, 32}; then the logistic of strip.physical.fit_contour.
 Writes runs/sideways/<set>/contour.npz (R = contour llr, ids) for dev2 and C, and the
-calibration to runs/sideways/contour_cal.json."""
+calibration to models/sideways/contour_cal.json."""
 import json
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def feats(ds: Path) -> dict:
 def main() -> None:
     import sys
     only = sys.argv[1:] or ["dev2"]            # test C only after the freeze: sideways_contour.py C
-    cal_path = Path("runs/sideways/contour_cal.json")
+    cal_path = Path("models/sideways/contour_cal.json")
     if only == ["C"]:
         cal = json.loads(cal_path.read_text())
         write(cal, ["C"])

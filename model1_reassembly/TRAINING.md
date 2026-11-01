@@ -35,6 +35,11 @@ simulated page are positives; every other pairing in the batch is a negative.
    About 56 minutes on an M-series laptop (`runs/deep/train_a.log`). Seeds 1 and 2 use the
    same command with `--seed 1` / `--seed 2` (`edgenet_s1.pt`, `edgenet_s2.pt`, not shipped).
 
+Seeds 1 and 2 (`edgenet_s1.pt`, `edgenet_s2.pt`): the same command with `--seed 1` / `--seed 2`
+and the matching `--out`; about 1 h 55 min each (`runs/deep/train_a_s1.log`). Their
+calibrations: `single_page/eval_seeds.py run --seed N --stage calibrate`, which writes
+`runs/deep/s{N}tta/calibration.json`, copied to `models/deep/calibration_s{N}tta.json`.
+
 ## 2. Calibrations: `models/deep/calibration_s0tta.json`, `calibration_s0.json`
 
 Logistic calibration of EdgeNet scores to join log-odds, fitted on 6 synthetic sets of
@@ -83,6 +88,27 @@ Two fine-tuning steps from `edgenet_s0.pt`:
    ```
 
 Frozen in `docs/sideways_frozen.md`.
+
+## 3b. Line-rhythm model: `models/deep/rhythm_s0.pt`
+
+Trained on the sideways training cache (933 train pages, 97 validation pages; the held-out
+documents follow the same 0.12 rule):
+
+```bash
+uv run python -m strip.deep.rhythm train --cache runs/deep/cache/sr_sideways_only \
+    --out models/deep/rhythm_s0.pt --steps 3000
+```
+
+Defaults: batch 4 pages, lr 2e-3, seed 0. About 30 minutes (`runs/deep/train_rhythm.log`;
+best validation same-page top-1 34.7%: rhythm alone is weak, and it is used only in
+combination). Scoring a set: `python -m strip.deep.rhythm score <dataset> <out.npz> --model
+models/deep/rhythm_s0.pt`.
+
+The combination for sideways single pages (`comb2_edge_rhythm_contour.json`) is a logistic
+regression on dev2 pairs within a page; features are each term (edge llr, rhythm logit,
+contour llr), each term times the log ink at the cut, and the log ink. It and the sideways
+contour calibration (`contour_cal.json`) are fitted by `sideways_feed/sideways_eval.py` on the
+dev sets only. Frozen in `docs/sideways_frozen.md` and `docs/sideways_frozen_v2.md`.
 
 ## 4. Feed detector: `models/feed_net.pt`
 

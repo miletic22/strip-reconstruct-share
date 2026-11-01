@@ -23,6 +23,11 @@ simulator imitates a real shredder.
 | `models/scale/pile_rerank_normal.joblib` | Gradient-boosted re-scorer of shortlisted pairs (9 features incl. edge roughness), normal feed | normal-feed piles |
 | `models/scale/pile_rerank_sideways9.joblib` | Same, sideways feed (9 features) | sideways piles |
 | `models/scale/pile_rerank.joblib` | Earlier sideways re-scorer (7 features, no roughness); kept to reproduce the third sideways test run only | – |
+| `models/deep/rhythm_s0.pt` | Line-rhythm model for sideways pages: when a cut runs between text lines and neither edge carries ink, it scores whether two strips' row profiles fit the page's line spacing | sideways single page (test C 94.7%) |
+| `models/deep/edgenet_s1.pt`, `edgenet_s2.pt` | EdgeNet v1, training seeds 1 and 2 (same recipe as seed 0) | the 3-seed single-page results |
+| `models/deep/calibration_s1tta.json`, `calibration_s2tta.json` | their calibrations (mirror TTA), same procedure as `calibration_s0tta.json` | the 3-seed single-page results |
+| `models/deep/edgenet_s0_sideways.pt` | intermediate: EdgeNet after the mixed-feed fine-tune, before the sideways-only step | `TRAINING.md` §3 only |
+| `models/sideways/contour_cal.json`, `comb2_edge_rhythm_contour.json` | contour calibration and the logistic that combines edge, rhythm and contour evidence for sideways single pages | sideways single page (test C) |
 
 How each was made: [TRAINING.md](TRAINING.md). Data: [DATA.md](DATA.md).
 
