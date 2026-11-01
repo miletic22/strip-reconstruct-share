@@ -11,7 +11,7 @@ Physical effects modelled:
   - dropped pieces (lost on the floor, or withheld)
 
 Synthetic data is for development and ablations. Reported numbers should also
-come from real cut-and-scanned paper (see docs/physical_protocol.md).
+come from real cut-and-scanned paper (see model1_reassembly/docs/physical_protocol.md).
 """
 
 from __future__ import annotations

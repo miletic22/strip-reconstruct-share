@@ -44,7 +44,7 @@ Test sets should not sit at the centre of the training distribution: --param-spr
 draws every physical knob (SPREAD_KEYS) per page within x/÷(1 + s) of its value.
 Training sets use s = 0.25, test sets s = 0.6 (plus their own seeds).
 
-Damage (docs/damage_model.md): --damage realistic switches on a mix (DAMAGE_PRESETS);
+Damage (model1_reassembly/docs/damage_model.md): --damage realistic switches on a mix (DAMAGE_PRESETS);
 each knob can also be set on its own (missing strips in runs, torn strips, fold-overs
 and creases, stamps and signatures, stains, wrinkles, photocopy twins, pages fed
 sideways, overlapping/truncated strips and phone capture on flatbed sheets, mixed
@@ -66,7 +66,7 @@ current evaluator scores strip adjacency through the anchors and fragment-level
 scoring can be added from "segments". Photocopy twins are pages "<page>#copy";
 distractors are one-piece pages "_junk/<id>" with doc_id "_junk".
 
-Defaults are the calibrated ones (scripts/calibrate_shredder.py, against real
+Defaults are the calibrated ones (model1_reassembly/single_page/calibrate_shredder.py, against real
 S-CDIP strips); the calibration report is in runs/calibrate_shredder.json.
 """
 
@@ -161,7 +161,7 @@ class Params:
     paper_stocks: int = 3
     paper_tint: float = 0.3          # scales how far paper stocks are from neutral white
     param_spread: float = 0.0        # per-page draw of the physical knobs within x/÷(1 + spread)
-    # damage (docs/damage_model.md); --damage realistic sets a mix
+    # damage (model1_reassembly/docs/damage_model.md); --damage realistic sets a mix
     drop_run_frac: float = 0.0       # share of dropped strips lost in runs of 2-5 neighbours
     tear_prob: float = 0.0           # strip torn across into 2-4 pieces
     fold_prob: float = 0.0           # end folded over / pleat hiding a span
@@ -489,7 +489,7 @@ def keep_largest(mask: np.ndarray) -> np.ndarray:
 
 
 # ----------------------------------------------------------------------------- damage
-# Real-world damage (docs/damage_model.md). Every option is off by default; --damage
+# Real-world damage (model1_reassembly/docs/damage_model.md). Every option is off by default; --damage
 # realistic switches on a plausible mix. What happened to each piece is recorded in
 # ground_truth.json under "damage" (piece id -> dict), "damage_pages" (page id -> dict)
 # and "segments" (torn strips), next to the contract's own keys, which

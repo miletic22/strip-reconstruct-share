@@ -1,0 +1,104 @@
+{
+ "ref_words": 17203,
+ "recall_by_kind": {
+  "latin": {
+   "share_of_text": 0.216,
+   "full": 0.676,
+   "true": 0.722,
+   "nowords": 0.534,
+   "nofill": 0.668,
+   "today": 0.198
+  },
+  "long (8+)": {
+   "share_of_text": 0.251,
+   "full": 0.816,
+   "true": 0.833,
+   "nowords": 0.634,
+   "nofill": 0.797,
+   "today": 0.118
+  },
+  "medium (4-7)": {
+   "share_of_text": 0.325,
+   "full": 0.807,
+   "true": 0.819,
+   "nowords": 0.682,
+   "nofill": 0.782,
+   "today": 0.247
+  },
+  "number": {
+   "share_of_text": 0.072,
+   "full": 0.738,
+   "true": 0.755,
+   "nowords": 0.738,
+   "nofill": 0.749,
+   "today": 0.543
+  },
+  "short (2-3)": {
+   "share_of_text": 0.136,
+   "full": 0.819,
+   "true": 0.817,
+   "nowords": 0.787,
+   "nofill": 0.804,
+   "today": 0.533
+  }
+ },
+ "miss_split": {
+  "missed_words": 3829,
+  "share_of_text": 0.223,
+  "fixed_by_true_order (order/grouping)": 0.267,
+  "missed_even_in_true_order (reading)": 0.914
+ },
+ "reading_misses_by_kind": {
+  "in dictionary": 0.707,
+  "latin": 0.295,
+  "not in dictionary": 0.293,
+  "medium (4-7)": 0.29,
+  "long (8+)": 0.206,
+  "short (2-3)": 0.122,
+  "number": 0.087
+ },
+ "false_words_full": {
+  "false_words": 4962,
+  "per_100_shown": 27.1,
+  "real_dictionary_words": 0.557,
+  "top": [
+   "нс",
+   "ра",
+   "по",
+   "ул",
+   "39",
+   "иi",
+   "ва",
+   "но",
+   "рс",
+   "ти",
+   "де",
+   "16",
+   "ро",
+   "оа",
+   "ко"
+  ]
+ },
+ "false_words_today": {
+  "false_words": 13743,
+  "per_100_shown": 75.1,
+  "real_dictionary_words": 0.221,
+  "top": [
+   "зе",
+   "не",
+   "де",
+   "га",
+   "гa",
+   "ке",
+   "ва",
+   "нi",
+   "13",
+   "ca",
+   "пa",
+   "ре",
+   "ra",
+   "ja",
+   "ка"
+  ]
+ }
+}

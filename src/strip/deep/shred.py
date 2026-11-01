@@ -111,7 +111,7 @@ def shred_page(page: np.ndarray, rng: np.random.Generator, p: S.Params | None = 
 # shredder (S.SPREAD_KEYS, incl. scan lighting, colour cast, end raggedness and
 # edge yellowing, which random_params leaves at their defaults) is drawn per page
 # within x/÷(1 + s), s from `spreads`; and a share of pages gets the realistic
-# damage of docs/damage_model.md (stamps, signatures, stains, wrinkles, creases,
+# damage of model1_reassembly/docs/damage_model.md (stamps, signatures, stains, wrinkles, creases,
 # fold-overs, torn strips). Geometry: band index 0 is the page-bottom end of a
 # strip (pieces are rotated 90° clockwise), so whatever a fold or tear removes is
 # put back as blank band columns (`geom`), keeping strip k and k + 1 aligned for

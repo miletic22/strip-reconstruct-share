@@ -1,5 +1,5 @@
 // Scroll-driven replay of a real shredder run on Serbian pages (data/run.json,
-// written by scripts/export_demo2.py). Page copy is Serbian Latin; the toggle
+// written by model1_reassembly/demos/export_demo2.py). Page copy is Serbian Latin; the toggle
 // transliterates every text node to Cyrillic, except elements marked .nt.
 
 const P = { intro: 0, grid: 1, cut: 2, mix: 3, edges: 4, order: 5, text: 6, assemble: 7, result: 8, findings: 9 };

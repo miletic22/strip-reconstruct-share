@@ -1,0 +1,5 @@
+# The owner reviews every change. When collaborators join, add them per area, e.g.
+#   /model2_readable_page/   @goran-ml-collaborator
+#   /.github/  /tools/       @goran-swe-collaborator
+# (software engineer: packaging, CI, tools, apps; ML engineer: models, training, evaluation)
+*                        @miletic22

@@ -1,0 +1,15 @@
+{
+ "release": "data-v1",
+ "repo": "miletic22/strip-reconstruct-share",
+ "part_size": "1900m",
+ "sets": {
+  "stage2_frozen_test": {"model": 2, "role": "Model 2 frozen test (evaluated once)", "paths": ["runs/stage2/frozen_test"]},
+  "stage2_kill_dev": {"model": 2, "role": "Model 2 dev pile", "paths": ["runs/stage2/kill_dev"]},
+  "stage2_lines_train": {"model": 2, "role": "line reader training, oracle-placed lines", "paths": ["data/stage2_lines/train_a", "data/stage2_lines/train_b", "data/stage2_lines/train_c"]},
+  "stage2_lines_compose": {"model": 2, "role": "line reader training, Stage 1-style lines", "paths": ["data/stage2_lines/compose_a", "data/stage2_lines/compose_b", "data/stage2_lines/compose_c"]},
+  "stage2_lines_a4": {"model": 2, "role": "line reader training, A4-frame lines", "paths": ["data/stage2_lines/a4_a", "data/stage2_lines/a4_b", "data/stage2_lines/a4_c"]},
+  "stage2_lines_dev": {"model": 2, "role": "line reader dev", "paths": ["data/stage2_lines/dev", "data/stage2_lines/dev_j25"]},
+  "stage2_fill_train": {"model": 2, "role": "gap filler training pairs", "paths": ["data/stage2_fill/train", "data/stage2_fill/train_a", "data/stage2_fill/train_c", "data/stage2_fill/agreement.json"]},
+  "stage2_fill_dev": {"model": 2, "role": "gap filler dev pairs", "paths": ["data/stage2_fill/dev"]}
+ }
+}

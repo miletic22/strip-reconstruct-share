@@ -18,13 +18,27 @@ documents.
 - A second stage turns the reassembled strips into a page a person can read: strips
   aligned on an A4 frame, ink lost at the cuts drawn back in red, and a searchable
   text layer. On 25 unseen documents it reads 71% of the words (95% CI 62–78%),
-  against 22% for standard OCR (see [Readable page](#readable-page-stage-2)).
+  against 22% for standard OCR (see [Readable page](#readable-page-model-2)).
 - All Serbian shreds are simulated. Accuracy drops on strips that look different
   from the training ones, and torn or folded strips are largely unsolved. See
   the paper's limitations.
 
 Paper: `paper/full/en.tex` (English) and `paper/full/sr.tex` (Serbian), built by
 `paper/full/build.sh`. Story page (Serbian): `demo3/`.
+
+## Two models
+
+| | Model 1: reassembly | Model 2: readable page |
+|---|---|---|
+| Does | puts strips into pages and orders them, with a probability per join | turns ordered strips into a page a person can read, plus searchable text |
+| Folder | [`model1_reassembly/`](model1_reassembly/README.md) | [`model2_readable_page/`](model2_readable_page/README.md) |
+| Library | `src/strip/` | scripts in the model folder (imports `src/strip/`) |
+| Weights | `models/deep/`, `models/feed_net.pt`, `models/scale/` | `models/stage2/` |
+| Docs | `TRAINING.md`, `DATA.md`, `MODEL_CARD.md` in each model folder | same |
+
+Model 1's output is Model 2's input. Each model folder has a 5-minute quickstart.
+Every headline number, with the file it comes from: [`docs/RESULTS.md`](docs/RESULTS.md).
+How AI was used to build this, and how the work was checked: [`AI_USE.md`](AI_USE.md).
 
 ## How it works
 
@@ -35,28 +49,28 @@ PDF pages ─► simulated shredder and scanner (src/strip/shredder.py)
           ─► page grouping by text-line fingerprints (src/strip/global_solve.py)
           ─► order: asymmetric / generalised TSP with LKH (src/strip/global_solve.py)
           ─► per-join posteriors (MCMC) and a review queue
-          ─► Stage 2, readable page (scripts/ocr_probe/run_pipeline.py):
+          ─► Stage 2, readable page (model2_readable_page/pipeline_eval/run_pipeline.py):
              A4 frame and per-strip alignment ─► gap filler (U-Net, added ink in red)
              ─► line reader (CRNN) ─► word correction (SrbAI lexicon + gpt2-orao)
 ```
 
 ## Large piles
 
-`scripts/scale/solve_pile.py <pile> <out_dir>` takes a heap of strips and:
+`model1_reassembly/large_piles/solve_pile.py <pile> <out_dir>` takes a heap of strips and:
 
 1. detects for each strip whether its page was fed normally or sideways
    (`src/strip/feed_net.py`, a small CNN reading letter orientation), and splits a
    mixed pile in two;
 2. shortlists 48 candidates per strip instead of scoring all pairs (`src/strip/scale.py`);
 3. re-scores the shortlist on the full-resolution cut contour and each edge's roughness
-   (`scripts/scale/pile_contour.py`, `scripts/scale/pile_rerank.py`), which tells a cut
+   (`model1_reassembly/large_piles/pile_contour.py`, `model1_reassembly/large_piles/pile_rerank.py`), which tells a cut
    from a straight page edge;
-4. groups strips into pages and orders them (`scripts/scale/run_pile.py`).
+4. groups strips into pages and orders them (`model1_reassembly/large_piles/run_pile.py`).
 
 Results on the held-out test piles (193 pages each, edge-calibrated simulator).
 Settings were frozen on separate dev piles and committed before each single test
 run. The 95% intervals come from resampling whole pages
-(`scripts/scale/pile_ci.py`).
+(`model1_reassembly/large_piles/pile_ci.py`).
 
 | Pile | Strips | Joins found | Joins right | To review for 99.9% precision |
 |---|---|---|---|---|
@@ -66,10 +80,10 @@ run. The 95% intervals come from resampling whole pages
 
 The intervals cover the choice of pages only. All strips are simulated; whether real
 cuts tear like the simulator is the largest open question. Details:
-`docs/normal_pile_v2_frozen.md`, `docs/sideways_pile_frozen.md`,
-`docs/sideways_results.md`, `docs/mixed_pile_results.md`.
+`model1_reassembly/docs/normal_pile_v2_frozen.md`, `model1_reassembly/docs/sideways_pile_frozen.md`,
+`model1_reassembly/docs/sideways_results.md`, `model1_reassembly/docs/mixed_pile_results.md`.
 
-## Readable page (Stage 2)
+## Readable page (Model 2)
 
 Stage 1 gives the order of the strips; Stage 2 turns that into a page a person can
 read. The strips are placed at their true spacing on an A4 or Letter frame and
@@ -93,41 +107,45 @@ intervals over documents:
 On 19 real shredded English pages (D2), 83% of the red ink matches real ink. 27% of
 the words in the text layer are wrong, half of them real words, so the text is a
 search index and the page image is the record. Not yet checked: real Serbian shreds
-and reading by people (a blind-reading pack is in `scripts/ocr_probe/make_blind_pack.py`).
+and reading by people (a blind-reading pack is in `model2_readable_page/reports/make_blind_pack.py`).
 
 ```bash
-uv run --with rapidfuzz --with pymupdf --with scikit-learn python scripts/ocr_probe/run_pipeline.py \
+uv run --with rapidfuzz --with pymupdf --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py \
     --set <shredded set> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
 ```
 
-Details, ablations and error analysis: `docs/readable_pdf_investigation.md` (§6.4–6.5).
+Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_investigation.md` (§6.4–6.5).
 
 ## Repository
 
 | Path | What |
 |---|---|
-| `src/strip/` | library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
-| `scripts/` | experiments behind every number in the paper; `scripts/exploration/` holds one-off checks |
-| `scripts/global_solve/` | solver, posterior, review-queue, page-grouping and damage studies |
-| `scripts/scale/` | large piles: build them (`make_pile_*.py`), solve them (`solve_pile.py`), score them (`pile_ci.py`) |
-| `scripts/ocr_probe/` | Stage 2: from reassembled strips to a readable page (`docs/readable_pdf_investigation.md`) |
-| `models/stage2/` | Stage 2 weights: gap filler `fill_v3.pt`, line reader `rec_v3.pt` |
-| `scripts/paper_*.py`, `scripts/export_demo3.py` | figures and story-page data, read from result files |
-| `docs/evaluation_protocol.md` | roles of every dataset, fixed before the final measurements |
-| `docs/damage_model.md` | what the damage simulator does |
-| `docs/sideways_*.md`, `docs/*_pile_*.md` | pre-registered settings and results for sideways feed and large piles |
-| `docs/physical_protocol*.md` | blind tests with a real shredder (written, not yet run) |
-| `data_sources/sr_gov_sources.csv` | the Serbian corpus as public URLs, page numbers and checksums |
+| `src/strip/` | Model 1 library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
+| `model1_reassembly/` | Model 1 projects: `single_page/` (benchmarks), `solver_studies/`, `sideways_feed/`, `large_piles/`, `physical_tests/`, `paper_tools/`, `demos/`, `archive/` (one-off checks), `docs/` |
+| `model2_readable_page/` | Model 2 projects: `core/`, `page_frame/`, `gap_filler/`, `line_reader/`, `word_correction/`, `pipeline_eval/`, `reports/`, `archive/`, `docs/` |
+| `models/` | all trained weights (38 MB in total) |
+| `tools/` | `fetch_data.py` (download the data release), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
+| `docs/` | shared: `RESULTS.md`, `evaluation_protocol.md` (roles of every dataset), `literature.md` |
+| `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |
-| `demo3/` | the Serbian scroll story (static; data exported by `scripts/export_demo3.py`) |
+| `demo/`, `demo2/`, `demo3/` | static story pages (data exported by `model1_reassembly/demos/`) |
 | `tests/` | unit tests (`uv run pytest`) |
+| `MOVED.tsv` | old → new path of every file moved in the November 2026 restructure |
+
+Scripts import each other by module name; each adds the project folders of both models
+to `sys.path` itself. Run everything from the repository root.
 
 ## Reproduce
 
 ```bash
 uv sync --extra dev
 uv run pytest
+python tools/fetch_data.py --list      # generated data sets (GitHub release `data-v1`)
 ```
+
+Generated data (simulated shreds, training sets, test piles) is not in git. Download a set
+with `tools/fetch_data.py <set>` (checksums verified), or rebuild it with the command
+given for it in `model1_reassembly/DATA.md` or `model2_readable_page/DATA.md`.
 
 1. Corpus: download the PDFs listed in `data_sources/sr_gov_sources.csv` and cut
    the listed pages (`python -m strip.datasets.sr_gov fetch|build`, see the module
@@ -138,8 +156,8 @@ uv run pytest
    (Paixão et al.); download them from their authors and convert with
    `src/strip/datasets/s_marques.py`, `s_isri_ocr.py` and `s_cdip.py`.
 4. Train and evaluate: `src/strip/deep/train.py`, then
-   `scripts/eval_seeds.py run --seed N` (calibration and benchmark exactly as in
-   the paper) and `scripts/eval_seeds.py summary`.
+   `model1_reassembly/single_page/eval_seeds.py run --seed N` (calibration and benchmark exactly as in
+   the paper) and `model1_reassembly/single_page/eval_seeds.py summary`.
 5. Paper: `paper/full/build.sh` (needs `tectonic`).
 
 Everything runs on one Apple M-series laptop (PyTorch MPS). Large GPU jobs should
@@ -153,7 +171,7 @@ between the current state and that:
 
 - **Real Serbian paper.** No real shredded Serbian page has been run yet; the
   Serbian results are simulated. A blind test with a real shredder is written up in
-  `docs/physical_protocol_shredder.md` but not yet run.
+  `model1_reassembly/docs/physical_protocol_shredder.md` but not yet run.
 - **Calibration per shredder.** The probabilities hold on the real benchmarks, but
   not on shreds that look different from the training ones. A case should start
   by shredding and scanning a few known pages on the same shredder and scanner,
@@ -173,7 +191,7 @@ between the current state and that:
 
 | Released | Not released |
 |---|---|
-| All code, paper sources and figures, under CC BY 4.0 (the model files under `models/` and `runs/scale/` included) | Simulated shreds (most of `data/`, about 13 GB): regenerate them from the source PDFs with the simulator settings and seed stored in each set |
+| All code, paper sources and figures, under CC BY 4.0 (all model files under `models/` included) | Generated data in git: it is a release asset instead (`data-v1`, see each model's `DATA.md`), and can be rebuilt from the source PDFs |
 | The simulator and its settings | The third-party real benchmarks (get them from their authors) |
 | The Serbian source PDFs (`data/sr_gov_pdfs/`, `data/sr_pile10k_pdfs/`, `data/train_pdfs/`, `data/sample_pdfs/`, `data/sr_probe/`), the demo data (`demo*/data/`) and example figures made from them; see [Source documents](#source-documents) for their terms | |
 | The corpus as a source list with checksums, and the trained edge model (`models/deep/edgenet_s0.pt`; `calibration_s0tta.json` is the paper's calibration, a copy of `runs/deep/s0tta/calibration.json`, and `calibration_s0.json` is the default of `strip.scale`) | |
@@ -218,6 +236,11 @@ repository and say what you changed. To cite it, use `CITATION.cff` (GitHub's
 
 ## Author
 
-Goran Miletić. Some code, experiments or drafts were produced with the assistance of
-an AI coding assistant (Claude, Anthropic); the author reviewed them and takes
-responsibility for them.
+Goran Miletić. Much of the code, the experiments and the documents were produced with an
+AI assistant (Claude, Anthropic) under the author's direction; see [`AI_USE.md`](AI_USE.md)
+for what was done by AI, what by the author, and how the work was checked.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md): work on a branch, open a pull request, and the
+owner reviews before anything reaches `main`.

@@ -1,5 +1,5 @@
 // Scroll-driven replay of one real reconstruction run (data/run.json, written by
-// scripts/export_demo.py). Every strip's position is a function of scroll
+// model1_reassembly/demos/export_demo.py). Every strip's position is a function of scroll
 // position: page grid -> cut -> pile -> solver's chains.
 
 const PHASES = ["intro", "grid", "cut", "mix", "extract", "pixels", "lm", "assemble", "result"];

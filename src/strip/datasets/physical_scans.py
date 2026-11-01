@@ -1,5 +1,5 @@
 """Physical blind test: back-side position codes, flatbed segmentation, and ground truth
-built from scans of real shredded paper. Protocol: docs/physical_protocol_shredder.md.
+built from scans of real shredded paper. Protocol: model1_reassembly/docs/physical_protocol_shredder.md.
 
 Ground truth that the solver cannot see. Every page is printed duplex: the front is
 the document, the back carries a machine-readable position code in light grey bars:

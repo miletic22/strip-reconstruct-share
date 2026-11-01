@@ -17,7 +17,7 @@ set: at 1% of real pieces flagged it catches no junk). Two cues that do:
 Flagged pieces are taken out before solving and returned as one-piece chains,
 so neither the solver nor page grouping can join them. Thresholds are tuned on a
 damaged DEVELOPMENT set simulated from training-side pages
-(scripts/global_solve/junk_tune.py), never on the test set.
+(model1_reassembly/solver_studies/junk_tune.py), never on the test set.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 // "Isečeno nije uništeno": scroll story. Two layers share one timeline:
 // the desk (DOM: typeset law excerpts, a camera that zooms to each article, a
 // highlighter that marks it) and the canvas (real strips from data/story.json,
-// written by scripts/export_demo3.py: shredded, bagged, poured, scanned and
+// written by model1_reassembly/demos/export_demo3.py: shredded, bagged, poured, scanned and
 // reassembled in the solver's real order, every seam checked against truth).
 // Copy is Serbian Latin; the toggle transliterates text nodes (default Cyrillic).
 
@@ -714,7 +714,7 @@ function drawMatch(n, t, poseAt) {
 }
 
 // ---------- the real bag: 10,648 strips from 193 pages ----------
-// Data: story.json "pile" (scripts/export_demo3.py from runs/scale/): per page one letter per
+// Data: story.json "pile" (model1_reassembly/demos/export_demo3.py from runs/scale/): per page one letter per
 // strip in true order (b blank, set aside; g join to its right neighbour found; r missed;
 // e last strip of the page), a thumbnail atlas of the pages, and the run's totals.
 const PILE_COL = { g: "#38b26a", r: "#e0483e", e: "#d9d4c7", b: "#6b6f78" };

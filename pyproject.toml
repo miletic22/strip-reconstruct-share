@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+stage2 = ["rapidfuzz>=3.0", "rich>=13.0"]   # Model 2 (readable page)
 
 [project.scripts]
 strip-sample-docs = "strip.sample_docs:main"

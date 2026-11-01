@@ -13,15 +13,8 @@ runs/
 .DS_Store
 .env
 
-# Large or regenerable artifacts
-models/*
-!models/deep/
-models/deep/*
-!models/deep/edgenet_s0.pt
-!models/deep/calibration_s0.json
-!models/deep/calibration_s0tta.json
-!models/stage2/
-# Demo data is exported from runs (scripts/export_demo*.py); demo2 holds renders of
+# All weights in models/ are tracked (each is under 25 MB); see model*/TRAINING.md
+# Demo data is exported from runs (model1_reassembly/demos/export_demo*.py); demo2 holds renders of
 # Serbian government pages, some under no-redistribution licences
 
 # Paper build output and figure crops of third-party pages (regenerable)
@@ -36,3 +29,7 @@ paper/figs/sr/appendix_*
 paper/figs/sr/seam_*.jpg
 paper/figs/sr/*.json
 dist/
+out/
+*.log
+.cache/
+models/tessdata/
