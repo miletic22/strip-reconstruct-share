@@ -123,7 +123,7 @@ Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_i
 | `src/strip/` | Model 1 library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
 | `model1_reassembly/` | Model 1 projects: `single_page/` (benchmarks), `solver_studies/`, `sideways_feed/`, `large_piles/`, `physical_tests/`, `paper_tools/`, `demos/`, `archive/` (one-off checks), `docs/` |
 | `model2_readable_page/` | Model 2 projects: `core/`, `page_frame/`, `gap_filler/`, `line_reader/`, `word_correction/`, `pipeline_eval/`, `reports/`, `archive/`, `docs/` |
-| `models/` | all trained weights (38 MB in total) |
+| `models/` | all trained weights (77 MB in total) |
 | `tools/` | `fetch_data.py` (download the data release), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
 | `docs/` | shared: `RESULTS.md`, `evaluation_protocol.md` (roles of every dataset), `literature.md` |
 | `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |

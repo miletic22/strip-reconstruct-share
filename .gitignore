@@ -13,7 +13,7 @@ runs/
 .DS_Store
 .env
 
-# All weights in models/ are tracked (each is under 25 MB); see model*/TRAINING.md
+# All weights in models/ are tracked (each is under 25 MB, 77 MB in total); see model*/TRAINING.md
 # Demo data is exported from runs (model1_reassembly/demos/export_demo*.py); demo2 holds renders of
 # Serbian government pages, some under no-redistribution licences
 
