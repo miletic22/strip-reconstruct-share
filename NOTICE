@@ -1,8 +1,10 @@
 strip-reconstruct
 Copyright (c) 2026 Goran Miletić
 
-Licensed under the Creative Commons Attribution 4.0 International License
-(CC BY 4.0); see LICENSE. Code, paper, figures and model weights are covered.
+Licensed under the Creative Commons Attribution-NonCommercial 4.0 International
+License (CC BY-NC 4.0); see LICENSE. Code, paper, figures, model weights and the
+generated data are covered. Commercial use is not permitted without the author's
+written permission.
 
 Credit as: "strip-reconstruct by Goran Miletić,
 https://github.com/miletic22/strip-reconstruct"

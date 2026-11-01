@@ -237,7 +237,7 @@ between the current state and that:
 
 | Released | Not released |
 |---|---|
-| All code, paper sources and figures, under CC BY 4.0 (all model files under `models/` included) | Generated data in git: it is a release asset instead (`data-v1`, see each model's `DATA.md`), and can be rebuilt from the source PDFs |
+| All code, paper sources and figures, under CC BY-NC 4.0 (all model files under `models/` included) | Generated data in git: it is a release asset instead (`data-v1`, see each model's `DATA.md`), and can be rebuilt from the source PDFs |
 | The simulator and its settings | The third-party real benchmarks (get them from their authors) |
 | The Serbian source PDFs (`data/sr_gov_pdfs/`, `data/sr_pile10k_pdfs/`, `data/train_pdfs/`, `data/sample_pdfs/`, `data/sr_probe/`), the demo data (`demo*/data/`) and example figures made from them; see [Source documents](#source-documents) for their terms | |
 | The corpus as a source list with checksums, and the trained edge model (`models/deep/edgenet_s0.pt`; `calibration_s0tta.json` is the paper's calibration, a copy of `runs/deep/s0tta/calibration.json`, and `calibration_s0.json` is the default of `strip.scale`) | |
@@ -248,7 +248,7 @@ between the current state and that:
 The Serbian pages come from public websites of state bodies, cities and public
 enterprises; `data_sources/sr_gov_sources.csv` lists each page's URL, publisher,
 checksum and the terms its site states. They are **not** under this repository's
-CC BY licence:
+CC BY-NC licence:
 
 - Laws, regulations, decisions and other official materials of state bodies are not
   protected by copyright in Serbia (Zakon o autorskom i srodnim pravima, čl. 6). This
@@ -275,9 +275,11 @@ shredders and burned paper are out of scope.
 ## Licence
 
 Everything in this repository (code, paper, figures and model weights) is under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may use, change and
-share it, including commercially, as long as you credit Goran Miletić, link to this
-repository and say what you changed. To cite it, use `CITATION.cff` (GitHub's
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): you may use, change and
+share it for non-commercial purposes (research, teaching, journalism, civic and
+volunteer work), as long as you credit Goran Miletić, link to this repository and say
+what you changed. Commercial use, including selling it, offering it as a paid service or
+building it into a commercial product, needs the author's written permission. To cite it, use `CITATION.cff` (GitHub's
 "Cite this repository" button). The third-party data listed above is not covered.
 
 ## Author

@@ -2,7 +2,7 @@
 name = "strip-reconstruct"
 version = "0.1.0"
 description = "Reassembling strip-shredded documents with calibrated confidence: simulator, edge model, solvers, evaluation"
-license = "CC-BY-4.0"
+license = "CC-BY-NC-4.0"
 authors = [{ name = "Goran Miletić" }]
 requires-python = ">=3.11"
 dependencies = [
