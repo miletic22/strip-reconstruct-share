@@ -13,6 +13,8 @@
                the 15th percentile (model1_reassembly/docs/normal_pile_v2_frozen.md);
      sideways  the sideways-only EdgeNet, 3508 px, grouping off, break at the 15th percentile
                (model1_reassembly/docs/sideways_pile_frozen.md, freeze 3).
+   Join confidences are mapped to probabilities by the feed's join calibration
+   (models/scale/pile_join_cal_<feed>.json, fitted on its dev pile; strip.join_cal).
 3. With ground truth present, the parts' joins are scored together against the whole pile
    (true joins as in run_pile.py) -> <out_dir>/result.json.
 Parts are written as datasets under <out_dir> (pieces linked, not copied).
@@ -32,9 +34,9 @@ from strip.global_solve import review_budget, review_order
 
 PIPE = {
     "normal": {"edgenet": "models/deep/edgenet_s0.pt", "cal": "models/deep/calibration_s0.json",
-               "rerank": "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1"]},
+               "rerank": "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1", "models/scale/pile_join_cal_normal.json"]},
     "sideways": {"edgenet": "models/deep/edgenet_s0_sidewaysonly.pt", "cal": "models/deep/calibration_s0_sidewaysonly.json",
-                 "rerank": "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1"]},
+                 "rerank": "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1", "models/scale/pile_join_cal_sideways.json"]},
 }
 LENGTH_PX = 3000
 
