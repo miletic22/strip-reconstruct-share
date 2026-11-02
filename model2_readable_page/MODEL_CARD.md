@@ -40,8 +40,12 @@ Source files are given in [docs/RESULTS.md](../docs/RESULTS.md).
 | without word correction | 0.60 (0.51–0.67) |
 | without the gap filler | 0.69 (0.61–0.76) |
 | with the true strip order | 0.77 (0.72–0.82) |
-| 10k-strip pile of the same documents | 0.78 (0.74–0.81) |
+| 10k-strip pile of the same documents, older Stage 1 solution (see below) | 0.78 (0.74–0.81) |
 | without the 7 test pages that near-duplicate a training page (24 documents) | 0.71 (0.62–0.78) |
+
+The 10k pile row reuses a stored Stage 1 solution (`runs/scale/sr_pile10k_solution.json`) from the
+earlier simulator and the earlier pile solver (71.9% of all joins found), not the current
+large-pile Model 1. It is not comparable with Model 1's current pile results.
 
 **Paired differences** over the 25 documents:
 - word correction: +0.10 (+0.09 to +0.12);
@@ -76,7 +80,19 @@ Source files are given in [docs/RESULTS.md](../docs/RESULTS.md).
 - **Machine word recall is assumed to track human legibility; this is not yet checked.**
   A blind-reading pack is ready (`reports/make_blind_pack.py`) but has not been run with
   people.
-- **The red ink is a display convention only;** nothing in the image file enforces it.
+- **Inferred ink is marked by colour only in `_red.png`.** Nothing in that file enforces the
+  marking, and:
+  - inside the filler's zone (a band around each cut) every pixel is the network's output; only
+    pixels at least 40 grey levels darker than the scan are painted red, so smaller changes are
+    not marked;
+  - the line reader reads the filled page, so `texts.json` includes words the filler completed;
+  - the strips are resampled (rotation, per-strip stretch fit, lifted cut edges), so no output
+    pixel is a scanner pixel.
+
+  The run also writes `_a4.png`, the same strips with no filler pixels, and `_zone.png`, a mask of
+  every pixel the filler wrote. Keep those and the original scans as the record. The
+  original-pixel PDF design in `docs/readable_pdf_investigation.md` §2.1 (scan crops as image
+  XObjects, byte for byte) is not implemented.
 
 ## Ethics and data
 

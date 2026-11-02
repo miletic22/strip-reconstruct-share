@@ -37,10 +37,13 @@ Scale: everything above the dense limit works on top-k candidate lists
 
 CLI:
   python -m strip.global_solve <dataset> <compat.npz> <out_solution.json>
-         [--method tsp|greedy|sinkhorn] [--mixed]
+         [--method tsp|greedy|sinkhorn] [--mixed | --single-page]
 compat.npz holds `ids` (pieces) and `L` (n x n, or 2n x 2n over views).
-Without --mixed every ground-truth page is solved on its own (the papers'
-single-page protocol); with --mixed the whole pile is solved at once.
+Without either flag every ground-truth page is solved on its own (the papers'
+single-page protocol; needs ground_truth.json). --mixed solves the whole pile at
+once and cuts it into chains at --break. --single-page orders all strips as one
+chain with no cuts and no ground truth: for real material known to be one page
+(--mixed at the default break cuts a single page into several chains).
 """
 
 from __future__ import annotations
@@ -56,7 +59,7 @@ from types import SimpleNamespace
 import numpy as np
 from scipy import sparse
 from scipy.sparse.csgraph import connected_components, min_weight_full_bipartite_matching
-from scipy.sparse.linalg import eigsh
+from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
 from .contract import GroundTruth, PageTruth, PieceTruth, Solution
 
@@ -492,9 +495,12 @@ def affinity(compat: Compat, k: int = 10, tau: float = 0.5) -> sparse.csr_matrix
     return W
 
 
-def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2) -> list[np.ndarray]:
+def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2,
+                      info: dict | None = None) -> list[np.ndarray]:
     """Recursive spectral bisection: split each connected part at the normalised-cut
-    sweep of its Fiedler vector until every part has at most max_size nodes."""
+    sweep of its Fiedler vector until every part has at most max_size nodes. If the
+    eigensolver does not converge, that part is split at a random order instead and
+    info["spectral_no_convergence"] counts it."""
     out, stack = [], [np.arange(W.shape[0])]
     while stack:
         nodes = stack.pop()
@@ -526,8 +532,10 @@ def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2
             _, vec = eigsh(Nm, k=2, which="LA", tol=1e-4, maxiter=5000,
                            v0=np.random.default_rng(0).random(len(nodes)))
             f = vec[:, 0] / np.sqrt(d)            # eigsh returns ascending: [:, 0] is 2nd largest
-        except Exception:
+        except ArpackNoConvergence:
             f = np.random.default_rng(0).random(len(nodes))
+            if info is not None:
+                info["spectral_no_convergence"] = info.get("spectral_no_convergence", 0) + 1
         order = np.argsort(f)
         pos = np.empty(len(nodes), np.int64)
         pos[order] = np.arange(len(nodes))
@@ -881,7 +889,7 @@ def _cluster_solve(compat: Compat, s: Settings, timing: dict) -> list[list[int]]
     t = time.time()
     W = affinity(compat, min(s.k, 10))
     # GTSP clusters cost ~4x an ATSP of the same size (views + Noon-Bean), so keep them smaller
-    clusters = spectral_clusters(W, s.max_cluster // 3 if compat.flips else s.max_cluster)
+    clusters = spectral_clusters(W, s.max_cluster // 3 if compat.flips else s.max_cluster, info=timing)
     timing["cluster"] = timing.get("cluster", 0) + time.time() - t
     timing["n_clusters"] = len(clusters)
     t = time.time()
@@ -1845,7 +1853,10 @@ def main() -> None:
     ap.add_argument("compat", type=Path, help="npz with ids (pieces) and L (n x n or 2n x 2n)")
     ap.add_argument("out", type=Path)
     ap.add_argument("--method", choices=["tsp", "greedy", "sinkhorn"], default="tsp")
-    ap.add_argument("--mixed", action="store_true", help="solve the whole pile at once")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--mixed", action="store_true", help="solve the whole pile at once, cut at --break")
+    mode.add_argument("--single-page", action="store_true",
+                      help="all strips are one page: one chain, no ground truth needed")
     ap.add_argument("--strategy", choices=["auto", "single", "cluster"], default="auto")
     ap.add_argument("--backend", choices=["lkh", "ortools"], default="lkh")
     ap.add_argument("--break", dest="brk", type=float, default=0.0,
@@ -1870,8 +1881,8 @@ def main() -> None:
     gt_path = args.dataset / "ground_truth.json"
     timing: dict = {}
     t = time.time()
-    if args.mixed:
-        sol = global_solve(ids, compat, flips, s, mixed=True, timing=timing)
+    if args.mixed or args.single_page:
+        sol = global_solve(ids, compat, flips, s, mixed=args.mixed, timing=timing)
         timing["total"] = time.time() - t
         sol.save(args.out)
         print(f"{len(ids)} pieces -> {len(sol.chains)} chains; " +
@@ -1880,7 +1891,8 @@ def main() -> None:
             print(format_report(evaluate(GroundTruth.load(gt_path), sol, set(ids))))
         return
     if not gt_path.exists():
-        raise SystemExit("per-page mode needs ground_truth.json (page grouping); use --mixed")
+        raise SystemExit("per-page mode needs ground_truth.json (page grouping); "
+                         "use --single-page for one page or --mixed for a pile")
     gt = GroundTruth.load(gt_path)
     pos = {p: k for k, p in enumerate(ids)}
     r = single_page_eval(gt, ids, compat, s)

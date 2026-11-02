@@ -148,7 +148,10 @@ intervals over documents:
 | **Stage 1 → Stage 2** | **71% (62–78)** |
 | without word correction | 60% (51–67) |
 | with the true strip order | 77% (72–82) |
-| 10k-strip pile, same documents | 78% (74–81) |
+| 10k-strip pile, same documents, older Stage 1 solution* | 78% (74–81) |
+
+\* The 10k pile's Stage 1 solution comes from the earlier simulator and the earlier pile solver
+(71.9% of all joins found), not from the current large-pile Model 1.
 
 On 19 real shredded English pages (D2), 83% of the red ink matches real ink. 27% of
 the words in the text layer are wrong, half of them real words, so the text is a
@@ -157,7 +160,7 @@ and reading by people (a blind-reading pack is in `model2_readable_page/reports/
 
 ```bash
 uv run --with rapidfuzz --with pymupdf --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py \
-    --set <shredded set> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
+    --set <shredded set> --strip-mm <shredder's strip width> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
 ```
 
 Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_investigation.md` (§6.4–6.5).
@@ -205,6 +208,13 @@ given for it in `model1_reassembly/DATA.md` or `model2_readable_page/DATA.md`.
    `model1_reassembly/single_page/eval_seeds.py run --seed N` (calibration and benchmark exactly as in
    the paper) and `model1_reassembly/single_page/eval_seeds.py summary`.
 5. Paper: `paper/full/build.sh` (needs `tectonic`).
+
+Ordering one page of real strips (no ground truth): score them with
+`python -m strip.deep.compat <scans> compat.npz`, then
+`python -m strip.global_solve <scans> compat.npz solution.json --single-page`, which
+orders every strip as one chain. `--mixed` is for piles of several pages: it cuts
+the order into chains at `--break`, and at the default break it splits a single
+page into several chains.
 
 Everything runs on one Apple M-series laptop (PyTorch MPS). Large GPU jobs should
 set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`, so

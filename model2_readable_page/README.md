@@ -29,12 +29,15 @@ uv run python tools/fetch_data.py stage2_frozen_test   # the frozen test pile (r
 # or rebuild it from the source PDFs instead:
 #   uv run python model2_readable_page/pipeline_eval/make_frozen_test.py
 uv run python model2_readable_page/pipeline_eval/run_pipeline.py \
-    --set runs/stage2/frozen_test --out runs/stage2/try
+    --set runs/stage2/frozen_test --strip-mm 4 --out runs/stage2/try
 ```
+
+`--strip-mm` is the shredder's nominal strip width (4 mm for the frozen test). Without it the
+width is estimated from the strips. The simulator's `generator_params.json` is never read.
 
 This runs Model 1 (page grouping and strip order, with `models/deep/edgenet_s0.pt`) and then
 Model 2 (`models/stage2/fill_v3.pt`, `rec_v3.pt`), end to end. **Model 2 needs Model 1's
-weights.** It writes `runs/stage2/try/pages/*_red.png`, `texts.json` and `result.json`. Run it
+weights.** It writes `runs/stage2/try/pages/*_red.png` (and `*_a4.png`, `*_zone.png`: the page without filler pixels and the filler mask), `texts.json` and `result.json`. Run it
 from the repo root, because paths are relative to it. It takes about 15 minutes on an Apple
 M-series laptop.
 
@@ -42,11 +45,15 @@ M-series laptop.
 - **`jerteh/gpt2-orao`** from Hugging Face (2.9 GB), for word correction. Skip it with
   `--words lex` or `--words none`.
 - **The SrbAI dictionaries:**
-  `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo` (MIT).
+  `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo`, then
+  `git -C data/external/srbai/repo checkout 717cae1` (MIT).
 - **Tesseract with `srp` and `srp_latn`, only for the standard-OCR baseline**
   (`--reader tesseract`). Install Tesseract 5 (`brew install tesseract`), then put
   `srp`, `srp_latn` and `eng` from
   [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into `models/tessdata/`.
+
+The versions every reported number used (gpt2-orao revision, SrbAI commit, tessdata
+commit and checksums) are pinned in [DATA.md](DATA.md#pinned-versions).
 
 **How results are scored:** a document's words of 2 or more letters, as a multiset.
 One-letter Serbian words (и, у, с, а, о, к, в) are not counted. Recall is reported per

@@ -45,8 +45,29 @@ the released versions.
 | Data | Used for | How to get it |
 |---|---|---|
 | D2 real shreds (Paixão et al.) and ISRI-OCR scans | filler real-shred adaptation (`data/stage2_fill/d2`) and the real-shred evaluation | download both (Model 1 DATA.md, "Real benchmarks"), then `$M/gap_filler/match_isri.py` and `$M/gap_filler/d2_pairs.py --out data/stage2_fill/d2` |
-| SrbAI dictionaries | word correction | `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo` (MIT) |
-| `jerteh/gpt2-orao` | word correction | downloaded from Hugging Face on first use |
+| SrbAI dictionaries | word correction | `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo && git -C data/external/srbai/repo checkout 717cae1f1cb57f2365d517ae6c10a554d0f3091d` (MIT) |
+| `jerteh/gpt2-orao` | word correction | downloaded from Hugging Face on first use, at the pinned revision |
+| Tesseract `srp`, `srp_latn`, `eng` | standard-OCR baseline only | from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) at commit `e12c65a`, into `models/tessdata/` |
+
+### Pinned versions
+
+Every reported Model 2 number used these versions. Other versions may give different numbers;
+word correction (+0.10 word recall) depends on the first two.
+
+| Dependency | Version | Where it is pinned |
+|---|---|---|
+| `jerteh/gpt2-orao` | Hugging Face revision `a7dfec6b4290bcb48e579e13e39d20d0ea574449` | `word_correction/lm_fix.py` (`ORAO_REV`), passed to `from_pretrained` |
+| SrbAI | git commit `717cae1f1cb57f2365d517ae6c10a554d0f3091d` (19 Apr 2023) | `word_correction/lexicon_fix.py` (`SRBAI_REV`); a different checkout prints a warning |
+| Tesseract | 5.5.3 (leptonica 1.87.0) | not checked by code |
+| tessdata_best | commit `e12c65a915945e4c28e237a9b52bc4a8f39a0cec` (9 Mar 2024) | checksums below |
+
+```
+b090f9bb22366d9b4b0cb6baa2136c4f75e992ddba01ecb78240896e359e4072  models/tessdata/srp.traineddata
+9bc6caa2ad9daf1706bf4c21741992dd5a334e9ff64cfc1ecd32aa43dd7a150c  models/tessdata/srp_latn.traineddata
+8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba  models/tessdata/eng.traineddata
+```
+
+Check them with `shasum -a 256 models/tessdata/{srp,srp_latn,eng}.traineddata`.
 
 ## Inputs Model 2 needs from Model 1
 
