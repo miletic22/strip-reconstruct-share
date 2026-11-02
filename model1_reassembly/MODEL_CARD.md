@@ -22,6 +22,7 @@ simulator imitates a real shredder.
 | `models/scale/pile_contour_cal.json` | Logistic that turns pooled cut-contour similarity into a log-likelihood ratio | `large_piles/pile_contour.py` |
 | `models/scale/pile_rerank_normal.joblib` | Gradient-boosted re-scorer of shortlisted pairs (9 features incl. edge roughness), normal feed | normal-feed piles |
 | `models/scale/pile_rerank_sideways9.joblib` | Same, sideways feed (9 features) | sideways piles |
+| `models/scale/pile_join_cal_normal.json`, `pile_join_cal_sideways.json` | Platt map from a pile join's margin to a calibrated score, one per feed, fitted on the dev piles (`docs/pile_join_calibration.md`) | `large_piles/run_pile.py`, `solve_pile.py` |
 | `models/scale/pile_rerank.joblib` | Earlier sideways re-scorer (7 features, no roughness); kept to reproduce the third sideways test run only | – |
 | `models/deep/rhythm_s0.pt` | Line-rhythm model for sideways pages: when a cut runs between text lines and neither edge carries ink, it scores whether two strips' row profiles fit the page's line spacing | sideways single page (test C 94.7%) |
 | `models/deep/edgenet_s1.pt`, `edgenet_s2.pt` | EdgeNet v1, training seeds 1 and 2 (same recipe as seed 0) | the 3-seed single-page results |
@@ -36,7 +37,10 @@ How each was made: [TRAINING.md](TRAINING.md). Data: [DATA.md](DATA.md).
 - Reassembling pages from a strip-cut shredder (strips about 4 mm wide), printed office
   documents, Serbian Cyrillic or Latin, for an examiner who **checks the uncertain joins**.
 - The output is a page order with a probability per join and a review queue, least confident
-  first. It is a lead for a person to verify, not evidence on its own.
+  first. It is a lead for a person to verify, not evidence on its own. On single pages the
+  probabilities are calibrated (below). In large piles the join score is a review rank. After
+  calibration (`docs/pile_join_calibration.md`) it gives the expected share of wrong joins over a
+  single-feed pile, but it is over-confident on the least confident joins and on mixed-feed piles.
 
 ## Out of scope
 

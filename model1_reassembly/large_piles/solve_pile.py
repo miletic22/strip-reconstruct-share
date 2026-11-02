@@ -18,14 +18,21 @@
                the 15th percentile (model1_reassembly/docs/normal_pile_v2_frozen.md);
      sideways  the sideways-only EdgeNet, 3508 px, grouping off, break at the 15th percentile
                (model1_reassembly/docs/sideways_pile_frozen.md, freeze 3).
+   Join confidences are mapped to probabilities by the feed's join calibration
+   (models/scale/pile_join_cal_<feed>.json, fitted on its dev pile; strip.join_cal).
 3. With ground truth present, the parts' joins are scored together against the whole pile
    (true joins as in run_pile.py) -> <out_dir>/result.json.
 Parts are written as datasets under <out_dir> (pieces linked, not copied); feature caches go to
 <out_dir>/cache, named by a hash of the dataset's path and manifest (strip.dscache).
+A rerun into the same <out_dir> redoes a step only when its inputs changed: each step's output
+has a <file>.stamp with a hash of the part's manifest, the step's arguments, the SHA256 of the
+models it reads and the previous step's stamp (see stage()).
 --oracle-feed routes by <pile>/feed_truth.json instead of the detector, to measure what the
 detector's mistakes cost."""
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +40,7 @@ from pathlib import Path
 import numpy as np
 
 from strip.contract import GroundTruth
+from strip.dscache import write_atomic
 from strip.feed_net import pile_decision, strip_logodds, dataset_windows
 from strip.global_solve import review_budget, review_order
 
@@ -40,9 +48,11 @@ ROOT = Path(__file__).resolve().parents[2]
 LARGE = ROOT / "model1_reassembly/large_piles"
 PIPE = {
     "normal": {"edgenet": ROOT / "models/deep/edgenet_s0.pt", "cal": ROOT / "models/deep/calibration_s0.json",
-               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1"]},
+               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1"],
+               "join_cal": ROOT / "models/scale/pile_join_cal_normal.json"},
     "sideways": {"edgenet": ROOT / "models/deep/edgenet_s0_sidewaysonly.pt", "cal": ROOT / "models/deep/calibration_s0_sidewaysonly.json",
-                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1"]},
+                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1"],
+                 "join_cal": ROOT / "models/scale/pile_join_cal_sideways.json"},
 }
 LENGTH_PX = 3000
 CONFIDENT = 1.5               # |log-odds| above which a strip's feed call is trusted (dev piles)
@@ -94,7 +104,11 @@ def subset(pile: Path, ids: set[str], out: Path) -> None:
             dst.unlink()             # dangling, or a link into another pile
         if not os.path.lexists(dst):
             os.symlink(src, dst)
-    (out / "manifest.json").write_text(json.dumps(man))
+    keep = {out / e["file"] for e in man["pieces"]}
+    for f in (out / "pieces").glob("*"):
+        if f.is_symlink() and f not in keep:
+            f.unlink()               # a strip routed to this part on an earlier run
+    write_atomic(out / "manifest.json", json.dumps(man))
     gp = pile / "ground_truth.json"
     if gp.exists():
         g = json.loads(gp.read_text())
@@ -102,23 +116,70 @@ def subset(pile: Path, ids: set[str], out: Path) -> None:
         for p in g["pages"].values():
             p["strip_ids"] = [x if x in ids else None for x in p["strip_ids"]]
         g["pages"] = {k: p for k, p in g["pages"].items() if any(x is not None for x in p["strip_ids"])}
-        (out / "ground_truth.json").write_text(json.dumps(g))
+        write_atomic(out / "ground_truth.json", json.dumps(g))
+    else:
+        (out / "ground_truth.json").unlink(missing_ok=True)
+
+
+_SHA = {}
+
+
+def file_sha256(p: Path) -> str | None:
+    p = Path(p).resolve()
+    if p not in _SHA:
+        if not p.exists():
+            return None
+        h = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for b in iter(lambda: fh.read(1 << 20), b""):
+                h.update(b)
+        _SHA[p] = h.hexdigest()
+    return _SHA[p]
+
+
+def stage(out: Path, prev: str, args: list, files: list[Path]) -> str:
+    """Run one step unless <out>.stamp holds the same key, and return the key.
+
+    key = sha256 of the previous step's key, the step's arguments (with <out> as given) and
+    the SHA256 of each model or calibration file it reads; the first step's prev covers the
+    part's manifest and strip ids. The step writes into <out folder>/.partial_<name>/; its
+    files are renamed into place and the stamp written last, so a killed step leaves no
+    output that a rerun would take as done."""
+    key = hashlib.sha256(json.dumps({"prev": prev, "args": [str(a) for a in args],
+                                     "files": {str(f): file_sha256(f) for f in files}}).encode()).hexdigest()
+    st = out.with_name(out.name + ".stamp")
+    if out.exists() and st.exists() and st.read_text() == key:
+        print(f"up to date: {out.name}", flush=True)
+        return key
+    st.unlink(missing_ok=True)
+    tmp = out.parent / f".partial_{out.name}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    sh(*[tmp / out.name if a == out else a for a in args])
+    for f in tmp.iterdir():
+        os.replace(f, out.parent / f.name)
+    tmp.rmdir()
+    write_atomic(st, key)
+    return key
 
 
 def run_part(kind: str, ds: Path, out: Path) -> Path:
     c = PIPE[kind]
+    cache = out / "cache"
+    man = json.loads((ds / "manifest.json").read_text())
+    k = hashlib.sha256(json.dumps({"manifest": man, "ids": sorted(e["id"] for e in man["pieces"]),
+                                   "links": [os.readlink(ds / e["file"]) for e in man["pieces"]]}).encode()).hexdigest()
     sparse = out / f"{ds.name}_sparse.npz"
-    if not sparse.exists():
-        sh("-m", "strip.scale", ds, sparse, "--edgenet", c["edgenet"], "--calibration", c["cal"])
+    k = stage(sparse, k, ["-m", "strip.scale", ds, sparse, "--edgenet", c["edgenet"], "--calibration", c["cal"]],
+              [c["edgenet"], c["cal"]])
     contour = out / f"{ds.name}_contour.npz"
-    if not contour.exists():
-        sh(LARGE / "pile_contour.py", ds, sparse, contour)
+    k = stage(contour, k, [LARGE / "pile_contour.py", ds, sparse, contour, "--cache-dir", cache],
+              [ROOT / "models/scale/pile_contour_cal.json"])
     compat = out / f"{ds.name}_rerank.npz"
-    if not compat.exists():
-        sh(LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"])
+    k = stage(compat, k, [LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"],
+                          "--cache-dir", cache], [c["rerank"]])
     res = out / f"{ds.name}.json"
-    if not res.exists():
-        sh(LARGE / "run_pile.py", ds, compat, res, *c["run"])
+    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"], c["join_cal"]], [c["join_cal"]])
     return res
 
 
@@ -177,7 +238,7 @@ def main():
         report["parts"][kind] = {"strips": len(g), **json.loads(results[kind].read_text())}
     if (pile / "ground_truth.json").exists():
         report["combined"] = score(pile, results)
-    (out / "result.json").write_text(json.dumps(report, indent=1))
+    write_atomic(out / "result.json", json.dumps(report, indent=1))
     print(json.dumps({k: report[k] for k in report if k != "parts"}, indent=1))
 
 

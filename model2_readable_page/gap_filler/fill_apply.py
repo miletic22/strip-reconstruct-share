@@ -20,6 +20,7 @@ from pathlib import Path
 import cv2
 import torch
 from fill_train import ROOT, UNet, fill_page, paint  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 
 def main():
@@ -31,7 +32,7 @@ def main():
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    model = UNet(); model.load_state_dict(torch.load(ROOT / a.model, map_location="cpu")); model.to(dev).eval()
+    model = UNet(); model.load_state_dict(torch_load(ROOT / a.model)); model.to(dev).eval()
     for f in sorted(glob.glob(str(ROOT / a.pages / "*_a4_fit.png"))):
         img = cv2.imread(f, 0); cover = cv2.imread(f.replace("_a4_fit", "_a4_cover"), 0)
         filled, zone = fill_page(model, img, cover, dev)

@@ -43,6 +43,7 @@ import torch
 from eval_lines import TESSDATA, score, tess_line  # noqa: E402
 from train_lines import CRNN, ROOT, Lines, collate, decode  # noqa: E402
 from kill_test import crop_gray  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
 from strip.pieces import extract  # noqa: E402
 from strip.textsearch import compose, edge_shift_fn, paper_gray  # noqa: E402
@@ -176,7 +177,7 @@ def main():
     with ProcessPoolExecutor(a.workers) as ex:
         results = list(ex.map(do_page, jobs))
 
-    ck = torch.load(ROOT / a.model, map_location="cpu")
+    ck = torch_load(ROOT / a.model)
     cs = ck["charset"]
     model = CRNN(len(cs) + 1); model.load_state_dict(ck["model"]); model.eval()
     allines = [l for r in results for l in r["lines"]]

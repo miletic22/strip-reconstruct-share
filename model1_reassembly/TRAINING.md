@@ -162,6 +162,21 @@ Held-out dev top-1 among shortlisted candidates (fit on the dev pages with even 
 the page id, scored on the others): 97.6% sideways, 98.7% normal feed, 9 features. Frozen in
 `docs/sideways_pile_frozen.md` (freeze 3) and `docs/normal_pile_v2_frozen.md`.
 
+## 7. Pile join calibration: `models/scale/pile_join_cal_*.json`
+
+A Platt map from a join's margin confidence to a calibrated score, one per feed, fitted on the
+frozen solution of that feed's dev pile (no re-solving):
+
+```bash
+uv run python model1_reassembly/large_piles/join_cal.py fit data/sr_devpile_normal_v2 \
+    runs/scale/devn9_0.4_15_-1_solution.json models/scale/pile_join_cal_normal.json
+uv run python model1_reassembly/large_piles/join_cal.py fit data/sr_devpile_sideways \
+    runs/scale/devs9_2_15_-1_solution.json models/scale/pile_join_cal_sideways.json
+```
+
+The form (Platt rather than isotonic) was chosen by page-disjoint cross-validation on the dev
+piles. Test reliability: `docs/pile_join_calibration.md`.
+
 ## Reproducing the results
 
 | Result | Command |

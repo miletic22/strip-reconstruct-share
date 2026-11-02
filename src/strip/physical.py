@@ -112,8 +112,9 @@ def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4)
     for key in ("thick", "length", "ink", "rough_top", "rough_bottom"):
         out[key] = np.array([r[key] for r in rows], np.float32)
     if cache is not None:
+        from .dscache import savez_atomic
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
-        np.savez(cache, **out)
+        savez_atomic(cache, **out)
     return out
 
 

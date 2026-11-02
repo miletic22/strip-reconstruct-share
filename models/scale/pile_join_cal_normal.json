@@ -1,0 +1,8 @@
+{
+ "kind": "margin_platt",
+ "a": 0.21460067337668023,
+ "b": 6.116922661130394,
+ "n_joins": 8103,
+ "n_wrong": 55,
+ "fit_on": "sr_devpile_normal_v2: devn9_0.4_15_-1_solution.json"
+}

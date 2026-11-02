@@ -1,0 +1,8 @@
+{
+ "kind": "margin_platt",
+ "a": 0.10832969496866522,
+ "b": 4.795654467340522,
+ "n_joins": 9982,
+ "n_wrong": 92,
+ "fit_on": "sr_devpile_sideways: devs9_2_15_-1_solution.json"
+}

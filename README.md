@@ -9,7 +9,10 @@ documents.
   published state of the art on real shreds: single-page accuracy 97.8 ± 0.3%
   (S-MARQUES) and 97.6 ± 0.6% (S-ISRI-OCR) over three training seeds, against
   96.8% and 95.4% published.
-- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%.
+- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%
+  (single pages). In large piles the join score is a review rank: after calibration it is right
+  on average over a single-feed pile, but over-confident on the least confident joins
+  (`model1_reassembly/docs/pile_join_calibration.md`).
   For 99.9% join precision, a person checks 26–41% of joins, least confident first
   (36–41% on the real benchmarks, 26% on simulated Serbian shreds).
 - Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
@@ -172,8 +175,8 @@ Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_i
 | `src/strip/` | Model 1 library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
 | `model1_reassembly/` | Model 1 projects: `single_page/` (benchmarks), `solver_studies/`, `sideways_feed/`, `large_piles/`, `physical_tests/`, `paper_tools/`, `demos/`, `archive/` (one-off checks), `docs/` |
 | `model2_readable_page/` | Model 2 projects: `core/`, `page_frame/`, `gap_filler/`, `line_reader/`, `word_correction/`, `pipeline_eval/`, `reports/`, `archive/`, `docs/` |
-| `models/` | all trained weights (77 MB in total) |
-| `tools/` | `fetch_data.py` (download the data release), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
+| `models/` | all trained weights (77 MB in total); `models/SHA256SUMS` lists their hashes, checked before every load (see "Verifying weights" in `CONTRIBUTING.md`) |
+| `tools/` | `fetch_data.py` (download the data release), `weights_sums.py` (check or rewrite `models/SHA256SUMS`), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
 | `docs/` | shared: `RESULTS.md`, `evaluation_protocol.md` (roles of every dataset), `literature.md` |
 | `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |

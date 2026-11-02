@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: uv sync --extra dev
+      - name: Weight checksums
+        run: uv run python tools/weights_sums.py
       - name: Unit tests
         run: uv run pytest -q
       - name: Lint (syntax errors and undefined names only)
