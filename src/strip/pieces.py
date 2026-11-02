@@ -11,10 +11,17 @@ Steps per scan:
   5. Robust top/bottom edge per column, so letters cut at the edge count as ink,
      not as notches in the paper.
   6. Text-line layout: line centres, x-height, left margin.
+
+Scan resolution: every pixel constant downstream (edge bands, contour windows,
+page widths, the feed detector, EdgeNet's shift range) assumes MODEL_DPI, the
+resolution the models were trained at. load_dataset reads each scan's resolution
+and resamples it to MODEL_DPI before extraction; a scan whose resolution is not
+known is refused (see scan_dpi).
 """
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +32,13 @@ from scipy.ndimage import binary_fill_holes, percentile_filter
 
 EDGE_BAND = 4          # rows of ink taken inward from each cut edge
 EDGE_SKIP = 2          # rows right at the edge are a blur of paper and backing
+
+MODEL_DPI = 300        # resolution of the simulated scans every model was trained on
+ASSUME_DPI_ENV = "STRIP_ASSUME_DPI"   # explicit opt-in for scans that carry no resolution
+MIN_FILE_DPI = 150     # file densities below this are software defaults (72, 96), not scans
+# Generation-1 sets (strip.generate, cross-cut "stack" and "individual" pieces) are read
+# at their own resolution, as the generation-1 pipeline was built on them
+NATIVE_MODES = ("stack", "individual")
 
 
 @dataclass
@@ -222,13 +236,88 @@ def rotated(p: Piece) -> Piece:
                  p.tint, lines, p.bottom_roughness, p.top_roughness, _left_margin(ink, lines))
 
 
+class ScanResolutionError(ValueError):
+    """A scan's resolution is unknown or contradictory, so it cannot be brought to MODEL_DPI."""
+
+
+def _pair(v) -> tuple[float, float]:
+    x, y = (v, v) if np.isscalar(v) else v
+    return float(x), float(y)
+
+
+def file_dpi(path: Path) -> tuple[float, float] | None:
+    """(x, y) resolution stored in the image file (JFIF, PNG pHYs, TIFF), or None.
+
+    Densities under MIN_FILE_DPI are taken as none: 72 and 96 are what editing
+    software writes, not what a scanner measured."""
+    from PIL import Image
+    with Image.open(path) as im:
+        d = im.info.get("dpi")
+    if not d:
+        return None
+    d = tuple(round(v, 1) for v in _pair(d))      # PNG stores px per metre: 600 dpi reads 599.9988
+    return d if min(d) >= MIN_FILE_DPI else None
+
+
+def scan_dpi(manifest: dict, entry: dict, path: Path,
+             assume: float | None = None) -> tuple[float, float]:
+    """(x, y) resolution of one scan: the manifest's (the piece's own "dpi", else
+    scenario.dpi), else the image file's. A manifest value the file contradicts by
+    more than 2 % is refused. With none of these, `assume` (or the STRIP_ASSUME_DPI
+    environment variable) is used if given, and the scan is refused otherwise."""
+    stated = entry.get("dpi", manifest.get("scenario", {}).get("dpi"))
+    stored = file_dpi(path)
+    if stated is not None:
+        stated = _pair(stated)
+        if stored is not None and max(abs(a / b - 1) for a, b in zip(stated, stored)) > 0.02:
+            raise ScanResolutionError(
+                f"{path}: the manifest says {stated[0]:g}x{stated[1]:g} dpi, the image file "
+                f"says {stored[0]:g}x{stored[1]:g} dpi; correct the manifest's \"dpi\"")
+        return stated
+    if stored is not None:
+        return stored
+    if assume is None and os.environ.get(ASSUME_DPI_ENV):
+        assume = float(os.environ[ASSUME_DPI_ENV])
+    if assume is None:
+        raise ScanResolutionError(
+            f"{path}: scan resolution unknown (no \"dpi\" in the manifest's scenario or piece "
+            f"entry, none in the image file). The models assume {MODEL_DPI} dpi; state the "
+            f"scanner's dpi in manifest.json, or set {ASSUME_DPI_ENV}=<dpi> to assume one")
+    return _pair(assume)
+
+
+def read_scan(path: Path, dpi: tuple[float, float] | None) -> np.ndarray:
+    """RGB scan, resampled from `dpi` to MODEL_DPI (None: as stored)."""
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if img is None:
+        raise FileNotFoundError(f"cannot read image {path}")
+    if dpi is not None and dpi != (MODEL_DPI, MODEL_DPI):
+        fx, fy = MODEL_DPI / dpi[0], MODEL_DPI / dpi[1]
+        interp = cv2.INTER_AREA if fx * fy < 1 else cv2.INTER_LINEAR
+        img = cv2.resize(img, None, fx=fx, fy=fy, interpolation=interp)
+    return np.ascontiguousarray(img[..., ::-1])
+
+
 def _load_one(args) -> Piece:
-    pid, path = args
-    img = cv2.imread(str(path), cv2.IMREAD_COLOR)[..., ::-1]
-    return extract(img, pid)
+    """(id, path) reads the scan as stored; (id, path, dpi) resamples it to MODEL_DPI."""
+    pid, path, *dpi = args
+    return extract(read_scan(path, dpi[0] if dpi else None), pid)
 
 
-def load_dataset(dataset: Path, manifest: dict, workers: int = 8) -> list[Piece]:
-    jobs = [(p["id"], Path(dataset) / p["file"]) for p in manifest["pieces"]]
+def scan_jobs(dataset: Path, manifest: dict, assume_dpi: float | None = None) -> list[tuple]:
+    """(id, path, dpi) per manifest piece, for _load_one; dpi is None for NATIVE_MODES."""
+    native = manifest.get("scenario", {}).get("mode") in NATIVE_MODES
+    jobs = []
+    for e in manifest["pieces"]:
+        path = Path(dataset) / e["file"]
+        jobs.append((e["id"], path, None if native else scan_dpi(manifest, e, path, assume_dpi)))
+    return jobs
+
+
+def load_dataset(dataset: Path, manifest: dict, workers: int = 8,
+                 assume_dpi: float | None = None) -> list[Piece]:
+    """Every manifest piece extracted at MODEL_DPI. Raises ScanResolutionError when a
+    scan's resolution is unknown, unless `assume_dpi` (or STRIP_ASSUME_DPI) is given."""
+    jobs = scan_jobs(dataset, manifest, assume_dpi)
     with ProcessPoolExecutor(workers) as ex:
         return list(ex.map(_load_one, jobs, chunksize=8))

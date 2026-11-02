@@ -45,6 +45,24 @@ How each was made: [TRAINING.md](TRAINING.md). Data: [DATA.md](DATA.md).
   and without the per-join probabilities and a chain-of-custody record.
 - Material the user is not lawfully allowed to hold.
 
+## Input scans
+
+Every model was trained on simulated 300 dpi scans, and the pixel constants that follow them
+(edge bands, contour windows, page widths, the feed detector's blank threshold, EdgeNet's
+shift range) are in 300 dpi pixels. `strip.pieces.load_dataset` therefore reads each scan's
+resolution and resamples it to 300 dpi before anything else sees it:
+
+- from the manifest: the piece's own `"dpi"`, else `scenario.dpi` (a number, or `[x, y]`);
+- else from the image file's density (JPEG JFIF, PNG, TIFF); densities under 150 are taken
+  as software defaults (72, 96) and ignored;
+- a manifest value the image file contradicts by more than 2% is refused;
+- with no resolution at all the load is refused. `STRIP_ASSUME_DPI=<dpi>` (or
+  `load_dataset(..., assume_dpi=...)`) states one explicitly.
+
+Resampling from 600 dpi gives the same strip lengths and blank-strip decisions as a
+300 dpi scan of the same page (`tests/test_scan_dpi.py`). Accuracy on resampled scans has
+not been measured separately.
+
 ## Results
 
 ### Single page (one page's strips at a time)
