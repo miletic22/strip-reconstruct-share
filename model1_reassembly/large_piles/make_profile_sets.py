@@ -25,6 +25,9 @@ D2/D3 edges), as every v2 pile. Strip width stays 4 mm. Each shredded set stores
         Phase 4 only, after the freeze: a test pile of TEST (the 193 held-out test pages), a
         sideways test C set of TEST_C; profiles writes every test profile without shredding
 
+    uv run python model1_reassembly/large_piles/make_profile_sets.py fresh <setting> <pdf_dir> <out_root>
+        the fresh-document test: every page of <pdf_dir> under one FRESH setting (pile mode)
+
 Every pile keeps blank strips and turns half the strips upside down, as the test piles. A set is
 written to .partial_<name> and renamed when complete; an existing output is never written over,
 so a job that tools/run_pool.py stopped can simply be started again."""
@@ -335,8 +338,27 @@ def main() -> None:
             out[name] = {"feed": "sideways", "seed": seed,
                          "profiles": [{"kind": kind, "factors": profile(np.random.default_rng(seed), kind)}]}
         Path(sys.argv[2]).write_text(json.dumps(out, indent=1))
+    elif cmd == "fresh":
+        # fresh documents (fresh_docs/collect.py): every page under each FRESH setting, pile mode
+        # (half the strips turned, blanks kept), the same pages in every set -> <out_root>/fresh_<name>
+        name, pdf_dir, root = sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])
+        k = list(FRESH).index(name)
+        shred_profile(sorted(pdf_dir.glob("*.pdf")), root / f"fresh_{name}", 9001 + k, fresh_factors(name),
+                      int(opt("--workers", 6)), pile=True, extra={"set": f"fresh_{name}"})
     else:
         raise SystemExit(__doc__)
+
+
+# fresh-document test (docs/fresh_docs_test.md): the corners, the tuned base, and the six profiles
+# of the held-out dev piles (dev_n1-n3 and the three parts of dev_nmulti)
+FRESH = {"low": None, "tuned": None, "high": None, "n1": "dev_n1", "n2": "dev_n2", "n3": "dev_n3",
+         "m0": "dev_nmulti_parts/p0", "m1": "dev_nmulti_parts/p1", "m2": "dev_nmulti_parts/p2"}
+
+
+def fresh_factors(name: str) -> dict[str, float]:
+    if FRESH[name] is None:
+        return {k: {"low": 1 / PROFILE_R, "tuned": 1.0, "high": PROFILE_R}[name] for k in SPREAD_KEYS}
+    return json.loads((Path("data/sr_robust") / FRESH[name] / "generator_params.json").read_text())["profile"]["factors"]
 
 
 if __name__ == "__main__":
