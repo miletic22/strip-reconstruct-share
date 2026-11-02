@@ -206,6 +206,13 @@ given for it in `model1_reassembly/DATA.md` or `model2_readable_page/DATA.md`.
    the paper) and `model1_reassembly/single_page/eval_seeds.py summary`.
 5. Paper: `paper/full/build.sh` (needs `tectonic`).
 
+Ordering one page of real strips (no ground truth): score them with
+`python -m strip.deep.compat <scans> compat.npz`, then
+`python -m strip.global_solve <scans> compat.npz solution.json --single-page`, which
+orders every strip as one chain. `--mixed` is for piles of several pages: it cuts
+the order into chains at `--break`, and at the default break it splits a single
+page into several chains.
+
 Everything runs on one Apple M-series laptop (PyTorch MPS). Large GPU jobs should
 set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`, so
 an out-of-memory error stops the job instead of the machine.
