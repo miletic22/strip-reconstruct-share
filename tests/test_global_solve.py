@@ -307,3 +307,22 @@ def test_review_order_breaks_ties_by_margin():
     assert review_order(marginal, margin, "rank_average")[0] in (1, 3)
     ok = np.array([True, False, True, True])
     assert review_budget(order, ok, 0.99) == 0.5
+
+
+def test_turned_signature_reversed_within_own_length():
+    from strip.global_solve import _sig_sim, group_pages, reverse_signatures
+    rng = np.random.default_rng(1)
+    page = rng.normal(size=400)                           # one page's ink profile, in bins
+    L = 440                                               # padded to the pile's longest strip
+    own = np.array([400, 400, 360, 360])                  # two strips of the page are cut shorter
+    S = np.zeros((4, L))
+    for k, n in enumerate(own):
+        S[k, :n] = page[:n] + rng.normal(0, 0.2, n)
+    S[2:, :] = reverse_signatures(S[2:], own[2:])         # ... and scanned upside down
+    S /= np.linalg.norm(S, axis=1, keepdims=True)
+    R = reverse_signatures(S, own)
+    assert _sig_sim(S[:1], R[2:3], 3)[0, 0] > 0.9
+    assert _sig_sim(S[:1], S[2:3, ::-1], 3)[0, 0] < 0.5   # whole-vector reversal misses it
+    chains = [[0, 1], [2, 3]]
+    assert len(group_pages(chains, S, mirror=True, min_sim=0.4, lengths=own)) == 1
+    assert len(group_pages(chains, S, mirror=True, min_sim=0.4)) == 2
