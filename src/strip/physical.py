@@ -52,6 +52,7 @@ import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
+from .contract import allows_flips
 from .pieces import _background, _edges, _paper_mask, extract
 
 ROW_BINS = 24           # row-ink profile across the strip thickness, resampled to this many bins
@@ -100,7 +101,7 @@ def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4)
     out = {"ids": np.array([r["id"] for r in rows]),
            "top": np.full((n, W), np.nan, np.float32), "bottom": np.full((n, W), np.nan, np.float32),
            "col_ink": np.zeros((n, W), np.float32), "row_ink": np.stack([r["row_ink"] for r in rows]),
-           "flips": np.array(bool(man["scenario"].get("flips_possible", False)))}
+           "flips": np.array(allows_flips(man))}
     for k, r in enumerate(rows):
         v = r["valid"]
         out["top"][k, :len(v)] = np.where(v, r["top"], np.nan)
