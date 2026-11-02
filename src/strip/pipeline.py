@@ -38,6 +38,7 @@ from .orientation import apply as apply_orientation
 from .orientation import fit as fit_orientation
 from .orientation import orientation_features
 from .solver import allows_flips, assemble, sinkhorn
+from .weights import joblib_load
 
 TOP_K = 8
 ORIENT_NO_LM = [ORIENT_NAMES.index(c) for c in ("read_diff", "glyph")]
@@ -195,7 +196,7 @@ def main() -> None:
     if args.cmd == "train":
         train(args.datasets, args.out, args.workers)
     else:
-        bundle = joblib.load(args.model)
+        bundle = joblib_load(args.model)
         scorer = None if args.no_lm else LineScorer()
         prep = prepare(args.dataset, args.workers, with_labels=False, scorer=scorer)
         sol = solve(prep, bundle, scorer, args.threshold)

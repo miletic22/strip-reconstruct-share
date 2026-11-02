@@ -24,6 +24,7 @@ import cv2
 import numpy as np
 import torch
 from fill_train import ROOT, UNet, fill_page  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 
 def boot(num, den, B=5000, seed=0):
@@ -59,7 +60,7 @@ def main():
     ap.add_argument("--only", default="", help="comma list of page names to use")
     a = ap.parse_args()
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
-    m = UNet(); m.load_state_dict(torch.load(ROOT / a.model, map_location="cpu")); m.to(dev).eval()
+    m = UNet(); m.load_state_dict(torch_load(ROOT / a.model)); m.to(dev).eval()
     bases = sorted(f[:-7] for f in glob.glob(str(ROOT / a.pages / "*_in.png")))
     if a.only:
         bases = [b for b in bases if Path(b).name in a.only.split(",")]

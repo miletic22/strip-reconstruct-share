@@ -33,6 +33,7 @@ from rapidfuzz.distance import Levenshtein
 from e2e import cut, find_lines  # noqa: E402
 from train_lines import CRNN, ROOT, Lines, collate, decode  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 
 def words(s: str) -> Counter:
@@ -51,7 +52,7 @@ def main():
     for k, v in gt.items():
         if "#" not in k and v["text"].strip() and len(v["strip_ids"]) > 20:
             ref += words(v["text"])
-    ck = torch.load(ROOT / a.model, map_location="cpu")
+    ck = torch_load(ROOT / a.model)
     cs = ck["charset"]
     m = CRNN(len(cs) + 1); m.load_state_dict(ck["model"]); m.eval()
     tmp = ROOT / a.pages / "_lines"

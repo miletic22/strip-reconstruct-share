@@ -14,6 +14,7 @@ from pathlib import Path
 import cv2
 import torch
 from fill_train import ROOT, UNet, fill_page  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 out = ROOT / "model2_readable_page/out_fill_d2_cv"
 out.mkdir(parents=True, exist_ok=True)
@@ -23,7 +24,7 @@ models = {}
 for k, p in enumerate(pages):
     fold = k % 5
     if fold not in models:
-        m = UNet(); m.load_state_dict(torch.load(ROOT / f"runs/stage2/fill_cv/fold{fold}/fill.pt", map_location="cpu"))
+        m = UNet(); m.load_state_dict(torch_load(ROOT / f"runs/stage2/fill_cv/fold{fold}/fill.pt"))
         models[fold] = m.to(dev).eval()
     a4 = ROOT / "model2_readable_page/out_a4_d2"
     img = cv2.imread(str(a4 / f"{p}_p0_a4_fit.png"), 0); cov = cv2.imread(str(a4 / f"{p}_p0_a4_cover.png"), 0)
