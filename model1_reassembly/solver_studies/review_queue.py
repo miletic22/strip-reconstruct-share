@@ -1,5 +1,5 @@
 """Review queue on the learned compatibility: per page (single-page protocol),
-TSP order, MCMC join marginals at the D3 temperature (0.18, from
+TSP order, MCMC join marginals at the D3 temperature (T_star = 0.5, from
 posterior_learned.py) and margin confidences. Ranking variants are compared on
 D3 (development); the chosen one is reported on D1, D2 and the Serbian test
 sets (simulated shreds): share of joins reviewed to reach 99% and 99.9% join

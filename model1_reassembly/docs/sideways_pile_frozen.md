@@ -101,7 +101,9 @@ pile is larger (193 pages); join precision above 95% and review under 15% would 
 The normal-feed work (`model1_reassembly/docs/normal_pile_v2_frozen.md`) showed that the re-scoring model needs
 each edge's roughness to tell a cut from a straight page edge. Here the sideways model is
 refitted with those two features (`models/scale/pile_rerank_sideways9.joblib`). Held-out dev top-1
-is 97.4% (97.7% without them; the split is random per run).
+is 97.6% on a fixed sha1 split of the dev pages. When this freeze was made, the split came from
+Python `hash()` and changed every run: 97.4% with the roughness features, 97.7% without them.
+The 7-feature figures above are from that random split and were not recomputed.
 
 | Dev pile, blank strips kept | Joins found | Precision | Review at 99.9% | Accepted without review | Pieces per page |
 |---|---|---|---|---|---|

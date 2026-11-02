@@ -22,13 +22,12 @@ dev = ["pytest>=8.0"]
 stage2 = ["rapidfuzz>=3.0", "rich>=13.0"]   # Model 2 (readable page)
 
 [project.scripts]
+# Generation 1 entry points (strip.train, strip.solver, strip.pipeline) are not registered:
+# their models (models/joins.joblib, two_stage.joblib, sr.joblib) are not shipped.
 strip-sample-docs = "strip.sample_docs:main"
 strip-generate = "strip.generate:main"
 strip-evaluate = "strip.evaluate:main"
 strip-baseline = "strip.baselines:main"
-strip-train = "strip.train:main"
-strip-solve = "strip.solver:main"
-strip-pipeline = "strip.pipeline:main"
 
 [build-system]
 requires = ["hatchling"]
