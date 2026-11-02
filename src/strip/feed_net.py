@@ -52,7 +52,7 @@ def windows(p) -> np.ndarray:
 
 def dataset_windows(ds: str, cache_dir: Path | None = None):
     """Windows of every strip in ds, cached under cache_dir (default CACHE) by strip.dscache."""
-    from .dscache import cache_file, check_ids
+    from .dscache import cache_file, check_ids, savez_atomic
     c = cache_file(CACHE if cache_dir is None else cache_dir, ds)
     if c.exists():
         z = np.load(c)
@@ -67,7 +67,7 @@ def dataset_windows(ds: str, cache_dir: Path | None = None):
     owner = np.concatenate([np.full(len(w), k) for k, w in enumerate(ws)]).astype(np.int64)
     ids = [p.id for p in pieces]
     c.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(c, ids=np.array(ids), X=X, owner=owner)
+    savez_atomic(c, ids=np.array(ids), X=X, owner=owner)
     return ids, X, owner
 
 
