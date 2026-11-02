@@ -34,7 +34,7 @@ uv run pytest                                          # 54 pass, 1 skipped
 uv run python tools/fetch_data.py sr_pile_sideways     # test pile, about 0.9 GB (DATA.md)
 uv run python model1_reassembly/large_piles/solve_pile.py data/sr_pile_sideways runs/try_sideways
 uv run python model1_reassembly/large_piles/pile_ci.py data/sr_pile_sideways \
-    runs/try_sideways/try_sideways_sideways/try_sideways_sideways_solution.json
+    runs/try_sideways/try_sideways_sideways_solution.json
 ```
 
 `solve_pile.py` detects the feed, runs the matching pipeline and, because the pile has ground

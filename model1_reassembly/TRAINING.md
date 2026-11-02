@@ -31,7 +31,7 @@ simulated page are positives; every other pairing in the batch is a negative.
    uv run python -m strip.deep.train a --cache runs/deep/cache/sr_v1 runs/deep/cache/sr_v2 \
        --out models/deep/edgenet_s0.pt --steps 6000 --eval-every 1000 --seed 0
    ```
-   Defaults: ResNet-18, dim 64, lr 2e-3, 16 groups × 10 strips per batch, 512 px crops.
+   Defaults: two plain CNNs (`src/strip/deep/model.py`, width 32, 24-row bands), dim 64, lr 2e-3, 16 groups × 10 strips per batch, 512 px crops.
    About 56 minutes on an M-series laptop (`runs/deep/train_a.log`). Seeds 1 and 2 use the
    same command with `--seed 1` / `--seed 2` (`edgenet_s1.pt`, `edgenet_s2.pt`, not shipped).
 
