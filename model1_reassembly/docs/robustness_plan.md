@@ -1,7 +1,7 @@
 # Plan: Model 1 across shredders (draft for review)
 
 Status: **agreed plan, not frozen.** Phase 0 is done (#39). Decisions taken on 2 Nov 2026:
-R = 2, one EdgeNet seed retrained, the same 193 test pages shredded anew, and report-only
+R = 2, EdgeNet retrained with three seeds, the same 193 test pages shredded anew, and report-only
 (no pass/fail thresholds). The final values of everything marked "to freeze" go into
 `robustness_frozen.md` (Phase 3) before any test set is built.
 
@@ -99,12 +99,14 @@ Checks:
 | Join calibration (`join_cal`) | refit on the cross-fitted dev margins, including the mixed-feed dev pile | PR #18 tail over-confidence |
 | EdgeNet log-odds calibration | fit at pile scale, or add log m as a feature; use the disjoint held-out split from PR #24 | review findings 2 and 8 |
 
-**EdgeNet itself (decided: one seed).** The v1 cache options were not recorded, so whether its
-training had per-page variation is unknown. Train one EdgeNet (seed 0) on caches built with
-`strip.deep.bands --spreads` over the profile range, about 1 hour, with every command
-recorded in `TRAINING.md` (this also closes audit C1). Keep it only if it beats v1 on the dev
-piles and the D3 dev set; the choice is made and written down before the freeze. If kept, it
-needs its own sideways fine-tune and calibrations, as in `TRAINING.md` §3.
+**EdgeNet itself (decided: three seeds, run overnight).** The v1 cache options were not
+recorded, so whether its training had per-page variation is unknown. Train EdgeNet with seeds
+0, 1 and 2 on caches built with `strip.deep.bands --spreads` over the profile range, one after
+another (about 1 hour each), with every command recorded in `TRAINING.md`; this also closes
+audit C1. The three seeds give a ± over training runs, as for v1. The new EdgeNet replaces v1
+only if its mean over seeds beats v1 on the dev piles and the D3 dev set; the choice is made
+and written down before the freeze. Seed 0 is then the operational model: it gets its own
+sideways fine-tune and calibrations, as in `TRAINING.md` §3.
 
 ### Phase 3: freeze
 
@@ -174,7 +176,7 @@ Parallel pile runs crashed this 32 GB Mac twice (31 Oct 2026). Throughout this p
 ## Decisions (2 Nov 2026)
 
 1. Range factor R = 2, within-case spread 0.1.
-2. EdgeNet arm: yes, one seed.
+2. EdgeNet arm: yes, three seeds (0, 1, 2), trained one after another overnight.
 3. Test pages: the same 193 held-out pages, shredded anew with new seeds and profiles.
 4. Expectations: report only.
 5. All fix PRs were merged before this plan (main at `428fb6e` or later), including #26.
