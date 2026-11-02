@@ -1,7 +1,7 @@
 % EdgeNet v1 vs r2 on dev data. Build: tectonic edgenet_r2_report.tex
 % Numbers: runs/robust/edgenet/analysis.json (large_piles/edgenet_analysis.py) and compare.json.
 \documentclass[10pt]{article}
-\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage[a4paper,margin=1.5cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,booktabs,amsmath,multicol}
 \usepackage{pgfplots}
@@ -109,7 +109,7 @@ per-page top-1 has a mean sd across profiles of 2.8 pts (\vone) against 0.9 pts 
 
 \begin{center}
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth,height=5.0cm,ymin=0.67,ymax=0.765,
+\begin{axis}[width=\columnwidth,height=4.4cm,ymin=0.67,ymax=0.765,
   xtick={1,2,3,4},xticklabels={n1,n2,n3,nmulti},xmin=0.5,xmax=4.5,
   ylabel={edge top-1},legend style={at={(0.03,0.04)},anchor=south west,font=\footnotesize},
   tick label style={font=\footnotesize},label style={font=\footnotesize},ymajorgrids]
@@ -142,7 +142,7 @@ the easier half.
 
 \begin{center}
 \begin{tikzpicture}
-\begin{axis}[width=0.92\columnwidth,height=0.92\columnwidth,xmin=38,xmax=102,ymin=38,ymax=102,
+\begin{axis}[width=0.78\columnwidth,height=0.78\columnwidth,xmin=38,xmax=102,ymin=38,ymax=102,
   xlabel={\vone{} page accuracy (\%)},ylabel={\rtwo{} page accuracy (\%)},
   tick label style={font=\footnotesize},label style={font=\footnotesize},grid=major]
 \addplot[gray,dashed,domain=38:102] {x};
@@ -174,7 +174,7 @@ committed, and the protocol was registered first. These numbers are for the reco
 was tuned on them. The protocol is the published one (TSP page accuracy, 3 seeds); each model uses
 its own disjoint-split calibration.
 
-\begin{center}\small
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccc@{}}\toprule
  & \vone{} publ. & \vone{} re-run & \rtwo & Best publ.\\\midrule
 D1 S-MARQUES & 97.84 & $97.89\pm0.40$ & $97.84\pm0.14$ & 96.8\\
@@ -211,8 +211,10 @@ under both models. A difference of under 1 pt between models is not resolvable o
 \end{itemize}
 
 \section{Conclusion}
-\rtwo{} beats \vone{} at every level checked: seed mean, worst seed, pile, page and real shreds.
-It is largest where the training change aimed it: rough tears and hard pages. The pre-registered
+On the development data \rtwo{} beats \vone{} at every level checked: seed mean, worst seed,
+pile, page and real shreds (S-CDIP). The gain is largest where the training change aimed it:
+rough tears and hard pages. On the published sets, measured afterwards, it ties \vone{} on D1
+and is ahead on D2, and both stay above the published state of the art. The pre-registered
 rule keeps \rtwo{} as the pipeline EdgeNet (seed 0).
 \end{multicols}
 \end{document}
