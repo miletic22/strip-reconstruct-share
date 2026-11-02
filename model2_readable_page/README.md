@@ -42,11 +42,15 @@ M-series laptop.
 - **`jerteh/gpt2-orao`** from Hugging Face (2.9 GB), for word correction. Skip it with
   `--words lex` or `--words none`.
 - **The SrbAI dictionaries:**
-  `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo` (MIT).
+  `git clone https://github.com/Serbian-AI-Society/SrbAI data/external/srbai/repo`, then
+  `git -C data/external/srbai/repo checkout 717cae1` (MIT).
 - **Tesseract with `srp` and `srp_latn`, only for the standard-OCR baseline**
   (`--reader tesseract`). Install Tesseract 5 (`brew install tesseract`), then put
   `srp`, `srp_latn` and `eng` from
   [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) into `models/tessdata/`.
+
+The versions every reported number used (gpt2-orao revision, SrbAI commit, tessdata
+commit and checksums) are pinned in [DATA.md](DATA.md#pinned-versions).
 
 **How results are scored:** a document's words of 2 or more letters, as a multiset.
 One-letter Serbian words (и, у, с, а, о, к, в) are not counted. Recall is reported per

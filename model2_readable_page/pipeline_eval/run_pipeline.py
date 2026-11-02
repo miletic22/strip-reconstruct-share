@@ -42,7 +42,7 @@ from a4_compose import build  # noqa: E402
 from e2e import cut, find_lines  # noqa: E402
 from fill_train import UNet, fill_page, paint  # noqa: E402
 from lexicon_fix import Lexicon, heldout  # noqa: E402
-from lm_fix import LM, candidates, span_candidates  # noqa: E402
+from lm_fix import LM, ORAO, candidates, span_candidates  # noqa: E402
 from train_lines import CRNN, H, ROOT, decode  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
@@ -219,7 +219,7 @@ def main():
         train = [f for f in sorted((ROOT / "data/sr_gov_pdfs/train").glob("*.pdf")) if not heldout(f.name.rsplit("_p", 1)[0])]
         lex = Lexicon(train)
         if a.words.startswith("lm"):
-            lm = LM("jerteh/gpt2-orao", dev)
+            lm = LM(ORAO, dev)
     texts, doc_of = {}, {}
     if a.orient:                                                        # piles with turned strips
         regrouped, turned = {}, set(turned)
