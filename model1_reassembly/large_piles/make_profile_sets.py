@@ -19,6 +19,11 @@ D2/D3 edges), as every v2 pile. Strip width stays 4 mm. Each shredded set stores
         several sets in one heap (pieces linked, not copied): a multi-shredder set
     uv run python model1_reassembly/large_piles/make_profile_sets.py dev <name> <out_root>
         one dev pile of DEV (pages of held-out validation documents only) -> <out_root>/<name>
+    uv run python model1_reassembly/large_piles/make_profile_sets.py test <name> <out_root>
+    uv run python model1_reassembly/large_piles/make_profile_sets.py testc <name> <out_root>
+    uv run python model1_reassembly/large_piles/make_profile_sets.py profiles <out.json>
+        Phase 4 only, after the freeze: a test pile of TEST (the 193 held-out test pages), a
+        sideways test C set of TEST_C; profiles writes every test profile without shredding
 
 Every pile keeps blank strips and turns half the strips upside down, as the test piles. A set is
 written to .partial_<name> and renamed when complete; an existing output is never written over,
@@ -57,6 +62,19 @@ DEV = {
     "dev_mixed": ("mixed", 1, 7131),
 }
 TRAIN_SEED = {"normal": 7001, "sideways": 7002}
+# Phase 4 test piles (robustness_frozen.md): the 193 held-out test pages of data/sr_pile10k_pdfs,
+# shredded anew; feed, profile kinds (see profile()), seed
+TEST_PAGES = Path("data/sr_pile10k_pdfs")
+TEST = {
+    "test_n1": ("normal", ["low"], 8101), "test_n2": ("normal", ["random"], 8102),
+    "test_n3": ("normal", ["random"], 8103), "test_n4": ("normal", ["random"], 8104),
+    "test_s1": ("sideways", ["high"], 8111), "test_s2": ("sideways", ["tuned"], 8112),
+    "test_s3": ("sideways", ["random"], 8113), "test_s4": ("sideways", ["random"], 8114),
+    "test_nmulti": ("normal", ["random"] * 3, 8121), "test_smulti": ("sideways", ["random"] * 3, 8122),
+    "test_mixed": ("mixed", ["random"], 8131),
+}
+# sideways test C (the same 105 pages as runs/deep/sr_testC_sideways_v2, its settings otherwise)
+TEST_C = {"testC_r1": ("random", 8201), "testC_r2": ("random", 8202)}
 
 
 def doc(name: str) -> str:
@@ -197,6 +215,45 @@ def dev_pool(pdf_dir: Path) -> list[Path]:
     return files
 
 
+def profile(rng: np.random.Generator, kind: str) -> dict[str, float]:
+    """random: drawn from the range; low / high: the corners; tuned: the base itself (the tear
+    line tuned to real D2/D3 edges, every factor 1)."""
+    if kind == "random":
+        return draw_profile(rng)
+    if kind == "tuned":
+        return {k: 1.0 for k in SPREAD_KEYS}
+    return draw_profile(rng, corner=kind)
+
+
+def build_pile(name: str, feed: str, kinds: list[str], seed: int, rng: np.random.Generator, pages: list[Path],
+               root: Path, side_dir: Path) -> None:
+    """One pile: feed normal / sideways / mixed (one profile, pages split by sideways_page);
+    one profile per entry of kinds (several: each page from one of them, a multi-shredder pile)."""
+    if feed == "mixed":
+        f = profile(rng, kinds[0])
+        side = [p for p in pages if sideways_page(p.stem)]
+        parts = [(root / f"{name}_parts/normal", [p for p in pages if p not in side], "normal"),
+                 (root / f"{name}_parts/sideways", turned(side, side_dir, 90), "sideways")]
+        for i, (out, pdfs, fd) in enumerate(parts):
+            shred_profile(pdfs, out, seed * 10 + i, f, 4, extra={"pile": name, "feed": fd, "kind": kinds[0]})
+        pool(root / name, [o for o, _, _ in parts], [fd for *_, fd in parts])
+        return
+    if feed == "sideways":
+        pages = turned(pages, side_dir, 90)
+    if len(kinds) == 1:
+        shred_profile(pages, root / name, seed, profile(rng, kinds[0]), 4,
+                      extra={"pile": name, "feed": feed, "kind": kinds[0]})
+        return
+    who = rng.integers(len(kinds), size=len(pages))
+    outs = []
+    for j, kind in enumerate(kinds):
+        out = root / f"{name}_parts/p{j}"
+        shred_profile([p for p, w in zip(pages, who) if w == j], out, seed * 10 + j, profile(rng, kind), 4,
+                      extra={"pile": name, "feed": feed, "part": j, "kind": kind})
+        outs.append(out)
+    pool(root / name, outs)
+
+
 def sideways_page(name: str) -> bool:
     return hashlib.sha1(name.encode()).digest()[0] % 2 == 1          # as make_pile_mixed.py
 
@@ -253,29 +310,31 @@ def main() -> None:
         pages = dev_pool(root / "dev_pages_pdfs")
         rng = np.random.default_rng(seed)
         pick = sorted(rng.choice(len(pages), size=min(DEV_PAGES, len(pages)), replace=False))
-        pages = [pages[i] for i in pick]
-        if feed == "mixed":
-            f = draw_profile(rng)
-            side = [p for p in pages if sideways_page(p.stem)]
-            parts = [(root / f"{name}_parts/normal", [p for p in pages if p not in side], "normal"),
-                     (root / f"{name}_parts/sideways", turned(side, root / "dev_pages_sideways_pdfs", 90), "sideways")]
-            for i, (out, pdfs, fd) in enumerate(parts):
-                shred_profile(pdfs, out, seed * 10 + i, f, 4, extra={"pile": name, "feed": fd})
-            pool(root / name, [o for o, _, _ in parts], [fd for *_, fd in parts])
-            return
-        if feed == "sideways":
-            pages = turned(pages, root / "dev_pages_sideways_pdfs", 90)
-        if n_prof == 1:
-            shred_profile(pages, root / name, seed, draw_profile(rng), 4, extra={"pile": name, "feed": feed})
-            return
-        who = rng.integers(n_prof, size=len(pages))
-        outs = []
-        for j in range(n_prof):
-            out = root / f"{name}_parts/p{j}"
-            shred_profile([p for p, w in zip(pages, who) if w == j], out, seed * 10 + j, draw_profile(rng), 4,
-                          extra={"pile": name, "feed": feed, "part": j})
-            outs.append(out)
-        pool(root / name, outs)
+        build_pile(name, feed, ["random"] * n_prof, seed, rng, [pages[i] for i in pick], root, root / "dev_pages_sideways_pdfs")
+    elif cmd == "test":
+        name, root = sys.argv[2], Path(sys.argv[3])
+        feed, kinds, seed = TEST[name]
+        build_pile(name, feed, kinds, seed, np.random.default_rng(seed), sorted(TEST_PAGES.glob("*.pdf")), root,
+                   root / "test_pages_sideways_pdfs")
+    elif cmd == "testc":
+        name, root = sys.argv[2], Path(sys.argv[3])
+        kind, seed = TEST_C[name]
+        v2 = json.loads(Path("runs/deep/sr_testC_sideways_v2/generator_params.json").read_text())["pdfs"]
+        pdfs = turned([Path("data/sr_testC_pdfs") / Path(f).name for f in v2], root / "testC_pages_sideways_pdfs", 90)
+        shred_profile(pdfs, root / name, seed, profile(np.random.default_rng(seed), kind), 8, pile=False,
+                      extra={"set": name, "feed": "sideways", "kind": kind})
+    elif cmd == "profiles":
+        # the profile factors of every test set, drawn from the seeds without shredding (for the freeze)
+        out = {}
+        for name, (feed, kinds, seed) in TEST.items():
+            rng = np.random.default_rng(seed)
+            if feed != "mixed" and len(kinds) > 1:
+                rng.integers(len(kinds), size=len(sorted(TEST_PAGES.glob("*.pdf"))))
+            out[name] = {"feed": feed, "seed": seed, "profiles": [{"kind": k, "factors": profile(rng, k)} for k in kinds]}
+        for name, (kind, seed) in TEST_C.items():
+            out[name] = {"feed": "sideways", "seed": seed,
+                         "profiles": [{"kind": kind, "factors": profile(np.random.default_rng(seed), kind)}]}
+        Path(sys.argv[2]).write_text(json.dumps(out, indent=1))
     else:
         raise SystemExit(__doc__)
 
