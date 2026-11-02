@@ -16,7 +16,7 @@ from strip.global_solve import Compat, join_confidence, mcmc_marginals, tsp_path
 _pos = [a for a in sys.argv[1:sys.argv.index("--add")] ] if "--add" in sys.argv else sys.argv[1:]
 PATTERN = _pos[0] if len(_pos) > 0 else "runs/compat/{name}.npz"
 TAG = _pos[1] if len(_pos) > 1 else "learned"
-TEMPS = [0.5, 0.35, 0.25, 0.18, 0.12]   # a first grid (2.0 ... 0.5) on D3 gave ECE 0.73 ... 0.18, still falling
+TEMPS = [1.0, 0.5, 0.25, 0.12, 0.06]   # the grid behind results/posterior_learned.json (T* = 0.5 on D3)
 import os
 if os.environ.get("TEMPS_OVERRIDE"):
     TEMPS = [float(x) for x in os.environ["TEMPS_OVERRIDE"].split(",")]
