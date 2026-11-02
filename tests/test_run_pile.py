@@ -55,8 +55,8 @@ def pile(tmp_path_factory):
     return ds, d / "rerank.npz", gt
 
 
-def run(monkeypatch, ds, npz, out):
-    monkeypatch.setattr(sys, "argv", ["run_pile.py", str(ds), str(npz), str(out), "555", "0.4", "15", "-1"])
+def run(monkeypatch, ds, npz, out, *extra):
+    monkeypatch.setattr(sys, "argv", ["run_pile.py", str(ds), str(npz), str(out), "555", "0.4", "15", "-1", *extra])
     load_run_pile().main()
     return json.loads(out.read_text())
 
@@ -80,3 +80,24 @@ def test_run_pile_without_ground_truth(pile, tmp_path, monkeypatch):
     assert res["n_joins"] == len(sol["joins"]) == scored["n_joins"]
     # the solve does not see the truth: same joins either way
     assert sol["joins"] == json.loads((tmp_path / "scored_solution.json").read_text())["joins"]
+
+
+def test_run_pile_join_calibration(pile, tmp_path, monkeypatch):
+    """The 8th argument maps each join's margin confidence through the calibration file,
+    with ground truth and without it, and keeps the joins themselves."""
+    from strip import join_cal
+    ds, npz, gt = pile
+    cal = Path(__file__).resolve().parents[1] / "models/scale/pile_join_cal_normal.json"
+    run(monkeypatch, ds, npz, tmp_path / "raw.json")
+    raw = json.loads((tmp_path / "raw_solution.json").read_text())["joins"]
+    want = join_cal.apply(join_cal.load(cal), np.array([c for *_, c in raw]))
+    real = tmp_path / "real"
+    real.mkdir()
+    (real / "manifest.json").write_text((ds / "manifest.json").read_text())
+    (real / "pieces").symlink_to(ds / "pieces")
+    for d, name in ((ds, "cal"), (real, "realcal")):
+        res = run(monkeypatch, d, npz, tmp_path / f"{name}.json", str(cal))
+        joins = json.loads((tmp_path / f"{name}_solution.json").read_text())["joins"]
+        assert [j[:2] for j in joins] == [j[:2] for j in raw]
+        assert np.allclose([c for *_, c in joins], want)
+    assert res["scored"] is False

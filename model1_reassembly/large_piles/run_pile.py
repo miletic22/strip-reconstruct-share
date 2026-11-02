@@ -4,19 +4,22 @@
   2. ordered fragments from the TSP with a data-driven break cost (cluster strategy)
   3. fragments grouped into pages by ink-profile signature (min_sim 0.4, chosen on D3)
   4. each page's fragments ordered by one GTSP
-  5. join confidence by margin, the review rule chosen on the dev pool
+  5. join confidence by margin, the review rule chosen on the dev pool; with a join
+     calibration file (strip.join_cal), the margin is turned into a probability that the join is right
 
 Reports shortlist recall, compatibility top-1, neighbour accuracy (all joins and
 joins between inked strips, orientation-agnostic per page), page ARI, perfect
 pages, review share for 99% / 99.9% join precision, and time per stage. A real pile has no
 ground_truth.json: then only the solution is written (<out>_solution.json), and out.json holds
 the blank-strip count, the number of joins and the timing, marked "scored": false.
-usage: run_pile.py <dataset_dir> <sparse.npz> [out.json] [page_width_px] [min_sim] [break_pct] [blank_ink]
+usage: run_pile.py <dataset_dir> <sparse.npz> [out.json] [page_width_px] [min_sim] [break_pct] [blank_ink] [join_cal.json]
 page_width_px: the page's extent across the cuts (A4 at 300 dpi: 2480 fed normally, 3508 fed sideways).
 min_sim: the page-signature similarity needed to merge fragments (default 0.4; above 1 = no merging).
 break_pct: the break cost, as a percentile of the views' best candidate log-odds (default 15).
 blank_ink: share of dark pixels below which a strip is set aside as blank (default 0.002; 0 keeps
-every strip, for sideways piles where the cut edge alone can place a blank strip)."""
+every strip, for sideways piles where the cut edge alone can place a blank strip).
+join_cal.json: models/scale/pile_join_cal_<feed>.json; without it the joins keep the raw margin
+confidence, which ranks joins but is not a probability."""
 
 import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -31,6 +34,7 @@ from page_signatures import BIN, bins, signature  # noqa: E402
 
 from strip.contract import GroundTruth, load_manifest
 from strip.evaluate import evaluate
+from strip import join_cal
 from strip.global_solve import Compat, Settings, review_budget, review_order, solve_pages
 from strip.pieces import load_dataset
 
@@ -44,6 +48,7 @@ def main():
     min_sim = float(sys.argv[5]) if len(sys.argv) > 5 else 0.4
     break_pct = float(sys.argv[6]) if len(sys.argv) > 6 else 15.0
     blank_ink = float(sys.argv[7]) if len(sys.argv) > 7 else BLANK_INK
+    cal = join_cal.load(Path(sys.argv[8])) if len(sys.argv) > 8 else None
     res, t = {}, {}
     z = np.load(npz)
     ids = [str(x) for x in z["ids"]]
@@ -89,6 +94,9 @@ def main():
     t0 = time.time()
     sol = solve_pages(ids, compat, S, s, W, page_width, min_sim, allow_flips=True, lengths=nbin)
     t["solve"] = time.time() - t0
+    if cal is not None:          # strictly increasing: the review order is unchanged
+        p = join_cal.apply(cal, np.array([c for *_, c in sol.joins]))
+        sol.joins = [(a, b, float(q)) for (a, b, _), q in zip(sol.joins, p)]
     info = json.loads(str(z["info"])) if "info" in z else {}
     if gt is None:
         res.update(scored=False, note="no ground_truth.json: solution only, no accuracy measured",
