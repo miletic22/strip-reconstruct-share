@@ -3,7 +3,8 @@
     python3 tools/run_pool.py <jobs.txt> [--cap 75] [--hard 90]
 
 jobs.txt: one shell command per line (# comments allowed); a line's commands that depend on
-each other are joined with && on that line. Every 5 s:
+each other are joined with && on that line. Lines appended to the file while the pool runs
+are queued after the others (so later work joins the same guarded queue). Every 5 s:
   * RAM used % (100 - memory_pressure's free %) and CPU % (1-minute load / cores);
   * if both are under --cap and no job started in the last 90 s (its memory has to ramp up
     first), the next job starts;
@@ -37,13 +38,20 @@ def main():
     jobs_path = Path(sys.argv[1])
     cap = float(sys.argv[sys.argv.index("--cap") + 1]) if "--cap" in sys.argv else 75.0
     hard = float(sys.argv[sys.argv.index("--hard") + 1]) if "--hard" in sys.argv else 90.0
-    queue = [l.strip() for l in jobs_path.read_text().splitlines() if l.strip() and not l.strip().startswith("#")]
+    read = lambda: [l.strip() for l in jobs_path.read_text().splitlines() if l.strip() and not l.strip().startswith("#")]
+    queue = read()
+    n_read = len(queue)
     log = open(str(jobs_path) + ".log", "a", buffering=1)
     say = lambda s: log.write(f"{time.strftime('%H:%M:%S')} {s}\n")
     running: list[tuple[subprocess.Popen, str, float]] = []
     last_start = 0.0
     say(f"POOL start: {len(queue)} jobs, cap {cap}%, hard {hard}%")
     while queue or running:
+        new = read()[n_read:]                    # lines appended to the jobs file join the queue
+        if new:
+            queue += new
+            n_read += len(new)
+            say(f"QUEUED {len(new)} appended job(s)")
         for p, cmd, t in list(running):
             if p.poll() is not None:
                 running.remove((p, cmd, t))
