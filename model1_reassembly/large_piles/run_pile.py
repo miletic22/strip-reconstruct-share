@@ -55,7 +55,7 @@ def main():
 
     t0 = time.time()
     pieces = {p.id: p for p in load_dataset(ds, load_manifest(ds), workers=4)}
-    blank = np.array([(pieces[p].ink > 0.5).mean() < blank_ink for p in ids])
+    blank = np.array([(pieces[p].ink_any > 0.5).mean() < blank_ink for p in ids])
     length = max(p.ink.shape[1] for p in pieces.values()) // BIN + 1
     S = np.stack([signature(pieces[p], length) for p in ids]).astype(np.float32)
     nbin = np.array([bins(pieces[p]) for p in ids])          # a turned strip is read back within these

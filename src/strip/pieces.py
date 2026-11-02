@@ -17,11 +17,19 @@ page widths, the feed detector, EdgeNet's shift range) assumes MODEL_DPI, the
 resolution the models were trained at. load_dataset reads each scan's resolution
 and resamples it to MODEL_DPI before extraction; a scan whose resolution is not
 known is refused (see scan_dpi).
+
+Ink and backing: Piece.ink is dark, colourless ink, as every model was trained
+on; it drops coloured ink (blue ballpoint, stamps) along with the blue backing.
+Piece.ink_any keeps dark ink of any colour away from the cut edges, where the
+backing cannot show through, and is what the blank rule, the feed detectors and
+the page signatures read. Piece.background is the measured backing; a backing
+the models cannot work with is refused (check_backing).
 """
 
 from __future__ import annotations
 
 import os
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,6 +47,11 @@ MIN_FILE_DPI = 150     # file densities below this are software defaults (72, 96
 # Generation-1 sets (strip.generate, cross-cut "stack" and "individual" pieces) are read
 # at their own resolution, as the generation-1 pipeline was built on them
 NATIVE_MODES = ("stack", "individual")
+
+CALIBRATED_BACKING = np.array([38.0, 72.0, 150.0])   # generate.BACKING_RGB, behind every training scan
+BACKING_TOL = 12.0     # a measured backing this close (RGB distance) is the calibrated one
+EDGE_ZONE = 4          # px from a cut or end where paper, backing and ink blur together
+HOLE_PX = 11           # backing-coloured blobs wider than this are holes, not pen strokes
 
 
 @dataclass
@@ -67,6 +80,8 @@ class Piece:
     top_roughness: float = 0.0   # residual of the edge around a straight fit
     bottom_roughness: float = 0.0
     left_margin: float = float("nan")
+    ink_any: np.ndarray | None = None   # like ink, but keeps dark ink of any colour (see extract)
+    background: np.ndarray = field(default_factory=lambda: CALIBRATED_BACKING.copy())  # measured backing
 
     @property
     def width(self) -> int:
@@ -179,6 +194,9 @@ def extract(img_rgb: np.ndarray, piece_id: str = "") -> Piece:
     mask = _paper_mask(img, bg)
 
     pts = cv2.findNonZero(mask.astype(np.uint8))
+    if pts is None:
+        raise BackingError(f"{piece_id}: no paper stands out from the backing {np.round(bg).tolist()}; "
+                           f"rescan on a coloured card (calibrated: {CALIBRATED_BACKING.tolist()})")
     (cx, cy), (rw, rh), angle = cv2.minAreaRect(pts)
     if rw < rh:
         rw, rh, angle = rh, rw, angle + 90
@@ -203,15 +221,56 @@ def extract(img_rgb: np.ndarray, piece_id: str = "") -> Piece:
     paper_px = rgb[inside & m]
     tint = np.median(paper_px, axis=0) if len(paper_px) else np.full(3, 255.0)
     paper_level = float(np.percentile(gray[inside & m], 75)) if inside.any() else 255.0
-    ink = np.clip((paper_level - 25 - gray) / max(paper_level - 60, 1), 0, 1)
+    dark = np.clip((paper_level - 25 - gray) / max(paper_level - 60, 1), 0, 1)
     # Ink is dark and colourless; the blue backing showing through a tear is neither
-    ink *= np.clip((60 - chroma) / 30, 0, 1)
-    ink = np.where(inside & m, ink, 0.0).astype(np.float32)
+    colourless = np.clip((60 - chroma) / 30, 0, 1)
+    ink = np.where(inside & m, dark * colourless, 0.0).astype(np.float32)
+    # Away from the cuts and ends the backing shows only through holes, so there a dark
+    # pixel is ink whatever its colour
+    rr, cc = np.arange(h)[:, None], np.arange(m.shape[1])[None]
+    deep = ((rr >= top[None] + EDGE_ZONE) & (rr < bot[None] - EDGE_ZONE)
+            & (cc >= EDGE_ZONE) & (cc < m.shape[1] - EDGE_ZONE))
+    ink_any = np.where(inside & m, dark * np.where(deep & ~_holes(rgb, bg), 1.0, colourless), 0.0)
 
     lines = _text_lines(ink, top, bot)
     score = _orientation(ink, lines, float(np.median(top)), float(np.median(bot)))
     return Piece(piece_id, rgb, ink, top, bot, False, score, tint, lines,
-                 _roughness(raw_top), _roughness(raw_bot), _left_margin(ink, lines))
+                 _roughness(raw_top), _roughness(raw_bot), _left_margin(ink, lines),
+                 ink_any.astype(np.float32), bg)
+
+
+def _holes(rgb: np.ndarray, bg: np.ndarray) -> np.ndarray:
+    """Backing showing through the paper: backing-coloured blobs wider than a pen stroke."""
+    near = (np.linalg.norm(rgb - bg[None, None, :], axis=2) < 40).astype(np.uint8)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (HOLE_PX, HOLE_PX))
+    return cv2.dilate(cv2.morphologyEx(near, cv2.MORPH_OPEN, k), np.ones((5, 5), np.uint8)).astype(bool)
+
+
+class BackingError(ValueError):
+    """The scans' backing cannot be told apart from paper or from black ink."""
+
+
+def check_backing(pieces: list[Piece]) -> np.ndarray:
+    """The pile's backing (median over pieces). Refused when it is paper-light or
+    ink-dark and colourless: the cut edges then cannot be told from paper or from ink
+    cut at the edge. A usable backing far from CALIBRATED_BACKING gets a warning: the
+    edge model adapts to it (deep.bands.ink_map), but was trained on blue only."""
+    bg = np.median([p.background for p in pieces], axis=0) if pieces else CALIBRATED_BACKING
+    paper = np.median([p.tint for p in pieces], axis=0) if pieces else np.full(3, 255.0)
+    chroma = float(bg.max() - bg.min())
+    if np.linalg.norm(bg - paper) < 80:
+        raise BackingError(f"backing {np.round(bg).tolist()} is too close to the paper "
+                           f"{np.round(paper).tolist()}: the strips' outline cannot be found. Rescan "
+                           f"on a coloured card (calibrated: {CALIBRATED_BACKING.tolist()})")
+    if chroma < 40 and bg.mean() < 120:
+        raise BackingError(f"backing {np.round(bg).tolist()} is dark and colourless, like ink: ink cut "
+                           f"at the edge cannot be told from the backing. Rescan on a coloured card "
+                           f"(calibrated: {CALIBRATED_BACKING.tolist()})")
+    if np.linalg.norm(bg - CALIBRATED_BACKING) > BACKING_TOL:
+        warnings.warn(f"backing {np.round(bg).tolist()} differs from the calibrated "
+                      f"{CALIBRATED_BACKING.tolist()}; the edge model's input uses the measured "
+                      f"backing, but its scores were only validated on the calibrated one", stacklevel=2)
+    return bg
 
 
 def _left_margin(ink: np.ndarray, lines: list[TextLine]) -> float:
@@ -232,8 +291,10 @@ def rotated(p: Piece) -> Piece:
     ink = p.ink[::-1, ::-1].copy()
     top, bot = (h - p.bottom[::-1]).copy(), (h - p.top[::-1]).copy()
     lines = _text_lines(ink, top, bot)
+    ink_any = None if p.ink_any is None else p.ink_any[::-1, ::-1].copy()
     return Piece(p.id, p.rgb[::-1, ::-1].copy(), ink, top, bot, not p.flipped, -p.orient_score,
-                 p.tint, lines, p.bottom_roughness, p.top_roughness, _left_margin(ink, lines))
+                 p.tint, lines, p.bottom_roughness, p.top_roughness, _left_margin(ink, lines),
+                 ink_any, p.background)
 
 
 class ScanResolutionError(ValueError):
@@ -317,7 +378,10 @@ def scan_jobs(dataset: Path, manifest: dict, assume_dpi: float | None = None) ->
 def load_dataset(dataset: Path, manifest: dict, workers: int = 8,
                  assume_dpi: float | None = None) -> list[Piece]:
     """Every manifest piece extracted at MODEL_DPI. Raises ScanResolutionError when a
-    scan's resolution is unknown, unless `assume_dpi` (or STRIP_ASSUME_DPI) is given."""
+    scan's resolution is unknown, unless `assume_dpi` (or STRIP_ASSUME_DPI) is given,
+    and BackingError when the backing is unusable (check_backing)."""
     jobs = scan_jobs(dataset, manifest, assume_dpi)
     with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_load_one, jobs, chunksize=8))
+        pieces = list(ex.map(_load_one, jobs, chunksize=8))
+    check_backing(pieces)
+    return pieces
