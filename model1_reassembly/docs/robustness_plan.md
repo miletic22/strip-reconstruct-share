@@ -163,15 +163,18 @@ spread-0.6 results. Nothing is re-tuned after the test, whatever the numbers.
 
 ## Machine safety
 
-Parallel pile runs crashed this 32 GB Mac twice (31 Oct 2026). Throughout this plan:
-- **one heavy job on the whole machine at a time**, across all sessions, through
-  `tools/run_pool.py` (starts a job only under 75% CPU and RAM; stops it at 90%);
-- before each job, check that nothing else heavy is running
+Parallel pile runs crashed this 32 GB Mac twice (31 Oct 2026), because jobs were started
+without a resource guard. Throughout this plan:
+- every heavy job goes through `tools/run_pool.py --cap 80 --hard 90`. It runs as many jobs in
+  parallel as fit while CPU and RAM stay under 80%, starts the next only after the last one
+  has ramped up (90 s), pauses the newest job when either goes over 80%, and stops the pool
+  at 90% RAM;
+- one session owns the job queue, so no other session starts heavy work;
+- before the first job, check that nothing else heavy is running
   (`ps aux | grep -E "run_pile|solve_pile|strip.scale|shredder|strip.deep"`);
-- one session runs the heavy work; other sessions do light work only;
 - EdgeNet training sets `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`;
-- a pile solve now peaks at about 13 GB (#29); a new cache build is measured on a small set
-  first.
+  GPU memory is part of the same unified RAM;
+- a pile solve peaks at about 13 GB (#29). A new cache build is measured on a small set first.
 
 ## Decisions (2 Nov 2026)
 
