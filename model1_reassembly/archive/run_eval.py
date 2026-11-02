@@ -1,5 +1,7 @@
 """Solve each test dataset with and without the language model; score both.
 
+Generation 1 (strip.pipeline). Needs models/sr.joblib, which is not shipped; kept for the record.
+
 usage: run_eval.py --model models/sr.joblib data/test_a data/test_b [--out runs/results]
 Writes <out>/<dataset>.<variant>.solution.json, <out>/results.json and <out>/results.md.
 """

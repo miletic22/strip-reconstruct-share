@@ -85,7 +85,8 @@ def test_pile_rerank_features_keep_cases_apart(piles, tmp_path):
     ids = manifest_ids(a)
     m = 2 * len(ids)
     idx = np.array([[(r + 2) % m, (r + 4) % m] for r in range(m)], np.int64)
-    np.savez(tmp_path / "compat.npz", ids=np.array(ids), idx=idx, val=np.zeros((m, 2), np.float32))
+    np.savez(tmp_path / "compat.npz", ids=np.array(ids), idx=idx, val=np.zeros((m, 2), np.float32),
+             flips=np.array(True))
     _, Xa, _ = rr.features(a, tmp_path / "compat.npz", tmp_path / "cache")
     _, Xb, _ = rr.features(b, tmp_path / "compat.npz", tmp_path / "cache")
     assert not np.allclose(Xa[..., 1], Xb[..., 1])

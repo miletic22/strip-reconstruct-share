@@ -54,12 +54,17 @@ def to_lat(s: str) -> str:
     return "".join(CYR2LAT.get(c, c) for c in s)
 
 
+ORAO = "jerteh/gpt2-orao"
+ORAO_REV = "a7dfec6b4290bcb48e579e13e39d20d0ea574449"   # Hugging Face commit every reported number used
+
+
 class LM:
-    def __init__(self, name: str, dev):
+    def __init__(self, name: str, dev, revision: str | None = None):
         from transformers import AutoModelForCausalLM, AutoTokenizer
-        self.tok = AutoTokenizer.from_pretrained(name)
+        revision = revision or (ORAO_REV if name == ORAO else None)
+        self.tok = AutoTokenizer.from_pretrained(name, revision=revision)
         self.tok.pad_token_id = 0                 # eos sits outside these models' vocabulary: never feed it
-        self.m = AutoModelForCausalLM.from_pretrained(name).to(dev).eval()
+        self.m = AutoModelForCausalLM.from_pretrained(name, revision=revision).to(dev).eval()
         self.dev = dev
 
     @torch.no_grad()
