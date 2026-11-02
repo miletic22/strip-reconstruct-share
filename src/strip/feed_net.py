@@ -49,10 +49,13 @@ def windows(p) -> np.ndarray:
     return (np.clip(wins[keep], 0, 1) * 255).astype(np.uint8)
 
 
-def dataset_windows(ds: str):
-    c = CACHE / (Path(ds).name + ".npz")
+def dataset_windows(ds: str, cache_dir: Path | None = None):
+    """Windows of every strip in ds, cached under cache_dir (default CACHE) by strip.dscache."""
+    from .dscache import cache_file, check_ids
+    c = cache_file(CACHE if cache_dir is None else cache_dir, ds)
     if c.exists():
         z = np.load(c)
+        check_ids(z["ids"], ds, c)
         return [str(i) for i in z["ids"]], z["X"], z["owner"]
     from .contract import load_manifest
     from .pieces import load_dataset
