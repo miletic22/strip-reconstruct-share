@@ -15,7 +15,8 @@
                (model1_reassembly/docs/sideways_pile_frozen.md, freeze 3).
 3. With ground truth present, the parts' joins are scored together against the whole pile
    (true joins as in run_pile.py) -> <out_dir>/result.json.
-Parts are written as datasets under <out_dir> (pieces linked, not copied).
+Parts are written as datasets under <out_dir> (pieces linked, not copied); feature caches go to
+<out_dir>/cache, named by a hash of the dataset's path and manifest (strip.dscache).
 --oracle-feed routes by <pile>/feed_truth.json instead of the detector, to measure what the
 detector's mistakes cost."""
 import json
@@ -112,7 +113,7 @@ def score(pile: Path, parts: dict[str, Path]) -> dict:
 def main():
     pile, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    ids, X, owner = dataset_windows(str(pile))
+    ids, X, owner = dataset_windows(str(pile), out / "cache")
     lo = strip_logodds(len(ids), X, owner)
     dec = pile_decision(lo)
     print("feed:", dec, flush=True)
@@ -138,7 +139,7 @@ def main():
         report["feed"]["length_rule_accuracy"] = float(np.mean([(i in side) == (truth[i] == "sideways") for i in L])) if L else None
     results = {}
     for kind, g in groups.items():
-        ds = out / f"{out.name}_{kind}"   # unique: strip.physical caches features by folder name
+        ds = out / f"{out.name}_{kind}"
         subset(pile, g, ds)
         results[kind] = run_part(kind, ds, out)
         report["parts"][kind] = {"strips": len(g), **json.loads(results[kind].read_text())}
