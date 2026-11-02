@@ -20,7 +20,7 @@ def bins(p):
 
 
 def signature(p, length):
-    prof = p.ink.sum(axis=0).astype(np.float64)               # along the strip
+    prof = p.ink_any.sum(axis=0).astype(np.float64)               # along the strip
     prof = np.convolve(prof, np.ones(BIN) / BIN, mode="same")[::BIN]
     out = np.zeros(length)
     out[:min(length, prof.size)] = prof[:length]

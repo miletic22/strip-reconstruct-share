@@ -33,7 +33,7 @@ CACHE = Path("runs/sideways/feed_win")
 
 
 def windows(p) -> np.ndarray:
-    ink = p.ink
+    ink = p.ink_any
     if (ink > 0.5).sum() < 200:
         return np.zeros((0, H, W), np.uint8)
     h, L = ink.shape
