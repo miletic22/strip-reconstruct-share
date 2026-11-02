@@ -3,6 +3,7 @@
     uv run python model1_reassembly/large_piles/pile_rerank.py fit   <dev_pile> <compat.npz>
     uv run python model1_reassembly/large_piles/pile_rerank.py apply <pile> <compat.npz> <out.npz>
     ... [--model models/scale/pile_rerank_normal.joblib]   (default: the sideways model)
+    ... [--cache-dir DIR]   (strip features; default <out folder>/cache, for fit <compat folder>/cache)
 
 pile_contour.py compares every pair of views on contours pooled to 4 px, which is what fits
 27,000 views; the single-page channel (strip.physical, 94.7% on test set C) works at 1 px.
@@ -33,6 +34,7 @@ import numpy as np
 import torch
 
 from strip.contract import GroundTruth
+from strip.dscache import cache_file
 from strip.physical import contour_rms, extract_features, highpass, views
 
 SIGMA, WINDOW = 64, 32
@@ -65,9 +67,9 @@ def pair_corr(B: np.ndarray, T: np.ndarray, I: np.ndarray, J: np.ndarray, batch:
     return out
 
 
-def features(pile: Path, compat: Path):
+def features(pile: Path, compat: Path, cache_dir: Path):
     z = dict(np.load(compat))
-    f = views(extract_features(pile, Path("runs/physical/cache") / f"{pile.name}.npz"), True)
+    f = views(extract_features(pile, cache_file(cache_dir, pile)), True)
     assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, okb = unit_hp(f["bottom"])
@@ -118,8 +120,14 @@ def main():
         k = sys.argv.index("--model")
         MODEL = Path(sys.argv[k + 1])
         del sys.argv[k:k + 2]
+    cache_dir = None
+    if "--cache-dir" in sys.argv:
+        k = sys.argv.index("--cache-dir")
+        cache_dir = Path(sys.argv[k + 1])
+        del sys.argv[k:k + 2]
     mode, pile, compat = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    z, X, L = features(pile, compat)
+    out_dir = Path(sys.argv[4]).parent if mode == "apply" else compat.parent
+    z, X, L = features(pile, compat, cache_dir or out_dir / "cache")
     idx = z["idx"]
     m, K = idx.shape
     if mode == "fit":
