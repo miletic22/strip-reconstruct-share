@@ -24,6 +24,7 @@ import torch
 from strip.contract import GroundTruth
 from strip.dscache import cache_file
 from strip.physical import apply_logistic, extract_features, fit_logistic, highpass, positives, views
+from strip.weights import record
 
 SIGMA, WINDOW, POOL = 64, 32, 4
 TRAIN2 = Path("runs/deep/sr_train_sideways_v2")
@@ -124,6 +125,7 @@ def main() -> None:
     print("contour calibration (train2):", json.dumps({k: cal[k] for k in ("w", "train2_top1_pooled")}), flush=True)
 
     z = dict(np.load(a.edge))
+    models = json.loads(str(z["info"])).get("models", {}) if "info" in z else {}
     f = views(extract_features(a.dataset, cache_file(a.cache_dir or a.out.parent / "cache", a.dataset)), True)
     assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
@@ -146,7 +148,8 @@ def main() -> None:
         o = np.argsort(-tot)[:K]
         idx[r, :len(o)], val[r, :len(o)] = cand[o], tot[o]
     np.savez(a.out, ids=z["ids"], views_flipped=z.get("views_flipped", np.zeros(m, bool)), flips=np.array(True),
-             idx=idx, val=val, info=np.array(json.dumps({"contour_k": a.k, "pool": POOL, "sigma": SIGMA})))
+             idx=idx, val=val, info=np.array(json.dumps({"contour_k": a.k, "pool": POOL, "sigma": SIGMA,
+                                                         "models": {**models, "contour_calibration": record(cal_path)}})))
     print(f"edge + contour shortlist for {m} views -> {a.out}", flush=True)
 
 

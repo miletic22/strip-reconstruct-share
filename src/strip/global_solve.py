@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,7 +62,7 @@ from scipy import sparse
 from scipy.sparse.csgraph import connected_components, min_weight_full_bipartite_matching
 from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
-from .contract import GroundTruth, PageTruth, PieceTruth, Solution
+from .contract import GroundTruth, PageTruth, PieceTruth, Solution, provenance
 
 NEG = -1e30            # "join everything" threshold (finite, so -inf pairs stay excluded)
 DENSE_MAX = 5000       # nodes above which nothing is solved densely
@@ -1049,6 +1050,7 @@ def to_solution(ids: list[str], compat: Compat, chains: list[list[int]], s: Sett
         chains=[[name(v) for v in c] for c in chains],
         flipped=[ids[v // 2] for c in chains for v in c if flips and v % 2],
         joins=[(name(int(a)), name(int(b)), float(p)) for (a, b), p in zip(joins, conf)],
+        provenance=provenance(s.confidence, s),
     )
 
 
@@ -1576,7 +1578,8 @@ def solve_with_twins(ids: list[str], L: np.ndarray, pairs: list[tuple[int, int]]
     pos = {p: k for k, p in enumerate(ids)}
     joins = np.array([(pos[a], pos[b]) for c in chains for a, b in zip(c, c[1:])], np.int64).reshape(-1, 2)
     conf = join_confidence(C, joins, "margin", s.break_logodds, s.k) if len(joins) else []
-    return Solution(chains=chains, joins=[(ids[a], ids[b], float(p)) for (a, b), p in zip(joins, conf)])
+    return Solution(chains=chains, joins=[(ids[a], ids[b], float(p)) for (a, b), p in zip(joins, conf)],
+                    provenance=provenance("margin", s))
 
 
 def content_accuracy(gt: GroundTruth, sol: Solution, content: dict) -> float:
@@ -1913,6 +1916,7 @@ def main() -> None:
     if args.mixed or args.single_page:
         sol = global_solve(ids, compat, flips, s, mixed=args.mixed, timing=timing)
         timing["total"] = time.time() - t
+        sol.provenance = {**provenance(s.confidence, s), **sol.provenance, "args": sys.argv[1:]}
         sol.save(args.out)
         print(f"{len(ids)} pieces -> {len(sol.chains)} chains; " +
               ", ".join(f"{k} {v:.1f}" if isinstance(v, float) else f"{k} {v}" for k, v in timing.items()))
@@ -1938,7 +1942,9 @@ def main() -> None:
         chains.append([int(nodes[v]) for v in chain])
     covered = {v // 2 if flips else v for c in chains for v in c}
     chains += [[2 * p if flips else p] for p in range(len(ids)) if p not in covered]
-    to_solution(ids, compat, chains, s).save(args.out)
+    sol = to_solution(ids, compat, chains, s)
+    sol.provenance["args"] = sys.argv[1:]
+    sol.save(args.out)
 
 
 if __name__ == "__main__":

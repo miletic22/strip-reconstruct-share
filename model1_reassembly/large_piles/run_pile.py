@@ -32,11 +32,12 @@ from pathlib import Path
 import numpy as np
 from page_signatures import BIN, bins, signature  # noqa: E402
 
-from strip.contract import GroundTruth, load_manifest
+from strip.contract import GroundTruth, load_manifest, provenance
 from strip.evaluate import evaluate
 from strip import join_cal
 from strip.global_solve import Compat, Settings, review_budget, review_order, solve_pages
 from strip.pieces import load_dataset
+from strip.weights import record
 
 BLANK_INK = 0.002          # share of dark pixels below which a strip counts as blank
 
@@ -98,6 +99,10 @@ def main():
         p = join_cal.apply(cal, np.array([c for *_, c in sol.joins]))
         sol.joins = [(a, b, float(q)) for (a, b, _), q in zip(sol.joins, p)]
     info = json.loads(str(z["info"])) if "info" in z else {}
+    models = info.pop("models", {})          # each stage's model files, as it loaded them
+    if cal is not None:
+        models["join_calibration"] = record(sys.argv[8])
+    sol.provenance = provenance(join_cal.KIND if cal is not None else s.confidence, s, models, sys.argv[1:])
     if gt is None:
         res.update(scored=False, note="no ground_truth.json: solution only, no accuracy measured",
                    n_joins=len(sol.joins), timing={**{k: round(v, 1) for k, v in t.items()}, **info})

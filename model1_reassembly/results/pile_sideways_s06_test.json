@@ -1,0 +1,46 @@
+{
+ "pile": "data/sr_pile_sideways_s06",
+ "feed": {
+  "feed": "sideways",
+  "sideways_share": 0.997,
+  "inked_strips": 11008
+ },
+ "parts": {
+  "sideways": {
+   "strips": 13817,
+   "shortlist_recall": 0.8666324133881386,
+   "shortlist_recall_inked": 0.8666324133881386,
+   "top1": 0.8295654726952437,
+   "top1_inked": 0.8295654726952437,
+   "blank_strips": 0,
+   "neighbour": 0.883954785672343,
+   "strict": 0.434380504991192,
+   "page_ari": 0.45593038523817087,
+   "perfect_pages": 0.031088082901554404,
+   "chains_per_page": 9.062176165803109,
+   "true_joins_recovered": 0.883954785672343,
+   "true_joins_recovered_inked": 0.883954785672343,
+   "join_precision": 0.9661452065784196,
+   "review_99": 0.10661853188929,
+   "review_999": 0.19245888487765744,
+   "n_joins": 12465,
+   "timing": {
+    "features": 90.7,
+    "solve": 112.1,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_sideways9.joblib"
+   }
+  }
+ },
+ "combined": {
+  "joins": 12465,
+  "join_precision": 0.9661452065784196,
+  "true_joins": 13624,
+  "true_joins_recovered": 0.883954785672343,
+  "review_99": 0.10661853188929,
+  "review_999": 0.19245888487765744,
+  "accepted_without_review_999": 10066
+ }
+}

@@ -38,10 +38,12 @@ uv run python model1_reassembly/large_piles/pile_ci.py data/sr_pile_sideways \
 ```
 
 `solve_pile.py` detects the feed, runs the matching pipeline and, because the pile has ground
-truth, scores it (`runs/try_sideways/result.json`). At commit `9a2ff1f`, which produced the
-model card's pile numbers, the last line reproduces its sideways row: joins found 92.6%,
-joins right 98.3%, review 11.5%. Later fixes change the pipeline slightly (turned-strip
-signatures #26, coloured-ink handling #27), so on current `main` expect small differences.
+truth, scores it (`runs/try_sideways/result.json`). A pile is split by feed only when its
+confidently called strips disagree; weak calls, such as strips holding only a ruled line, do
+not count (`docs/feed_routing.md`). At commit `9a2ff1f`, which produced the model card's
+pile numbers, the last line reproduces its sideways row: joins found 92.6%, joins right
+98.3%, review 11.5%. Later fixes change the pipeline slightly (turned-strip signatures #26,
+coloured-ink handling #27, feed routing #39), so on current `main` expect small differences.
 The shipped solutions reproduce the reported intervals exactly, without re-solving:
 
 ```bash

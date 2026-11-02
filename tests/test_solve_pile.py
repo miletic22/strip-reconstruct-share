@@ -42,7 +42,7 @@ def test_sh_uses_this_interpreter_from_repo_root(monkeypatch, tmp_path):
     sp.sh(sp.LARGE / "run_pile.py", tmp_path / "x")
     assert seen["args"][0] == sys.executable and seen["cwd"] == sp.ROOT
     assert all(Path(a).is_absolute() for a in seen["args"][1:])
-    assert all(Path(c[k]).is_absolute() for c in sp.PIPE.values() for k in ("edgenet", "cal", "rerank"))
+    assert all(Path(c[k]).is_absolute() for c in sp.PIPE.values() for k in ("edgenet", "cal", "rerank", "join_cal"))
 
 
 def test_subset_new_folder_and_dangling_links(pile, tmp_path):
@@ -75,6 +75,42 @@ def test_lengths_ignore_scan_margins(pile, tmp_path):
     a = sp.lengths(pile, [e["id"]])[e["id"]]
     b = sp.lengths(big, [e["id"]])[e["id"]]
     assert abs(a - b) <= 4 and b < raw + 400
+
+
+def synthetic_pile(n_normal, n_sideways, seed=0):
+    """Feed log-odds and lengths as on the dev piles: confident calls of the right sign, 9% of
+    each feed with a weak call of either sign (ruled lines), some blank strips (NaN)."""
+    rng = np.random.default_rng(seed)
+    side = np.r_[np.zeros(n_normal, bool), np.ones(n_sideways, bool)]
+    lo = np.where(side, rng.uniform(3, 15, len(side)), rng.uniform(-25, -3, len(side)))
+    weak = rng.random(len(side)) < 0.09
+    lo[weak] = rng.uniform(0.2, 1.4, weak.sum()) * np.where(side[weak] | (rng.random(weak.sum()) < 0.8), 1, -1)
+    lo[rng.random(len(side)) < 0.1] = np.nan
+    ids = [f"s{k:04d}" for k in range(len(side))]
+    length = dict(zip(ids, np.where(side, 2480, 3508).tolist()))
+    return ids, lo, side, length
+
+
+def test_route_weak_calls_do_not_split_a_normal_pile():
+    sp = load()
+    ids, lo, side, length = synthetic_pile(400, 0)
+    assert sp.pile_decision(lo)["feed"] == "mixed"          # the old rule: every inked call counts
+    def no_lengths(some):
+        raise AssertionError("lengths are only needed for a mixed pile")
+    dec, to_side, _ = sp.route(ids, lo, no_lengths)
+    assert dec["feed"] == "normal" and to_side == set()
+    dec, to_side, _ = sp.route(*synthetic_pile(0, 400)[:2], no_lengths)
+    assert dec["feed"] == "sideways" and len(to_side) == 400
+
+
+def test_route_mixed_pile_uncertain_strips_by_length():
+    sp = load()
+    ids, lo, side, length = synthetic_pile(300, 300)
+    dec, to_side, L = sp.route(ids, lo, lambda some: {i: length[i] for i in some})
+    assert dec["feed"] == "mixed"
+    unsure = {i for i, v in zip(ids, lo) if not (np.isfinite(v) and abs(v) > sp.CONFIDENT)}
+    assert set(L) == unsure and unsure
+    assert to_side == {i for i, s in zip(ids, side) if s}
 
 
 def fake_steps(sp, monkeypatch, fail=False):
@@ -162,3 +198,20 @@ def test_run_part_wiring(pile, tmp_path, monkeypatch):
     sp.subset(pile, set(ids[:3]), ds)                                 # one strip routed elsewhere
     sp.run_part("normal", ds, tmp_path)
     assert len(calls) == 8
+
+
+def test_join_calibration_change_reruns_run_pile(pile, tmp_path, monkeypatch):
+    sp = load()
+    cal = tmp_path / "pile_join_cal_normal.json"
+    cal.write_text('{"a": 1.0}')
+    monkeypatch.setitem(sp.PIPE, "normal", {**sp.PIPE["normal"], "join_cal": cal})
+    calls = fake_steps(sp, monkeypatch)
+    ids = [e["id"] for e in json.loads((pile / "manifest.json").read_text())["pieces"]]
+    ds = tmp_path / "run_normal"
+    sp.subset(pile, set(ids[:4]), ds)
+    sp.run_part("normal", ds, tmp_path)
+    assert len(calls) == 4 and str(cal) in map(str, calls[3])
+    cal.write_text('{"a": 2.0}')                                      # refitted calibration, same path
+    sp._SHA.clear()
+    sp.run_part("normal", ds, tmp_path)
+    assert len(calls) == 5 and "run_pile.py" in str(calls[4][0])      # only the last step

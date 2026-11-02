@@ -36,7 +36,7 @@ import torch
 from strip.contract import GroundTruth
 from strip.dscache import cache_file
 from strip.physical import contour_rms, extract_features, highpass, views
-from strip.weights import joblib_load
+from strip.weights import joblib_load, record
 
 SIGMA, WINDOW = 64, 32
 MODEL = Path("models/scale/pile_rerank.joblib")
@@ -169,6 +169,7 @@ def main():
     idx = np.where(np.isfinite(np.take_along_axis(new, o, 1)), np.take_along_axis(idx, o, 1), -1)
     info = json.loads(str(z["info"])) if "info" in z else {}
     info["rerank"] = str(MODEL)
+    info["models"] = {**info.get("models", {}), "rerank": record(MODEL)}
     np.savez(sys.argv[4], **{**z, "idx": idx, "val": np.take_along_axis(new, o, 1).astype(np.float32),
                               "info": np.array(json.dumps(info))})
     print(f"re-scored shortlist for {m} views -> {sys.argv[4]}")

@@ -1,0 +1,73 @@
+{
+ "pile": "data/sr_pile_normal_s06",
+ "feed": {
+  "feed": "mixed",
+  "sideways_share": 0.0978,
+  "inked_strips": 9029
+ },
+ "parts": {
+  "normal": {
+   "strips": 9630,
+   "shortlist_recall": 0.9351488820599767,
+   "shortlist_recall_inked": 0.9351488820599767,
+   "top1": 0.9196778637278796,
+   "top1_inked": 0.9196778637278796,
+   "blank_strips": 0,
+   "neighbour": 0.9267775776200063,
+   "strict": 0.4700646391861821,
+   "page_ari": 0.7935113447773726,
+   "perfect_pages": 0.05181347150259067,
+   "chains_per_page": 4.16580310880829,
+   "true_joins_recovered": 0.9267775776200063,
+   "true_joins_recovered_inked": 0.9267775776200063,
+   "join_precision": 0.9711303575394181,
+   "review_99": 0.03375527426160337,
+   "review_999": 0.06873195647346214,
+   "n_joins": 9006,
+   "timing": {
+    "features": 74.6,
+    "solve": 113.9,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_normal.joblib"
+   }
+  },
+  "sideways": {
+   "strips": 1025,
+   "shortlist_recall": 0.574468085106383,
+   "shortlist_recall_inked": 0.574468085106383,
+   "top1": 0.4799054373522459,
+   "top1_inked": 0.4799054373522459,
+   "blank_strips": 0,
+   "neighbour": 0.5200945626477541,
+   "strict": 0.23286052009456265,
+   "page_ari": 0.2145173941689422,
+   "perfect_pages": 0.0893854748603352,
+   "chains_per_page": 3.195530726256983,
+   "true_joins_recovered": 0.5200945626477541,
+   "true_joins_recovered_inked": 0.5200945626477541,
+   "join_precision": 0.5269461077844312,
+   "review_99": 0.6071856287425149,
+   "review_999": 0.6874251497005988,
+   "n_joins": 835,
+   "timing": {
+    "features": 8.6,
+    "solve": 23.7,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_sideways9.joblib"
+   }
+  }
+ },
+ "combined": {
+  "joins": 9841,
+  "join_precision": 0.9324255665074688,
+  "true_joins": 10462,
+  "true_joins_recovered": 0.8770789523991589,
+  "review_99": 0.13250685905903872,
+  "review_999": 0.26064424347119197,
+  "accepted_without_review_999": 7276
+ }
+}

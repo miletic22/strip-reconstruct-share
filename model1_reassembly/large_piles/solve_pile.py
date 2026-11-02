@@ -2,12 +2,16 @@
 
     uv run python model1_reassembly/large_piles/solve_pile.py <pile> <out_dir> [--oracle-feed]
 
-1. Feed: strip.feed_net gives each inked strip a log-odds of having been fed sideways. A pile
-   with under 5% sideways strips is normal, over 95% sideways; anything between is mixed and is
-   split strip by strip. Strips with too little ink for the detector go by their length as
+1. Feed: strip.feed_net gives each inked strip a log-odds of having been fed sideways. The pile
+   is decided from the confident strips only (|log-odds| over CONFIDENT): under 5% of them
+   sideways, normal; over 95%, sideways; anything between is mixed and is split strip by strip.
+   Weak calls are left out because a strip that holds only a ruled line (a table border running
+   along a normal-feed strip) looks like a text line on its side: on the normal dev pile 7.4% of
+   inked strips came out sideways, nearly all of them weakly, and the whole pile was split
+   (model1_reassembly/docs/feed_routing.md). In a mixed pile, confident strips go by their call;
+   uncertain strips, and strips with too little ink for the detector, go by their length as
    extracted (scan margins excluded): an A4 page fed sideways gives strips about 2480 px long,
-   fed normally about 3508 px (under LENGTH_PX: sideways; measured on the raw image size, scan
-   margins included, the rule was right for 92% of such strips on the first mixed pile).
+   fed normally about 3508 px (under LENGTH_PX: sideways).
 2. Each part runs its own frozen pipeline: strip.scale, pile_contour.py, pile_rerank.py
    (full-resolution cut contour with edge roughness), then run_pile.py with blank strips kept:
      normal    models/deep/edgenet_s0.pt, page width 2480 px, ink-profile grouping 0.4, break at
@@ -44,11 +48,14 @@ ROOT = Path(__file__).resolve().parents[2]
 LARGE = ROOT / "model1_reassembly/large_piles"
 PIPE = {
     "normal": {"edgenet": ROOT / "models/deep/edgenet_s0.pt", "cal": ROOT / "models/deep/calibration_s0.json",
-               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1", str(ROOT / "models/scale/pile_join_cal_normal.json")]},
+               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1"],
+               "join_cal": ROOT / "models/scale/pile_join_cal_normal.json"},
     "sideways": {"edgenet": ROOT / "models/deep/edgenet_s0_sidewaysonly.pt", "cal": ROOT / "models/deep/calibration_s0_sidewaysonly.json",
-                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1", str(ROOT / "models/scale/pile_join_cal_sideways.json")]},
+                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1"],
+                 "join_cal": ROOT / "models/scale/pile_join_cal_sideways.json"},
 }
 LENGTH_PX = 3000
+CONFIDENT = 1.5               # |log-odds| above which a strip's feed call is trusted (dev piles)
 
 
 def lengths(pile: Path, ids: list[str]) -> dict[str, int]:
@@ -59,6 +66,24 @@ def lengths(pile: Path, ids: list[str]) -> dict[str, int]:
     files = {e["id"]: e["file"] for e in json.loads((pile / "manifest.json").read_text())["pieces"]}
     with ProcessPoolExecutor(4) as ex:
         return {p.id: p.width for p in ex.map(_load_one, [(i, pile / files[i]) for i in ids], chunksize=8)}
+
+
+def route(ids: list[str], lo: np.ndarray, length_of) -> tuple[dict, set[str], dict[str, int]]:
+    """The pile's feed decision and the strips that go to the sideways part.
+
+    lo: feed_net log-odds per strip (NaN: too little ink). The pile is decided from the strips
+    with |lo| > CONFIDENT. Only for a mixed pile is each strip routed: confident strips by
+    their call, the rest by length_of(ids) -> {id: px} (LENGTH_PX). Returns (decision,
+    sideways ids, lengths looked up)."""
+    sure = np.isfinite(lo) & (np.abs(lo) > CONFIDENT)
+    dec = pile_decision(np.where(sure, lo, np.nan))
+    dec["confident_strips"] = dec.pop("inked_strips")
+    dec["inked_strips"] = int(np.isfinite(lo).sum())
+    if dec["feed"] != "mixed":
+        return dec, (set(ids) if dec["feed"] == "sideways" else set()), {}
+    L = length_of([i for i, s in zip(ids, sure) if not s])
+    side = {i for i, v, s in zip(ids, lo, sure) if s and v > 0} | {i for i, n in L.items() if n < LENGTH_PX}
+    return dec, side, L
 
 
 def sh(*args):
@@ -154,7 +179,7 @@ def run_part(kind: str, ds: Path, out: Path) -> Path:
     k = stage(compat, k, [LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"],
                           "--cache-dir", cache], [c["rerank"]])
     res = out / f"{ds.name}.json"
-    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"]], [])
+    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"], c["join_cal"]], [c["join_cal"]])
     return res
 
 
@@ -185,11 +210,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     ids, X, owner = dataset_windows(str(pile), out / "cache")
     lo = strip_logodds(len(ids), X, owner)
-    dec = pile_decision(lo)
+    dec, side, L = route(ids, lo, lambda some: lengths(pile, some))
     print("feed:", dec, flush=True)
-    side = {i for i, v in zip(ids, lo) if np.isfinite(v) and v > 0}
-    L = lengths(pile, [i for i, v in zip(ids, lo) if not np.isfinite(v)])
-    side |= {i for i, n in L.items() if n < LENGTH_PX}
     if "--oracle-feed" in sys.argv:
         side = {i for i, f in json.loads((pile / "feed_truth.json").read_text()).items() if f == "sideways"}
         dec["feed"] = "mixed"
@@ -206,6 +228,7 @@ def main():
         inked = [i for i, v in zip(ids, lo) if np.isfinite(v)]
         report["feed"]["strip_accuracy_inked"] = float(np.mean([(i in side) == (truth[i] == "sideways") for i in inked]))
         report["feed"]["misrouted_inked"] = int(sum((i in side) != (truth[i] == "sideways") for i in inked))
+        report["feed"]["misrouted_all"] = int(sum((i in side) != (truth[i] == "sideways") for i in ids))
         report["feed"]["length_rule_accuracy"] = float(np.mean([(i in side) == (truth[i] == "sideways") for i in L])) if L else None
     results = {}
     for kind, g in groups.items():

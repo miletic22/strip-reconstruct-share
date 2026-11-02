@@ -10,6 +10,7 @@ set STRIP_ALLOW_UNVERIFIED_WEIGHTS=1; torch checkpoints are still loaded with
 weights_only=True, joblib files have no such guard.
 
     sha256(path)          hex digest of a file
+    record(path)          {"path", "sha256"}, for a solution's provenance
     verified(path)        path, after checking it against SHA256SUMS
     torch_load(path)      torch.load(verified(path), weights_only=True)
     joblib_load(path)     joblib.load(verified(path))
@@ -38,6 +39,10 @@ def sha256(path: str | Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def record(path: str | Path) -> dict:
+    return {"path": str(path), "sha256": sha256(path)}
 
 
 def read_sums(sums: Path = SUMS) -> dict[Path, str]:
