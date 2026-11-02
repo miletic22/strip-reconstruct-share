@@ -38,7 +38,9 @@ uv run python model1_reassembly/large_piles/pile_ci.py data/sr_pile_sideways \
 ```
 
 `solve_pile.py` detects the feed, runs the matching pipeline and, because the pile has ground
-truth, scores it (`runs/try_sideways/result.json`). The last line should reproduce the
+truth, scores it (`runs/try_sideways/result.json`). A pile is split by feed only when its
+confidently called strips disagree; weak calls, such as strips holding only a ruled line, do
+not count (`docs/feed_routing.md`). The last line should reproduce the
 sideways row of the model card: joins found 92.6%, joins right 98.3%, review 11.5%.
 A pile run takes a large share of a laptop's memory. Run one at a time, or several through
 `tools/run_pool.py`, which only starts a job while CPU and RAM are under 75%.

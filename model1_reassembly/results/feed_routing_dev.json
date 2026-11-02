@@ -1,0 +1,78 @@
+{
+ "confident": 1.5,
+ "length_px": 3000,
+ "piles": {
+  "sr_devpile_normal_v2": {
+   "strips": 8418,
+   "inked": 7233,
+   "true_sideways": 0,
+   "before": {
+    "feed": "mixed",
+    "sideways_share": 0.074,
+    "misrouted": 708,
+    "misrouted_inked": 535
+   },
+   "after": {
+    "feed": "normal",
+    "sideways_share": 0.0087,
+    "misrouted": 0,
+    "misrouted_inked": 0
+   },
+   "after_true_neighbour_bound": {
+    "feed": "normal",
+    "sideways_share": 0.0087,
+    "misrouted": 0,
+    "misrouted_inked": 0
+   },
+   "weak_calls": 644
+  },
+  "sr_devpile_sideways": {
+   "strips": 10678,
+   "inked": 7845,
+   "true_sideways": 10678,
+   "before": {
+    "feed": "sideways",
+    "sideways_share": 0.9889,
+    "misrouted": 0,
+    "misrouted_inked": 0
+   },
+   "after": {
+    "feed": "sideways",
+    "sideways_share": 0.9944,
+    "misrouted": 0,
+    "misrouted_inked": 0
+   },
+   "after_true_neighbour_bound": {
+    "feed": "sideways",
+    "sideways_share": 0.9944,
+    "misrouted": 0,
+    "misrouted_inked": 0
+   },
+   "weak_calls": 1103
+  },
+  "sr_devpile_mixed": {
+   "strips": 9638,
+   "inked": 7660,
+   "true_sideways": 5556,
+   "before": {
+    "feed": "mixed",
+    "sideways_share": 0.5607,
+    "misrouted": 468,
+    "misrouted_inked": 311
+   },
+   "after": {
+    "feed": "mixed",
+    "sideways_share": 0.5257,
+    "misrouted": 328,
+    "misrouted_inked": 171
+   },
+   "after_true_neighbour_bound": {
+    "feed": "mixed",
+    "sideways_share": 0.5257,
+    "misrouted": 173,
+    "misrouted_inked": 97
+   },
+   "weak_calls": 903
+  }
+ }
+}
