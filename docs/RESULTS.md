@@ -38,7 +38,10 @@ The table gives the last run of each.
 Files: `model2_readable_page/results/final/<config>.json`, written by
 `pipeline_eval/run_pipeline.py` and run by `pipeline_eval/run_final.sh`. Log:
 `results/final/run_final.log`. The test set's ground-truth SHA-256 is in
-`results/final/frozen_test_frozen.json`.
+`results/final/frozen_test_frozen.json`. The text each configuration read is in
+`results/final/texts/<config>.json`, and the Stage 1 page groups the frozen configurations
+used are in `results/final/stage1_pages.json`. `pipeline_eval/rescore_texts.py` rescores a
+texts file without rerunning the pipeline; it reproduces all five frozen-test rows exactly.
 
 | Number | Value | File → field |
 |---|---|---|
@@ -57,13 +60,14 @@ Files: `model2_readable_page/results/final/<config>.json`, written by
 
 | Number | Value | File / script |
 |---|---|---|
-| Red ink that is real ink, adapted filler | 0.830 (0.773–0.897) | `results/d2/fill_cv_d2.log`, pooled by `gap_filler/pool_d2_cv.py` |
+| Red ink that is real ink, adapted filler | 0.830 (0.773–0.897) | `results/d2/fill_cv_d2_pooled.json`, pooled from `results/d2/fill_cv_d2.log` by `gap_filler/pool_d2_cv.py` |
 | Lost ink restored, adapted filler | 0.668 (0.610–0.757) | same |
 | Same, simulation-only filler | 0.764 (0.713–0.823); 0.165 (0.137–0.206) | same |
-| Tesseract word recall, A4 + filler vs Model 1's page | +3.8 points (+1.9 to +5.6), better on 14/19 pages | `results/d2/eval_d2_cv.json` (`recall`), paired bootstrap over pages, seed 0 |
+| Tesseract word recall, A4 + filler vs Model 1's page | +3.8 points (+1.9 to +5.6), better on 14/19 pages | `results/d2/d2_paired.json`, from `results/d2/eval_d2_cv.json` (`recall`) by `gap_filler/d2_paired.py` (paired bootstrap over pages, seed 0) |
 
 The report (`model2_readable_page/docs/readable_pdf_investigation.md` §6.4) gives intervals that differ from
-these in the third decimal (e.g. 0.774–0.897): an earlier bootstrap with another
+these in the third decimal (e.g. 0.774–0.897), and +4.3 to +9.7 instead of `d2_paired.json`'s
++4.3 to +9.5 for A4 + filler vs the A4 page without filler: an earlier bootstrap with another
 resampling order. The point estimates are identical.
 
 ### Gap filler on simulated dev pages (23 pages)
