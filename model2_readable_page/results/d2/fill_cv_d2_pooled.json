@@ -1,0 +1,38 @@
+{
+ "source": "fill_cv_d2.log",
+ "bootstrap": "over pages, seed 0, 5000 resamples",
+ "simulation only (v2)": {
+  "pages": 19,
+  "red_ink_precision": {
+   "value": 0.7644952969254527,
+   "ci95": [
+    0.7130684018901542,
+    0.8231888361045131
+   ]
+  },
+  "lost_ink_recall": {
+   "value": 0.16473625488440044,
+   "ci95": [
+    0.13671515918195234,
+    0.20609317148131723
+   ]
+  }
+ },
+ "+ real pages of the other folds": {
+  "pages": 19,
+  "red_ink_precision": {
+   "value": 0.8303536177601996,
+   "ci95": [
+    0.773234031527273,
+    0.8967399263822848
+   ]
+  },
+  "lost_ink_recall": {
+   "value": 0.6683660961320051,
+   "ci95": [
+    0.6096135295151278,
+    0.7567777903554449
+   ]
+  }
+ }
+}
