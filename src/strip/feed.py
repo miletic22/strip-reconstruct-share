@@ -41,7 +41,7 @@ MIXED = (0.05, 0.95)        # a pile with a sideways share between these is rout
 
 
 def features(p) -> np.ndarray:
-    ink = p.ink
+    ink = p.ink_any
     out = np.full(len(FEATURES), np.nan)
     out[6] = ink.shape[1]
     if (ink > 0.5).sum() < 200:
