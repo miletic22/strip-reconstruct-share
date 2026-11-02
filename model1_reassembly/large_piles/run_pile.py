@@ -27,7 +27,7 @@ import json, sys, time
 from pathlib import Path
 
 import numpy as np
-from page_signatures import BIN, signature  # noqa: E402
+from page_signatures import BIN, bins, signature  # noqa: E402
 
 from strip.contract import GroundTruth, load_manifest
 from strip.evaluate import evaluate
@@ -58,6 +58,7 @@ def main():
     blank = np.array([(pieces[p].ink > 0.5).mean() < blank_ink for p in ids])
     length = max(p.ink.shape[1] for p in pieces.values()) // BIN + 1
     S = np.stack([signature(pieces[p], length) for p in ids]).astype(np.float32)
+    nbin = np.array([bins(pieces[p]) for p in ids])          # a turned strip is read back within these
     W = np.array([pieces[p].height for p in ids], np.float64)
     t["features"] = time.time() - t0
 
@@ -86,7 +87,7 @@ def main():
     brk = float(np.percentile(best[np.isfinite(best)], break_pct))
     s = Settings(method="tsp", strategy="cluster", break_logodds=brk, time_limit=20, confidence="margin")
     t0 = time.time()
-    sol = solve_pages(ids, compat, S, s, W, page_width, min_sim, allow_flips=True)
+    sol = solve_pages(ids, compat, S, s, W, page_width, min_sim, allow_flips=True, lengths=nbin)
     t["solve"] = time.time() - t0
     info = json.loads(str(z["info"])) if "info" in z else {}
     if gt is None:
