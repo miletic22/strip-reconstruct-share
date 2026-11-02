@@ -43,6 +43,7 @@ from .deep.compat import EMB_POOL, load_calibration, logit, reverse_bands
 from .deep.model import STRIDE
 from .deep.train import device, load_edgenet, to_dev
 from .pieces import load_dataset
+from .weights import record
 
 
 @torch.no_grad()
@@ -253,7 +254,9 @@ def run(dataset: Path, out: Path, edgenet_path: Path, calib_path: Path, k: int, 
     out.parent.mkdir(parents=True, exist_ok=True)
     info = {"n_pieces": n, "nodes": len(views_flipped), "k": k, "load_seconds": round(t_load, 1),
             **{f"{a}_seconds" if a != "pairs_scored" else a: (round(v, 1) if isinstance(v, float) else v)
-               for a, v in res.pop("timing").items()}}
+               for a, v in res.pop("timing").items()},
+            "models": {"edgenet": record(edgenet_path),
+                       **({"edge_calibration": record(calib_path)} if str(calib_path) != "none" else {})}}
     np.savez(out, ids=np.array([e["id"] for e in man["pieces"]]), views_flipped=views_flipped,
              flips=np.array(flips), info=np.array(json.dumps(info)), **res)
     print(json.dumps(info), flush=True)

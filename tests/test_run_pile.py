@@ -101,3 +101,41 @@ def test_run_pile_join_calibration(pile, tmp_path, monkeypatch):
         assert [j[:2] for j in joins] == [j[:2] for j in raw]
         assert np.allclose([c for *_, c in joins], want)
     assert res["scored"] is False
+
+
+def test_solution_records_provenance(pile, tmp_path, monkeypatch):
+    """solution.json says how it was made: confidence kind, Settings, each model file's SHA256
+    (as the earlier stages recorded it in the shortlist's info), the arguments and the commit."""
+    from strip.contract import Solution
+    from strip.weights import read_sums, record
+    ds, npz, gt = pile
+    root = Path(__file__).resolve().parents[1]
+    rerank = Path("models/scale/pile_rerank_normal.joblib")
+    z = dict(np.load(npz))
+    info = {"rerank": str(rerank), "models": {"rerank": record(root / rerank)}}
+    np.savez(tmp_path / "info.npz", **z, info=np.array(json.dumps(info)))
+    sums = read_sums()
+
+    res = run(monkeypatch, ds, tmp_path / "info.npz", tmp_path / "raw.json")
+    assert res["timing"]["rerank"] == str(rerank) and "models" not in res["timing"]
+    prov = Solution.load(tmp_path / "raw_solution.json").provenance
+    assert prov["confidence"] == "margin"
+    assert prov["settings"]["method"] == "tsp" and prov["settings"]["confidence"] == "margin"
+    assert prov["models"]["rerank"]["sha256"] == sums[(root / rerank).resolve()]
+    assert prov["args"] == sys.argv[1:]
+    assert prov["git"]["commit"] is None or len(prov["git"]["commit"]) == 40
+
+    cal = root / "models/scale/pile_join_cal_normal.json"
+    run(monkeypatch, ds, tmp_path / "info.npz", tmp_path / "cal.json", str(cal))
+    prov = Solution.load(tmp_path / "cal_solution.json").provenance
+    assert prov["confidence"] == "margin_platt"
+    assert prov["models"]["join_calibration"] == {"path": str(cal), "sha256": sums[cal.resolve()]}
+    assert set(prov["models"]) == {"rerank", "join_calibration"}
+
+
+def test_solution_without_provenance_keeps_the_old_format(tmp_path):
+    from strip.contract import Solution
+    Solution(chains=[["a", "b"]], joins=[("a", "b", 0.9)]).save(tmp_path / "s.json")
+    assert set(json.loads((tmp_path / "s.json").read_text())) == {"chains", "flipped", "joins"}
+    Solution(chains=[["a"]], provenance={"confidence": "margin"}).save(tmp_path / "p.json")
+    assert Solution.load(tmp_path / "p.json").provenance == {"confidence": "margin"}
