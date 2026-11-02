@@ -89,9 +89,13 @@ def _one(args) -> dict:
 
 def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4) -> dict:
     """Per-piece features of a dataset in manifest order, padded to the longest strip
-    (nan contours, zero ink past a strip's end). Cached as npz."""
+    (nan contours, zero ink past a strip's end). Cached as npz; a cache whose ids are not
+    the manifest's raises (name caches with strip.dscache.cache_file)."""
     if cache is not None and Path(cache).exists():
-        return dict(np.load(cache))
+        from .dscache import check_ids
+        f = dict(np.load(cache))
+        check_ids(f["ids"], dataset, cache)
+        return f
     man = json.loads((Path(dataset) / "manifest.json").read_text())
     jobs = [(e["id"], Path(dataset) / e["file"]) for e in man["pieces"]]
     with ProcessPoolExecutor(workers) as ex:
