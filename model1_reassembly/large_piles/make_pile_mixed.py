@@ -8,7 +8,11 @@ Built from the two existing test piles of the same 193 held-out pages: data/sr_p
 simulator). Each page is taken from one of them, chosen by a hash of its name (about half
 each), so every page appears once. Strips are linked, not copied. The two halves come from
 different simulator settings (tear line), as the two piles do; with --v2 the normal half comes
-from data/sr_pile_normal_v2, so both halves share the edge-calibrated simulator."""
+from data/sr_pile_normal_v2, so both halves share the edge-calibrated simulator.
+
+    ... make_pile_mixed.py data/sr_pile_mixed_s06 --normal data/sr_pile_normal_s06 --sideways data/sr_pile_sideways_s06
+
+--normal/--sideways: take the halves from these piles instead (same pages, same split)."""
 import hashlib
 import json
 import os
@@ -19,6 +23,14 @@ NORMAL, SIDEWAYS = Path("data/sr_pile10k"), Path("data/sr_pile_sideways")
 if "--v2" in sys.argv:                      # both halves under the edge-calibrated simulator
     NORMAL = Path("data/sr_pile_normal_v2")
     sys.argv.remove("--v2")
+for flag in ("--normal", "--sideways"):
+    if flag in sys.argv:
+        i = sys.argv.index(flag)
+        if flag == "--normal":
+            NORMAL = Path(sys.argv[i + 1])
+        else:
+            SIDEWAYS = Path(sys.argv[i + 1])
+        del sys.argv[i:i + 2]
 
 
 def sideways(page_id: str) -> bool:

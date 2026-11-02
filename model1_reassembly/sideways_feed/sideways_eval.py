@@ -29,13 +29,14 @@ from strip.pieces import _load_one
 
 SETS = {"dev": "runs/deep/sr_dev_sideways", "A": "runs/deep/sr_test_4mm_sideways", "B": "runs/deep/sr_testB_sideways",
         # amendment 1: edge-calibrated simulator
-        "dev2": "runs/deep/sr_dev_sideways_v2", "C": "runs/deep/sr_testC_sideways_v2"}
+        "dev2": "runs/deep/sr_dev_sideways_v2", "C": "runs/deep/sr_testC_sideways_v2",
+        "C_s06": "runs/deep/sr_testC_sideways_s06"}     # test C again at per-page spread 0.6
 EDGE = {"ftside": {"dev": "runs/compat/sr_dev_sideways_ftside.npz", "A": "runs/compat/sr_test_4mm_sideways_ftside_cal.npz",
                    "B": "runs/compat/sr_testB_sideways_ftside.npz"},
         # sideways-only fine-tune (models/deep/edgenet_s0_sidewaysonly.pt + calibration_s0_sidewaysonly.json)
         "so": {"dev": "runs/compat/sr_dev_sideways_so.npz", "A": "runs/compat/sr_test_4mm_sideways_so.npz",
                "B": "runs/compat/sr_testB_sideways_so.npz", "dev2": "runs/compat/sr_dev_sideways_v2_so.npz",
-               "C": "runs/compat/sr_testC_sideways_v2_so.npz"}}
+               "C": "runs/compat/sr_testC_sideways_v2_so.npz", "C_s06": "runs/compat/sr_testC_sideways_s06_so.npz"}}
 COMPAT = EDGE["so"]
 
 

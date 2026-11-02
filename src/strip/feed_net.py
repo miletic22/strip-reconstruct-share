@@ -12,6 +12,7 @@ window also turned 180 degrees (strips come either way up). Blank strips get NaN
 
     uv run python -m strip.feed_net train     # -> models/feed_net.pt
     uv run python -m strip.feed_net eval      # -> runs/sideways/feed_net.json
+    uv run python -m strip.feed_net eval-set <dataset> normal|sideways <out.json>   # one set
 """
 from __future__ import annotations
 
@@ -162,9 +163,25 @@ def evaluate() -> dict:
     return res
 
 
+def evaluate_set(ds: str, truth: str, out: Path) -> dict:
+    """evaluate() for one dataset whose strips were all fed one way."""
+    ids, X, owner = dataset_windows(ds)
+    lo = strip_logodds(len(ids), X, owner)
+    ok = np.isfinite(lo)
+    v = truth == "sideways"
+    res = {"model": str(MODEL), "set": ds, "truth": truth,
+           "strip_accuracy": round(float(((lo[ok] > 0) == v).mean()), 4),
+           "wrong": int(((lo[ok] > 0) != v).sum()), **pile_decision(lo)}
+    out.write_text(json.dumps(res, indent=1))
+    print(res, flush=True)
+    return res
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "eval"
     if cmd == "train":
         train()
+    elif cmd == "eval-set":
+        evaluate_set(sys.argv[2], sys.argv[3], Path(sys.argv[4]))
     else:
         evaluate()
