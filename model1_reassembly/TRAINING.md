@@ -146,7 +146,8 @@ uv run python model1_reassembly/large_piles/pile_rerank.py fit data/sr_devpile_n
 ```
 
 `pile_rerank.joblib` (7 features) is the same fit before the roughness features were added.
-Held-out dev top-1 among shortlisted candidates: 97.4% (sideways, 9 features). Frozen in
+Held-out dev top-1 among shortlisted candidates (fit on the dev pages with even sha1 parity of
+the page id, scored on the others): 97.6% sideways, 98.7% normal feed, 9 features. Frozen in
 `docs/sideways_pile_frozen.md` (freeze 3) and `docs/normal_pile_v2_frozen.md`.
 
 ## Reproducing the results
