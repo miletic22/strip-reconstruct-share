@@ -38,3 +38,28 @@ r2 is higher on both deciding measures: **EdgeNet r2 replaces v1.** Seed 0
 (`models/deep/edgenet_r2_s0.pt`) is the pipeline model, as `edgenet_s0.pt` was for v1; it gets
 the sideways fine-tune of TRAINING.md §3 and the calibrations below. A statistical comparison
 is in `robustness_edgenet_analysis.md`.
+
+## D1/D2 re-measurement (registered 2 Nov 2026, before any D1/D2 number for r2 existed)
+
+At Goran's request the published benchmarks are re-measured now, after the EdgeNet choice above.
+Report only: no model, calibration or setting is chosen or changed from these numbers. Protocol as
+`results/seeds_summary.json` (`single_page/eval_seeds.py`, `single_tsp` mean, mirror TTA, 3 seeds), each
+model with its own disjoint-split calibration fitted earlier (S-CDIP dev). v1 is re-run the same way,
+so the old published numbers (old, overlapping calibration split) and the new v1 numbers are both shown.
+
+Calibration files used (SHA256):
+
+```
+8c6329d31e3aab637d2ab118546848c413fd08b1baefca5ff3f19abc6fee99f6  runs/robust/edgenet/v1_s0/calibration.json
+ae1edc726fd7cadf220e5cda4d9fc9f7ed33c146c0c5715026efb4bf29571940  runs/robust/edgenet/v1_s1/calibration.json
+5b922252d739baf751c635b7d2947c0af597c3cfa7c59c4ff6128a51a1b3add6  runs/robust/edgenet/v1_s2/calibration.json
+1ab8ea065d623410ba3fbcff1fc8bec7b67094e36a58cbb72ce87bb4b6bfb865  runs/robust/edgenet/r2_s0/calibration.json
+53777871fb1d07904115f340014cf19c3cef85fb9184e7f92e93be2597703b3e  runs/robust/edgenet/r2_s1/calibration.json
+d7e837f38a093cb111eb25a4a8e00cf1a5030f5175bea576fa92611ef9ab6490  runs/robust/edgenet/r2_s2/calibration.json
+b29de7b229d89f9396811b72c54fd1f566b9a55ddd9576f7bf07e48a17377f25  models/deep/edgenet_s0.pt
+8caf16fd37fc50c513186e608be8a18db39decea96f40a036e36d30e7f2439ee  models/deep/edgenet_s1.pt
+ad45c9b1a3470d9912a6ce647560c01ca25558ef3ecca03f275c843234e38603  models/deep/edgenet_s2.pt
+02d25f2ff474cbe58e56439bf25bd8322e124be5e252d5a4112d49f000cc9691  models/deep/edgenet_r2_s0.pt
+4e24d507756c00f65517f5465d9b1bc85400e3eb0a21dbadf4242124bedaeff0  models/deep/edgenet_r2_s1.pt
+38c1936f6c5e38c7f145874cdd23f04af4d16d004c254a7c08cc64dca940ab2d  models/deep/edgenet_r2_s2.pt
+```
