@@ -83,6 +83,7 @@ def shortlist(eb: torch.Tensor, et: torch.Tensor, k: int, max_shift_px: int = 16
     b = torch.cat([F.avg_pool1d(x.float().transpose(1, 2), pool, pool).transpose(1, 2).half()
                    for x in et.split(2048)])
     m, q, d = a.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     ms = max_shift_px // EMB_POOL
     bp = F.pad(b, (0, 0, ms, ms))
     # one shifted copy of the tops at a time (all 2 * ms + 1 at once is ~12 GB at 21k views);
@@ -171,6 +172,7 @@ def compute(views, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 4
     et_pad, eb = embed_half(edgenet, top, bot, width, dev, pad=40)
     et = et_pad[:, 40:-40]
     m = len(views)
+    k = min(k, m - (2 if flips else 1))
     t["embed"] = time.time() - t0
     t0 = time.time()
     idx = shortlist(eb, et, k, flips=flips)

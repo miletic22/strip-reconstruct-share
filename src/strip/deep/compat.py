@@ -1,7 +1,7 @@
 """Calibrated compatibility matrix for a dataset of strip-shredded pieces.
 
-    python -m strip.deep.compat <dataset_dir> <out.npz> [--edgenet models/deep/edgenet.pt]
-           [--pairnet models/deep/pairnet.pt] [--topk 12]
+    python -m strip.deep.compat <dataset_dir> <out.npz> [--edgenet models/deep/edgenet_s0.pt]
+           [--pairnet models/deep/pairnet.pt] [--calibration <file> | none] [--topk 12]
 
 Writes (np.savez, no pickles):
   ids        (n,) piece ids, manifest order
@@ -208,11 +208,16 @@ def compute(views, edgenet, pairnet=None, calib: dict | None = None, flips: bool
             "emb_top": et_p.cpu().numpy().astype(np.float16), "emb_bottom": eb_p.cpu().numpy().astype(np.float16)}
 
 
-def load_calibration(path: Path) -> dict:
-    return json.loads(Path(path).read_text()) if Path(path).exists() else {}
+def load_calibration(path: Path | str) -> dict:
+    """A calibration file; "none" for raw, uncalibrated scores. A missing file is an error."""
+    if str(path) == "none":
+        return {}
+    if not Path(path).exists():
+        raise FileNotFoundError(f"calibration {path} not found (pass --calibration none for raw scores)")
+    return json.loads(Path(path).read_text())
 
 
-def run(dataset: Path, out: Path, edgenet_path: Path, pairnet_path: Path | None, calib_path: Path,
+def run(dataset: Path, out: Path, edgenet_path: Path, pairnet_path: Path | None, calib_path: Path | None,
         topk: int, workers: int = 8, tta: bool = True, long_range: float | None = None) -> dict:
     t0 = time.time()
     dev = device()
@@ -222,6 +227,8 @@ def run(dataset: Path, out: Path, edgenet_path: Path, pairnet_path: Path | None,
     views = make_views(pieces) if flips else pieces
     edgenet = load_edgenet(edgenet_path, dev)
     pairnet = load_pairnet(pairnet_path, dev) if pairnet_path else None
+    if calib_path is None:                      # the ensemble runs only without flips (edge_scores)
+        calib_path = MODELS / ("calibration_s0tta.json" if tta and not flips else "calibration_s0.json")
     calib = load_calibration(calib_path)
     if pairnet is None:
         calib.pop("pair", None)
@@ -257,9 +264,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset", type=Path)
     ap.add_argument("out", type=Path)
-    ap.add_argument("--edgenet", type=Path, default=MODELS / "edgenet.pt")
+    ap.add_argument("--edgenet", type=Path, default=MODELS / "edgenet_s0.pt")
     ap.add_argument("--pairnet", type=Path, default=None)
-    ap.add_argument("--calibration", type=Path, default=MODELS / "calibration.json")
+    ap.add_argument("--calibration", type=Path, default=None,
+                    help="calibration of the EdgeNet scores; 'none' for raw scores (default: "
+                         "calibration_s0tta.json when the mirror ensemble runs, else calibration_s0.json)")
     ap.add_argument("--topk", type=int, default=12)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--no-tta", action="store_true", help="skip the mirror test-time ensemble")
@@ -269,6 +278,8 @@ def main() -> None:
                     help="only recompute L from this compat file's S_edge with --calibration")
     a = ap.parse_args()
     if a.recalibrate:
+        if a.calibration is None:
+            ap.error("--recalibrate needs --calibration")
         recalibrate(a.recalibrate, a.out, a.calibration)
         return
     run(a.dataset, a.out, a.edgenet, a.pairnet, a.calibration, a.topk, a.workers, tta=not a.no_tta,

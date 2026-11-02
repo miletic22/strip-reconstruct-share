@@ -307,3 +307,24 @@ def test_review_order_breaks_ties_by_margin():
     assert review_order(marginal, margin, "rank_average")[0] in (1, 3)
     ok = np.array([True, False, True, True])
     assert review_budget(order, ok, 0.99) == 0.5
+
+
+def test_spectral_clusters_logs_no_convergence_and_raises_other_errors(monkeypatch):
+    from scipy.sparse.linalg import ArpackNoConvergence
+    import strip.global_solve as gs
+    ids, C, gt, _ = synthetic_compat([40, 40, 40], 0.9, seed=0)
+    W = affinity(C)
+
+    def no_conv(*a, **k):
+        raise ArpackNoConvergence("no convergence", np.zeros(0), np.zeros((0, 0)))
+    monkeypatch.setattr(gs, "eigsh", no_conv)
+    info = {}
+    parts = spectral_clusters(W, 60, info=info)
+    assert sorted(np.concatenate(parts).tolist()) == list(range(120))
+    assert info["spectral_no_convergence"] >= 1
+
+    def broken(*a, **k):
+        raise ValueError("a bug, not a convergence failure")
+    monkeypatch.setattr(gs, "eigsh", broken)
+    with pytest.raises(ValueError):
+        spectral_clusters(W, 60)
