@@ -1,0 +1,10 @@
+{
+ "model": "models/feed_net.pt",
+ "set": "data/sr_pile_normal_v2",
+ "truth": "normal",
+ "strip_accuracy": 0.9058,
+ "wrong": 848,
+ "feed": "mixed",
+ "sideways_share": 0.0942,
+ "inked_strips": 8998
+}
