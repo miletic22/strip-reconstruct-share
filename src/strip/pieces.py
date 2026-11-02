@@ -255,8 +255,12 @@ def check_backing(pieces: list[Piece]) -> np.ndarray:
     ink-dark and colourless: the cut edges then cannot be told from paper or from ink
     cut at the edge. A usable backing far from CALIBRATED_BACKING gets a warning: the
     edge model adapts to it (deep.bands.ink_map), but was trained on blue only."""
-    bg = np.median([p.background for p in pieces], axis=0) if pieces else CALIBRATED_BACKING
-    paper = np.median([p.tint for p in pieces], axis=0) if pieces else np.full(3, 255.0)
+    return _check_backing([p.background for p in pieces], [p.tint for p in pieces])
+
+
+def _check_backing(backgrounds: list, tints: list) -> np.ndarray:
+    bg = np.median(backgrounds, axis=0) if len(backgrounds) else CALIBRATED_BACKING
+    paper = np.median(tints, axis=0) if len(tints) else np.full(3, 255.0)
     chroma = float(bg.max() - bg.min())
     if np.linalg.norm(bg - paper) < 80:
         raise BackingError(f"backing {np.round(bg).tolist()} is too close to the paper "
@@ -365,6 +369,12 @@ def _load_one(args) -> Piece:
     return extract(read_scan(path, dpi[0] if dpi else None), pid)
 
 
+def _load_then(args) -> tuple:
+    job, then = args
+    p = _load_one(job)
+    return then(p), p.background, p.tint
+
+
 def scan_jobs(dataset: Path, manifest: dict, assume_dpi: float | None = None) -> list[tuple]:
     """(id, path, dpi) per manifest piece, for _load_one; dpi is None for NATIVE_MODES."""
     native = manifest.get("scenario", {}).get("mode") in NATIVE_MODES
@@ -376,12 +386,20 @@ def scan_jobs(dataset: Path, manifest: dict, assume_dpi: float | None = None) ->
 
 
 def load_dataset(dataset: Path, manifest: dict, workers: int = 8,
-                 assume_dpi: float | None = None) -> list[Piece]:
+                 assume_dpi: float | None = None, then=None) -> list:
     """Every manifest piece extracted at MODEL_DPI. Raises ScanResolutionError when a
     scan's resolution is unknown, unless `assume_dpi` (or STRIP_ASSUME_DPI) is given,
-    and BackingError when the backing is unusable (check_backing)."""
+    and BackingError when the backing is unusable (check_backing).
+
+    then: a picklable function applied to each Piece in the worker; its results are
+    returned instead of the pieces, so a large pile never holds every strip's image
+    (float32 RGB, about 2.3 MB per 4 mm strip) at once."""
     jobs = scan_jobs(dataset, manifest, assume_dpi)
     with ProcessPoolExecutor(workers) as ex:
-        pieces = list(ex.map(_load_one, jobs, chunksize=8))
-    check_backing(pieces)
-    return pieces
+        if then is None:
+            pieces = list(ex.map(_load_one, jobs, chunksize=8))
+            check_backing(pieces)
+            return pieces
+        out = list(ex.map(_load_then, [(j, then) for j in jobs], chunksize=8))
+    _check_backing([o[1] for o in out], [o[2] for o in out])
+    return [o[0] for o in out]
