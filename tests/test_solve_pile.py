@@ -42,7 +42,7 @@ def test_sh_uses_this_interpreter_from_repo_root(monkeypatch, tmp_path):
     sp.sh(sp.LARGE / "run_pile.py", tmp_path / "x")
     assert seen["args"][0] == sys.executable and seen["cwd"] == sp.ROOT
     assert all(Path(a).is_absolute() for a in seen["args"][1:])
-    assert all(Path(c[k]).is_absolute() for c in sp.PIPE.values() for k in ("edgenet", "cal", "rerank"))
+    assert all(Path(c[k]).is_absolute() for c in sp.PIPE.values() for k in ("edgenet", "cal", "rerank", "join_cal"))
 
 
 def test_subset_new_folder_and_dangling_links(pile, tmp_path):
@@ -162,3 +162,20 @@ def test_run_part_wiring(pile, tmp_path, monkeypatch):
     sp.subset(pile, set(ids[:3]), ds)                                 # one strip routed elsewhere
     sp.run_part("normal", ds, tmp_path)
     assert len(calls) == 8
+
+
+def test_join_calibration_change_reruns_run_pile(pile, tmp_path, monkeypatch):
+    sp = load()
+    cal = tmp_path / "pile_join_cal_normal.json"
+    cal.write_text('{"a": 1.0}')
+    monkeypatch.setitem(sp.PIPE, "normal", {**sp.PIPE["normal"], "join_cal": cal})
+    calls = fake_steps(sp, monkeypatch)
+    ids = [e["id"] for e in json.loads((pile / "manifest.json").read_text())["pieces"]]
+    ds = tmp_path / "run_normal"
+    sp.subset(pile, set(ids[:4]), ds)
+    sp.run_part("normal", ds, tmp_path)
+    assert len(calls) == 4 and str(cal) in map(str, calls[3])
+    cal.write_text('{"a": 2.0}')                                      # refitted calibration, same path
+    sp._SHA.clear()
+    sp.run_part("normal", ds, tmp_path)
+    assert len(calls) == 5 and "run_pile.py" in str(calls[4][0])      # only the last step
