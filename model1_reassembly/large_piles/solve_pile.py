@@ -44,9 +44,11 @@ ROOT = Path(__file__).resolve().parents[2]
 LARGE = ROOT / "model1_reassembly/large_piles"
 PIPE = {
     "normal": {"edgenet": ROOT / "models/deep/edgenet_s0.pt", "cal": ROOT / "models/deep/calibration_s0.json",
-               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1", str(ROOT / "models/scale/pile_join_cal_normal.json")]},
+               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1"],
+               "join_cal": ROOT / "models/scale/pile_join_cal_normal.json"},
     "sideways": {"edgenet": ROOT / "models/deep/edgenet_s0_sidewaysonly.pt", "cal": ROOT / "models/deep/calibration_s0_sidewaysonly.json",
-                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1", str(ROOT / "models/scale/pile_join_cal_sideways.json")]},
+                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1"],
+                 "join_cal": ROOT / "models/scale/pile_join_cal_sideways.json"},
 }
 LENGTH_PX = 3000
 
@@ -154,7 +156,7 @@ def run_part(kind: str, ds: Path, out: Path) -> Path:
     k = stage(compat, k, [LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"],
                           "--cache-dir", cache], [c["rerank"]])
     res = out / f"{ds.name}.json"
-    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"]], [])
+    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"], c["join_cal"]], [c["join_cal"]])
     return res
 
 
