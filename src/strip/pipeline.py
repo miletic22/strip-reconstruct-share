@@ -8,9 +8,11 @@
           candidates -> LM -> stage 2 -> Sinkhorn -> greedy assembly ->
           page orientation.
 
+Generation 1; its model is not shipped and no console script is registered.
+
 usage:
-  strip-pipeline train data/train_a data/train_b data/train_c --out models/two_stage.joblib
-  strip-pipeline solve data/test runs/test.json [--no-lm] [--threshold 0.1]
+  python -m strip.pipeline train data/train_a data/train_b data/train_c --out models/two_stage.joblib
+  python -m strip.pipeline solve data/test runs/test.json [--no-lm] [--threshold 0.1]
 """
 
 from __future__ import annotations
