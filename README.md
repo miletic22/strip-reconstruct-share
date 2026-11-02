@@ -117,8 +117,9 @@ figures are made by `model1_reassembly/demos/readme_figures.py`.
 4. groups strips into pages and orders them (`model1_reassembly/large_piles/run_pile.py`).
 
 Results on the held-out test piles (193 pages each, edge-calibrated simulator).
-Settings were frozen on separate dev piles and committed before each single test
-run. The 95% intervals come from resampling whole pages
+The reported runs used settings frozen on separate dev piles and committed before the
+run; every test evaluation, including earlier ones, is in
+`model1_reassembly/docs/test_evaluations.md`. The 95% intervals come from resampling whole pages
 (`model1_reassembly/large_piles/pile_ci.py`).
 
 | Pile | Strips | Joins found | Joins right | To review for 99.9% precision |

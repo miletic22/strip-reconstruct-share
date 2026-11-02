@@ -25,10 +25,11 @@ training seeds only, not the simulator's fidelity to real shredders.
 | Sideways test pile | 92.6% (92.1–93.1) / 98.3% (98.1–98.6) / 11.5% (10.3–13.6) | `pile_sideways_test.json`, `pile_sideways_ci95.json` | same |
 | Mixed-feed test pile | 90.8% (89.9–91.5) / 96.6% (96.1–97.0) / 13.4% (11.0–15.6) | `pile_mixed_v2_test.json`, `pile_mixed_v2_ci95.json` | `large_piles/solve_pile.py`, `pile_ci.py` |
 | Mixed pile with perfect feed routing: joins found | 94.8% | `pile_mixed_v2_oracle_routing.json` → `combined.true_joins_recovered` | `solve_pile.py --oracle-feed` |
-| Feed detector, inked strips right | 97.8% normal, 98.9% sideways (single-page tests); 97.5% / 99.7% (test piles); 95.9% mixed pile (413 wrong) | `feed_net.json`, `pile_mixed_v2_test.json` | `python -m strip.feed_net eval` |
+| Feed detector, inked strips right | 97.8% normal, 98.9% sideways (single-page tests); 97.5% (`sr_pile10k`, older simulator) / 99.7% (test piles); 95.9% mixed pile (413 wrong) | `feed_net.json`, `pile_mixed_v2_test.json` | `python -m strip.feed_net eval` |
 
-Runs on the same test pile: the sideways pile was run four times and the normal pile twice,
-each after a new committed freeze (`model1_reassembly/docs/sideways_results.md`, `model1_reassembly/docs/normal_pile_v2_frozen.md`).
+Runs on the same test pile: the sideways pile was scored five times and the normal pile twice
+(`model1_reassembly/docs/test_evaluations.md`). The mixed pile reuses their strip images. All
+v2 sets use the same simulator settings with no per-page spread (see the model card).
 The table gives the last run of each.
 
 ## Model 2: readable page
