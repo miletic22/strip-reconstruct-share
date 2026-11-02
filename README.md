@@ -148,7 +148,10 @@ intervals over documents:
 | **Stage 1 → Stage 2** | **71% (62–78)** |
 | without word correction | 60% (51–67) |
 | with the true strip order | 77% (72–82) |
-| 10k-strip pile, same documents | 78% (74–81) |
+| 10k-strip pile, same documents, older Stage 1 solution* | 78% (74–81) |
+
+\* The 10k pile's Stage 1 solution comes from the earlier simulator and the earlier pile solver
+(71.9% of all joins found), not from the current large-pile Model 1.
 
 On 19 real shredded English pages (D2), 83% of the red ink matches real ink. 27% of
 the words in the text layer are wrong, half of them real words, so the text is a
