@@ -9,7 +9,10 @@ documents.
   published state of the art on real shreds: single-page accuracy 97.8 ± 0.3%
   (S-MARQUES) and 97.6 ± 0.6% (S-ISRI-OCR) over three training seeds, against
   96.8% and 95.4% published.
-- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%.
+- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%
+  (single pages). In large piles the join score is a review rank: after calibration it is right
+  on average over a single-feed pile, but over-confident on the least confident joins
+  (`model1_reassembly/docs/pile_join_calibration.md`).
   For 99.9% join precision, a person checks 26–41% of joins, least confident first
   (36–41% on the real benchmarks, 26% on simulated Serbian shreds).
 - Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
