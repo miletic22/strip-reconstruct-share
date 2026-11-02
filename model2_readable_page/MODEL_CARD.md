@@ -76,7 +76,19 @@ Source files are given in [docs/RESULTS.md](../docs/RESULTS.md).
 - **Machine word recall is assumed to track human legibility; this is not yet checked.**
   A blind-reading pack is ready (`reports/make_blind_pack.py`) but has not been run with
   people.
-- **The red ink is a display convention only;** nothing in the image file enforces it.
+- **Inferred ink is marked by colour only in `_red.png`.** Nothing in that file enforces the
+  marking, and:
+  - inside the filler's zone (a band around each cut) every pixel is the network's output; only
+    pixels at least 40 grey levels darker than the scan are painted red, so smaller changes are
+    not marked;
+  - the line reader reads the filled page, so `texts.json` includes words the filler completed;
+  - the strips are resampled (rotation, per-strip stretch fit, lifted cut edges), so no output
+    pixel is a scanner pixel.
+
+  The run also writes `_a4.png`, the same strips with no filler pixels, and `_zone.png`, a mask of
+  every pixel the filler wrote. Keep those and the original scans as the record. The
+  original-pixel PDF design in `docs/readable_pdf_investigation.md` §2.1 (scan crops as image
+  XObjects, byte for byte) is not implemented.
 
 ## Ethics and data
 

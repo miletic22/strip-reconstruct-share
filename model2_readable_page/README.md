@@ -34,7 +34,7 @@ uv run python model2_readable_page/pipeline_eval/run_pipeline.py \
 
 This runs Model 1 (page grouping and strip order, with `models/deep/edgenet_s0.pt`) and then
 Model 2 (`models/stage2/fill_v3.pt`, `rec_v3.pt`), end to end. **Model 2 needs Model 1's
-weights.** It writes `runs/stage2/try/pages/*_red.png`, `texts.json` and `result.json`. Run it
+weights.** It writes `runs/stage2/try/pages/*_red.png` (and `*_a4.png`, `*_zone.png`: the page without filler pixels and the filler mask), `texts.json` and `result.json`. Run it
 from the repo root, because paths are relative to it. It takes about 15 minutes on an Apple
 M-series laptop.
 

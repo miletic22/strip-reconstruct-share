@@ -11,7 +11,11 @@ Scores, all against the source PDFs' text (ground_truth.json; scoring only):
   pile    the whole pile's words as one bag (fragments and merged pages count wherever read)
   docs    per document: words read on page images whose strips mostly come from that document;
           median and pooled recall with 95% CIs by bootstrap over documents
-Writes <out>/result.json and the page images (<out>/pages/*_red.png).
+Writes <out>/result.json, texts.json and per page image, in <out>/pages/:
+  <name>_red.png   the filled page, ink the filler added in red (for people)
+  <name>_a4.png    the same strips on the A4 frame with no filler pixels (with a filler only)
+  <name>_zone.png  white where the filler wrote pixels, red or not (with a filler only)
+The text in texts.json is read from the filled page, so it includes what the filler inferred.
 
 usage (from repo root):
   uv run --with rapidfuzz --with pymupdf --with transformers --with scikit-learn python \
@@ -249,7 +253,9 @@ def main():
         if filler is not None:
             filled, zone = fill_page(filler, img, cover, dev)
             cv2.imwrite(str(out / "pages" / f"{name}_red.png"), paint(img, filled, zone))
-            page = filled
+            cv2.imwrite(str(out / "pages" / f"{name}_a4.png"), img)                 # the strips alone, no network pixels
+            cv2.imwrite(str(out / "pages" / f"{name}_zone.png"), zone.astype(np.uint8) * 255)  # every pixel the filler wrote
+            page = filled                                                # the reader reads the filled page
         else:
             cv2.imwrite(str(out / "pages" / f"{name}_red.png"), img)
         if a.reader == "tesseract":                                     # today's reader, whole page
