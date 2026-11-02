@@ -121,6 +121,7 @@ def main() -> None:
 
     z = dict(np.load(a.edge))
     f = views(extract_features(a.dataset, Path("runs/physical/cache") / f"{a.dataset.name}.npz"), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, T = pooled(f["bottom"]), pooled(f["top"])
     st = scan(B, T, a.k, True)

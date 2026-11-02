@@ -37,7 +37,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .contract import load_manifest
+from .contract import allows_flips, load_manifest
 from .deep.compat import EMB_POOL, load_calibration, logit, view_bands
 from .deep.model import STRIDE
 from .deep.train import device, load_edgenet, to_dev
@@ -222,7 +222,7 @@ def run(dataset: Path, out: Path, edgenet_path: Path, calib_path: Path, k: int, 
     t0 = time.time()
     dev = device()
     man = load_manifest(dataset)
-    flips = bool(man["scenario"].get("flips_possible", False))
+    flips = allows_flips(man)
     pieces = load_dataset(dataset, man, workers=workers)
     views = make_views(pieces) if flips else pieces
     t_load = time.time() - t0

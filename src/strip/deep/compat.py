@@ -34,7 +34,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from ..contract import load_manifest
+from ..contract import allows_flips, load_manifest
 from ..features import make_views
 from ..pieces import load_dataset
 from .bands import piece_bands, stack_bands
@@ -217,7 +217,7 @@ def run(dataset: Path, out: Path, edgenet_path: Path, pairnet_path: Path | None,
     t0 = time.time()
     dev = device()
     man = load_manifest(dataset)
-    flips = bool(man["scenario"].get("flips_possible", False))
+    flips = allows_flips(man)
     pieces = load_dataset(dataset, man, workers=workers)
     views = make_views(pieces) if flips else pieces
     edgenet = load_edgenet(edgenet_path, dev)

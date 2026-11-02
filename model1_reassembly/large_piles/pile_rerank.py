@@ -68,6 +68,7 @@ def pair_corr(B: np.ndarray, T: np.ndarray, I: np.ndarray, J: np.ndarray, batch:
 def features(pile: Path, compat: Path):
     z = dict(np.load(compat))
     f = views(extract_features(pile, Path("runs/physical/cache") / f"{pile.name}.npz"), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, okb = unit_hp(f["bottom"])
     T, okt = unit_hp(f["top"])
