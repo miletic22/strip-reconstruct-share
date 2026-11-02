@@ -17,7 +17,8 @@ from strip.contract import GroundTruth
 from strip.physical import contour_llr, contour_matrix, extract_features, fit_contour, positives
 
 TRAIN = Path("runs/deep/sr_train_sideways_v2")
-SETS = {"dev2": Path("runs/deep/sr_dev_sideways_v2"), "C": Path("runs/deep/sr_testC_sideways_v2")}
+SETS = {"dev2": Path("runs/deep/sr_dev_sideways_v2"), "C": Path("runs/deep/sr_testC_sideways_v2"),
+        "C_s06": Path("runs/deep/sr_testC_sideways_s06")}
 
 
 def feats(ds: Path) -> dict:
@@ -28,9 +29,9 @@ def main() -> None:
     import sys
     only = sys.argv[1:] or ["dev2"]            # test C only after the freeze: sideways_contour.py C
     cal_path = Path("models/sideways/contour_cal.json")
-    if only == ["C"]:
+    if set(only) <= {"C", "C_s06"}:                # test sets: the frozen calibration
         cal = json.loads(cal_path.read_text())
-        write(cal, ["C"])
+        write(cal, only)
         return
     f = feats(TRAIN)
     ids = [str(x) for x in f["ids"]]

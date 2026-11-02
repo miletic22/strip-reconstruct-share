@@ -10,11 +10,18 @@ real D2/D3 cut edges), pages turned 90 degrees before shredding:
   test C  runs/deep/sr_testC_sideways_v2   150 unused text pages of the held-out test documents
                                            (not in test set A or B), at most 15 per document
 Test C pages: sr_gov.judge text pages without tables, as data/sr_pile10k_pdfs, whose text
-does not repeat a training page."""
+does not repeat a training page.
+
+    uv run python model1_reassembly/sideways_feed/sideways_sets_v2.py C <out> --seed N --spread S
+
+Test C again: the same 105 pages in the same order (from runs/deep/sr_testC_sideways_v2's
+generator_params.json, unturned copies in data/sr_testC_pdfs), with its own seed and per-page
+spread (strip.shredder --param-spread). Refuses to write over an existing set."""
 import csv
 import hashlib
 import json
 import random
+import sys
 from dataclasses import fields
 from pathlib import Path
 
@@ -31,17 +38,18 @@ def doc(f: Path) -> str:
     return f.name.rsplit("_p", 1)[0]
 
 
-def params(seed: int) -> Params:
+def params(seed: int, spread: float = 0.0) -> Params:
     g = json.loads((BASE / "generator_params.json").read_text())
     p = Params(**{k: v for k, v in g.items() if k in {f.name for f in fields(Params)}})
     best = min(json.loads(Path("runs/physical/tear_grid.json").read_text())["grid"], key=lambda r: r["loss"])
     for k, v in best["params"].items():
         setattr(p, k, v)
     p.seed = seed
+    p.param_spread = spread
     return p
 
 
-def make(srcs: list[Path], out: Path, seed: int) -> None:
+def make(srcs: list[Path], out: Path, seed: int, spread: float = 0.0) -> None:
     pdf_dir = out.parent / (out.name + "_pdfs")
     pdf_dir.mkdir(parents=True, exist_ok=True)
     pdfs = []
@@ -51,7 +59,7 @@ def make(srcs: list[Path], out: Path, seed: int) -> None:
             page.set_rotation((page.rotation + 90) % 360)
         d.save(pdf_dir / src.name)
         pdfs.append(pdf_dir / src.name)
-    gt = shred(pdfs, out, params(seed), 8, "none")
+    gt = shred(pdfs, out, params(seed, spread), 8, "none")
     print(f"{len(pdfs)} pages ({len({doc(f) for f in srcs})} documents) -> {len(gt.pieces)} pieces in {out}", flush=True)
 
 
@@ -99,6 +107,13 @@ def test_c_pages(n: int = 150, per_doc: int = 15) -> list[Path]:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["C"]:
+        out = Path(sys.argv[2])
+        opt = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+        assert not out.exists() and not (out.parent / (out.name + "_pdfs")).exists(), f"{out} exists"
+        v2 = json.loads(Path("runs/deep/sr_testC_sideways_v2/generator_params.json").read_text())["pdfs"]
+        make([Path("data/sr_testC_pdfs") / Path(f).name for f in v2], out, int(opt("--seed", 303)), float(opt("--spread", 0)))
+        return
     train = sorted(Path("data/sr_gov_pdfs/train").glob("*.pdf"))
     val = [f for f in train if int(hashlib.sha1(doc(f).encode()).hexdigest(), 16) % 1000 / 1000 < 0.12]
     rest = [f for f in train if f not in val]

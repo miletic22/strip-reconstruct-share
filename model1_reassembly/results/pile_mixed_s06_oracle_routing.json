@@ -1,0 +1,76 @@
+{
+ "pile": "data/sr_pile_mixed_s06",
+ "feed": {
+  "feed": "mixed",
+  "sideways_share": 0.5846,
+  "inked_strips": 10109,
+  "strip_accuracy_inked": 1.0,
+  "misrouted_inked": 0,
+  "length_rule_accuracy": 1.0
+ },
+ "parts": {
+  "normal": {
+   "strips": 5426,
+   "shortlist_recall": 0.9566441441441441,
+   "shortlist_recall_inked": 0.9566441441441441,
+   "top1": 0.934496996996997,
+   "top1_inked": 0.934496996996997,
+   "blank_strips": 0,
+   "neighbour": 0.9478228228228228,
+   "strict": 0.4202327327327327,
+   "page_ari": 0.8235634385895658,
+   "perfect_pages": 0.16326530612244897,
+   "chains_per_page": 3.3469387755102042,
+   "true_joins_recovered": 0.9478228228228228,
+   "true_joins_recovered_inked": 0.9478228228228228,
+   "join_precision": 0.9777347531461762,
+   "review_99": 0.02962245885769603,
+   "review_999": 0.06505324298160697,
+   "n_joins": 5165,
+   "timing": {
+    "features": 50.2,
+    "solve": 57.3,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_normal.joblib"
+   }
+  },
+  "sideways": {
+   "strips": 6834,
+   "shortlist_recall": 0.8749072562694762,
+   "shortlist_recall_inked": 0.8749072562694762,
+   "top1": 0.8333580649948064,
+   "top1_inked": 0.8333580649948064,
+   "blank_strips": 0,
+   "neighbour": 0.8829203145867339,
+   "strict": 0.44991838551713903,
+   "page_ari": 0.48051729088984185,
+   "perfect_pages": 0.05263157894736842,
+   "chains_per_page": 9.136842105263158,
+   "true_joins_recovered": 0.8829203145867339,
+   "true_joins_recovered_inked": 0.8829203145867339,
+   "join_precision": 0.9703196347031964,
+   "review_99": 0.09540117416829745,
+   "review_999": 0.1687866927592955,
+   "n_joins": 6132,
+   "timing": {
+    "features": 49.0,
+    "solve": 69.9,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_sideways9.joblib"
+   }
+  }
+ },
+ "combined": {
+  "joins": 11297,
+  "join_precision": 0.973798353545189,
+  "true_joins": 12067,
+  "true_joins_recovered": 0.9116598988978205,
+  "review_99": 0.07692307692307693,
+  "review_999": 0.1627865805080995,
+  "accepted_without_review_999": 9458
+ }
+}
