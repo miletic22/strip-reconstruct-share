@@ -84,22 +84,4 @@ the sideways pile, with feed detection holding. Review and the pile measures beh
 expected. Feed detection held for sideways strips, but not for normal-feed strips, and that
 failure was there at spread 0 already.
 
-## Rows for `docs/test_evaluations.md`
-
-That page is added by PR #28, which is not merged yet. These rows belong in its "Large test
-piles" table:
-
-| Pile | Run | Time | Settings | Result file |
-|---|---|---|---|---|
-| normal, spread 0.6 (`sr_pile_normal_s06`) | `solve_pile.py`, run once | 1 Nov 20:16 | frozen `main` 9a2ff1f; `docs/spread06_test_plan.md` | `results/pile_normal_s06_test.json` |
-| sideways, spread 0.6 (`sr_pile_sideways_s06`) | `solve_pile.py`, run once | 1 Nov 20:41 | same | `results/pile_sideways_s06_test.json` |
-| mixed, spread 0.6 (`sr_pile_mixed_s06`) | `solve_pile.py`, run once | 1 Nov 21:01 | same; reuses the two piles above | `results/pile_mixed_s06_test.json` |
-| mixed, spread 0.6, perfect routing | `solve_pile.py --oracle-feed`, run once | 1 Nov 21:21 | same | `results/pile_mixed_s06_oracle_routing.json` |
-
-And under "Single-page test sets":
-
-- Sideways test C at spread 0.6 (`runs/deep/sr_testC_sideways_s06`, the same 105 pages, seed
-  6303): scored once, 1 Nov 21:32, with the frozen commands of `docs/sideways_frozen_v2.md`
-  (`results/sideways_testC_s06_single_page.json`).
-- The feed detector was run once on `sr_pile_normal_v2` (spread 0) as a reference for this test
-  (`results/feed_normal_v2_reference.json`). It scores the detector only, not the pile.
+Every run above is listed in `docs/test_evaluations.md`.
