@@ -35,6 +35,7 @@ from rapidfuzz import process
 from rapidfuzz.distance import Levenshtein
 from train_lines import CRNN, ROOT, Lines, collate, decode  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 TESSDATA = ROOT / "models" / "tessdata"
 
@@ -76,7 +77,7 @@ def main():
     ap.add_argument("--tesseract", action="store_true")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
-    ck = torch.load(ROOT / a.model, map_location="cpu")
+    ck = torch_load(ROOT / a.model)
     charset = ck["charset"]
     model = CRNN(len(charset) + 1)
     model.load_state_dict(ck["model"]); model.eval()

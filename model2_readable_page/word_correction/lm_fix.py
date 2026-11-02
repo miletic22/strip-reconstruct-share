@@ -41,6 +41,7 @@ from rapidfuzz.distance import Levenshtein
 from eval_lines import score  # noqa: E402
 from lexicon_fix import Lexicon, heldout, is_cyr  # noqa: E402
 from train_lines import CRNN, H, ROOT  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
 
 WORD = re.compile(r"\w+")
@@ -78,7 +79,7 @@ class LM:
 
 class Reader:
     def __init__(self, model_path: Path):
-        ck = torch.load(model_path, map_location="cpu")
+        ck = torch_load(model_path)
         self.cs = ck["charset"]
         self.idx = {c: i + 1 for i, c in enumerate(self.cs)}
         self.m = CRNN(len(self.cs) + 1); self.m.load_state_dict(ck["model"]); self.m.eval()

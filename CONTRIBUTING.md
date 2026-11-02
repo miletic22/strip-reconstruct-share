@@ -42,6 +42,15 @@ Start with the model's `README.md` (quickstart), then `TRAINING.md`, `DATA.md` a
   data set needs a `DATA.md` entry with the command and seed that rebuild it.
 - **Weights under 25 MB** go in `models/`, with a `TRAINING.md` entry: command, data,
   seed, steps. Larger weights become release assets.
+- **Verifying weights.** Every file under `models/` is listed in `models/SHA256SUMS`, and
+  every loader goes through `strip.weights`, which refuses a file whose SHA-256 does not
+  match its line or that is not listed. Torch checkpoints load with `weights_only=True`;
+  joblib files are pickles and cannot be loaded safely, so the checksum is their only
+  protection. After adding or retraining weights, run
+  `uv run python tools/weights_sums.py --write` and commit `SHA256SUMS` with them; CI runs
+  the check (`uv run python tools/weights_sums.py`, or `shasum -a 256 -c models/SHA256SUMS`).
+  To load your own checkpoint from `runs/` during development, set
+  `STRIP_ALLOW_UNVERIFIED_WEIGHTS=1`. Never set it for casework.
 - **No third-party data** (S-MARQUES, S-ISRI-OCR, S-CDIP, RVL-CDIP, D1–D3): instructions only.
 - **No secrets.** API keys live in `.env`, which is git-ignored. Never print or commit them.
 - **Hosted APIs.** No page images or document text go to a hosted model without the

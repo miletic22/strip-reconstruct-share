@@ -50,6 +50,7 @@ from a4_compose import build  # noqa: E402
 from e2e import cut, find_lines  # noqa: E402
 from fill_train import UNet, fill_page, paint  # noqa: E402
 from lexicon_fix import Lexicon, heldout  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 from lm_fix import LM, ORAO, candidates, span_candidates  # noqa: E402
 from train_lines import CRNN, H, ROOT, decode  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
@@ -87,7 +88,7 @@ def stage1(ds: Path, out: Path, compat: Path) -> Path:
 
 class Reader:
     def __init__(self, path: Path, dev):
-        ck = torch.load(path, map_location="cpu")
+        ck = torch_load(path)
         self.cs = ck["charset"]; self.idx = {c: i + 1 for i, c in enumerate(self.cs)}
         self.m = CRNN(len(self.cs) + 1); self.m.load_state_dict(ck["model"]); self.m.to(dev).eval(); self.dev = dev
 
@@ -218,7 +219,7 @@ def main():
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     filler = None
     if a.filler != "none":
-        filler = UNet(); filler.load_state_dict(torch.load(ROOT / a.filler, map_location="cpu")); filler.to(dev).eval()
+        filler = UNet(); filler.load_state_dict(torch_load(ROOT / a.filler)); filler.to(dev).eval()
     reader = None if a.reader == "tesseract" else Reader(ROOT / a.reader, dev)
     if reader is None and (a.orient or a.words != "none"):
         reader = Reader(ROOT / "models/stage2/rec_v3.pt", dev)       # for orientation/CTC only

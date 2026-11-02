@@ -27,6 +27,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
+from strip.weights import torch_load
 
 ROOT = Path(__file__).resolve().parents[2]
 BAND = 5                    # cut damage reaches ~5 px into the paper (measured on dev pages)
@@ -157,7 +158,7 @@ def main():
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = UNet()
     if a.init:
-        model.load_state_dict(torch.load(ROOT / a.init, map_location="cpu"))
+        model.load_state_dict(torch_load(ROOT / a.init))
     model = model.to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=a.lr, total_steps=a.steps, pct_start=0.05)

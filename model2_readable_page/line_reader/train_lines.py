@@ -26,6 +26,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
+from strip.weights import torch_load
 
 ROOT = Path(__file__).resolve().parents[2]
 H = 32                     # make_lines stores 48 px; scaled down on load (GPU time is the limit)
@@ -200,7 +201,7 @@ def main():
         rows.append(r)
     if a.limit:
         rows = rng.sample(rows, a.limit)
-    init = torch.load(ROOT / a.init, map_location="cpu") if a.init else None
+    init = torch_load(ROOT / a.init) if a.init else None
     charset = init["charset"] if init else "".join(sorted({c for r in rows for c in r[1]}))
     (out / "charset.txt").write_text(charset)
     dev_rows = load_rows([ROOT / a.dev], 1.0, random.Random(0))

@@ -34,6 +34,7 @@ import torch
 
 from strip.contract import GroundTruth
 from strip.physical import contour_rms, extract_features, highpass, views
+from strip.weights import joblib_load
 
 SIGMA, WINDOW = 64, 32
 MODEL = Path("models/scale/pile_rerank.joblib")
@@ -152,7 +153,7 @@ def main():
                 joblib.dump(clf, MODEL)
         print(json.dumps(res, indent=1))
         return
-    clf = joblib.load(MODEL)
+    clf = joblib_load(MODEL)
     X = X[..., :clf.n_features_in_]
     p = np.clip(clf.predict_proba(X.reshape(-1, X.shape[-1]))[:, 1], 1e-9, 1 - 1e-9).reshape(m, K)
     new = np.where(L, np.log(p / (1 - p)), -np.inf)
