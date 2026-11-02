@@ -1,8 +1,9 @@
 # Plan: Model 1 across shredders (draft for review)
 
-Status: **draft, not frozen.** Nothing here has run. Once Goran approves it, the settings
-marked "to freeze" get their final values, the file is committed and pushed, and only then
-is any test set built.
+Status: **agreed plan, not frozen.** Phase 0 is done (#39). Decisions taken on 2 Nov 2026:
+R = 2, one EdgeNet seed retrained, the same 193 test pages shredded anew, and report-only
+(no pass/fail thresholds). The final values of everything marked "to freeze" go into
+`robustness_frozen.md` (Phase 3) before any test set is built.
 
 ## Why
 
@@ -42,7 +43,7 @@ pages come from 2–3 profiles.
 ### The range of profiles (to freeze)
 
 - Each knob in `SPREAD_KEYS` is drawn log-uniformly within ×/÷ R of its current default.
-  Proposed R = 2 (0.5× to 2× each knob), with within-case spread 0.1.
+  **R = 2** (0.5× to 2× each knob), with within-case spread 0.1.
 - **Strip width** stays 4 mm ± the existing jitter in this round. Other widths are a
   separate study.
 - **Anchor check, before anything else is fitted.** The cut-edge statistics of the three
@@ -60,7 +61,7 @@ Rules for every phase:
 - The spread-0.6 sets and the existing test piles are not used for any choice. They have
   already been scored.
 
-### Phase 0: fix feed routing (dev only)
+### Phase 0: fix feed routing (dev only) — done, #39
 
 Make the pile-level feed decision robust, so that all-normal piles are not split. Options,
 in order:
@@ -98,10 +99,12 @@ Checks:
 | Join calibration (`join_cal`) | refit on the cross-fitted dev margins, including the mixed-feed dev pile | PR #18 tail over-confidence |
 | EdgeNet log-odds calibration | fit at pile scale, or add log m as a feature; use the disjoint held-out split from PR #24 | review findings 2 and 8 |
 
-**EdgeNet itself (optional arm).** The v1 cache options were not recorded, so whether its
-training had per-page variation is unknown. Option: train one EdgeNet on caches built with
-`strip.deep.bands --spreads` over the profile range, about 1 hour per seed. Keep it only if it
-beats v1 on the dev piles and the D3 dev set.
+**EdgeNet itself (decided: one seed).** The v1 cache options were not recorded, so whether its
+training had per-page variation is unknown. Train one EdgeNet (seed 0) on caches built with
+`strip.deep.bands --spreads` over the profile range, about 1 hour, with every command
+recorded in `TRAINING.md` (this also closes audit C1). Keep it only if it beats v1 on the dev
+piles and the D3 dev set; the choice is made and written down before the freeze. If kept, it
+needs its own sideways fine-tune and calibrations, as in `TRAINING.md` §3.
 
 ### Phase 3: freeze
 
@@ -150,20 +153,28 @@ known pages on the same machine, and refit the calibration.
 Run it in sequence, one heavy job at a time. Phases 0 and 2 can be reviewed as PRs before
 the freeze.
 
-## Expectations (to freeze; stated before the test)
+## Expectations (decided: report only)
 
-Proposed for review, not yet agreed:
-- **Worst single-shredder pile:** joins right ≥ 96%, review for 99.9% precision ≤ 20%.
-- **Mixed-feed pile:** joins found within 3 points of perfect routing.
-- **Calibrated join score:** ECE ≤ 3% on every single-feed pile.
+No pass/fail thresholds. The freeze states in writing what is reported: every pile with its
+intervals, the worst pile as the headline, and the comparison with the spread-0 and
+spread-0.6 results. Nothing is re-tuned after the test, whatever the numbers.
 
-Missing an expectation is reported as such. It is not a reason to re-tune on the test sets.
+## Machine safety
 
-## Decisions for Goran
+Parallel pile runs crashed this 32 GB Mac twice (31 Oct 2026). Throughout this plan:
+- **one heavy job on the whole machine at a time**, across all sessions, through
+  `tools/run_pool.py` (starts a job only under 75% CPU and RAM; stops it at 90%);
+- before each job, check that nothing else heavy is running
+  (`ps aux | grep -E "run_pile|solve_pile|strip.scale|shredder|strip.deep"`);
+- one session runs the heavy work; other sessions do light work only;
+- EdgeNet training sets `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`;
+- a pile solve now peaks at about 13 GB (#29); a new cache build is measured on a small set
+  first.
 
-1. Range factor R (proposed 2) and within-case spread (proposed 0.1).
-2. Whether to run the EdgeNet arm.
-3. The expectations above.
-4. Whether the open fix PRs (#5–#30) are merged first. Recommended: yes, so the freeze is
-   built on fixed code. PR #26 (turned-strip signatures) changes pile results and belongs in
-   the freeze.
+## Decisions (2 Nov 2026)
+
+1. Range factor R = 2, within-case spread 0.1.
+2. EdgeNet arm: yes, one seed.
+3. Test pages: the same 193 held-out pages, shredded anew with new seeds and profiles.
+4. Expectations: report only.
+5. All fix PRs were merged before this plan (main at `428fb6e` or later), including #26.
