@@ -12,7 +12,8 @@ bootstrap over pages (views of one page are not independent). Also: McNemar on s
 seed 0, top-5 and reciprocal rank, inked and blank strips, the gap between the best and worst
 normal pile per arm, and the calibration of the top candidate's probability at pile scale.
 S-CDIP: per-page single-page accuracy (TSP solver), paired by page, Wilcoxon signed-rank test
-and a bootstrap over pages."""
+and a bootstrap over pages. D1 (S-MARQUES) and D2 (S-ISRI-OCR) the same way, when their bench files
+exist; they were measured after the choice, for the report only."""
 import json
 import sys
 from pathlib import Path
@@ -126,10 +127,11 @@ def ece(p: np.ndarray, y: np.ndarray, bins: int = 10) -> float:
                            for k in range(bins) if (b == k).any())), 4)
 
 
-def cdip() -> dict:
+def single_page(name: str = "s_cdip") -> dict:
+    """Per-page single-page accuracy (TSP) of one real-shred set, paired by page."""
     pp, same1, cal = {}, {}, {}
     for arm, models in ARMS.items():
-        rows = [json.loads((RUNS / "edgenet" / m / "bench_s_cdip.json").read_text())["rows"]["s_cdip:edgenet"]
+        rows = [next(iter(json.loads((RUNS / "edgenet" / m / f"bench_{name}.json").read_text())["rows"].values()))
                 for m in models]
         pp[arm] = np.array([r["single_tsp"]["per_page"] for r in rows])
         same1[arm] = [round(r["standalone"]["same1"], 4) for r in rows]
@@ -168,7 +170,14 @@ def main() -> None:
         if all((RUNS / "edgecmp" / m / f"{pile}_sparse.npz").exists() for ms in ARMS.values() for m in ms):
             res["piles"][pile] = pile_block(pile)
             print(pile, {k: v for k, v in res["piles"][pile].items() if not k.startswith("_")}, flush=True)
-    res["cdip"] = cdip()
+    res["cdip"] = single_page("s_cdip")
+    # D1, D2: measured after the EdgeNet choice, report only (robustness_frozen.md)
+    pub = json.loads(Path("model1_reassembly/results/seeds_summary.json").read_text())["sets"]
+    for name in ("s_marques", "s_isri_ocr"):
+        if all((RUNS / "edgenet" / m / f"bench_{name}.json").exists() for ms in ARMS.values() for m in ms):
+            res[name] = single_page(name)
+            res[name]["v1_as_published"] = round(pub[name]["across_seeds"]["single_tsp_mean"]["mean"], 2)
+            res[name]["seed_test"] = seeds_test(res[name]["v1"]["single_tsp_per_seed"], res[name]["r2"]["single_tsp_per_seed"])
     nm = [p for p in NORMAL if p in res["piles"]]
     if len(nm) == len(NORMAL):
         per = {a: [float(np.mean([res["piles"][p][a]["top1_per_seed"][s] for p in nm])) for s in range(3)]

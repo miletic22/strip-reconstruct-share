@@ -63,3 +63,12 @@ ad45c9b1a3470d9912a6ce647560c01ca25558ef3ecca03f275c843234e38603  models/deep/ed
 4e24d507756c00f65517f5465d9b1bc85400e3eb0a21dbadf4242124bedaeff0  models/deep/edgenet_r2_s1.pt
 38c1936f6c5e38c7f145874cdd23f04af4d16d004c254a7c08cc64dca940ab2d  models/deep/edgenet_r2_s2.pt
 ```
+
+Results (2 Nov 2026, 11:10; `results/edgenet_r2_vs_v1.json`, `single_tsp` mean ± sd over 3 seeds):
+
+| Set | v1 as published | v1 re-run | r2 | r2 − v1 (paired by page, 95% CI) | Published best |
+|---|---|---|---|---|---|
+| D1 S-MARQUES (60 pages) | 97.84 | 97.89 ± 0.40 | 97.84 ± 0.14 | −0.04 [−0.42, +0.30], Wilcoxon p = 1.0 | 96.8 |
+| D2 S-ISRI-OCR (20 pages) | 97.58 | 97.58 ± 0.56 | 98.52 ± 0.00 | +0.94 [−0.24, +2.36], Wilcoxon p = 0.25 | 95.4 |
+
+No setting was changed because of these numbers.
