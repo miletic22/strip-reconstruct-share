@@ -152,7 +152,8 @@ scripts/review_metrics.py	model1_reassembly/single_page/review_metrics.py
 scripts/review_mutual_best.py	model1_reassembly/single_page/review_mutual_best.py
 scripts/review_real_pixels.py	model1_reassembly/single_page/review_real_pixels.py
 scripts/review_tsp_flips.py	model1_reassembly/single_page/review_tsp_flips.py
-scripts/run_eval.py	model1_reassembly/single_page/run_eval.py
+scripts/run_eval.py	model1_reassembly/archive/run_eval.py
+model1_reassembly/single_page/run_eval.py	model1_reassembly/archive/run_eval.py
 scripts/run_pool.py	tools/run_pool.py
 scripts/run_queue.sh	tools/run_queue.sh
 scripts/scale/make_pile.py	model1_reassembly/large_piles/make_pile.py

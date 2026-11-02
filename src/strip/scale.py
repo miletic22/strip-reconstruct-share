@@ -37,7 +37,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .contract import load_manifest
+from .contract import allows_flips, load_manifest
 from .deep.bands import piece_bands, stack_bands
 from .deep.compat import EMB_POOL, load_calibration, logit, reverse_bands
 from .deep.model import STRIDE
@@ -83,6 +83,7 @@ def shortlist(eb: torch.Tensor, et: torch.Tensor, k: int, max_shift_px: int = 16
     b = torch.cat([F.avg_pool1d(x.float().transpose(1, 2), pool, pool).transpose(1, 2).half()
                    for x in et.split(2048)])
     m, q, d = a.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     ms = max_shift_px // EMB_POOL
     bp = F.pad(b, (0, 0, ms, ms))
     af = a.reshape(m, q * d)
@@ -186,6 +187,7 @@ def compute(bands, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 4
     et_pad, eb = embed_half(edgenet, top, bot, width, dev, pad=40)
     et = et_pad[:, 40:-40]
     m = len(top)
+    k = min(k, m - (2 if flips else 1))
     t["embed"] = time.time() - t0
     t0 = time.time()
     idx = shortlist(eb, et, k, flips=flips)
@@ -237,7 +239,7 @@ def run(dataset: Path, out: Path, edgenet_path: Path, calib_path: Path, k: int, 
     t0 = time.time()
     dev = device()
     man = load_manifest(dataset)
-    flips = bool(man["scenario"].get("flips_possible", False))
+    flips = allows_flips(man)
     # edge bands only, extracted in the workers: holding every Piece (and with flips a
     # rotated copy of each) took about 5.6 MB per strip, 59 GB for 10,664 strips
     bands = stack_bands(load_dataset(dataset, man, workers=workers, then=piece_bands))

@@ -41,6 +41,7 @@ def scan(B: np.ndarray, T: np.ndarray, k: int, flips: bool, block: int = 512):
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     Bt, Tt = torch.from_numpy(B).to(dev), torch.from_numpy(T).to(dev)
     m, W = B.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     w = WINDOW // POOL
     top_v = np.zeros((m, k), np.float32)
     top_i = np.zeros((m, k), np.int64)
@@ -121,6 +122,7 @@ def main() -> None:
 
     z = dict(np.load(a.edge))
     f = views(extract_features(a.dataset, Path("runs/physical/cache") / f"{a.dataset.name}.npz"), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, T = pooled(f["bottom"]), pooled(f["top"])
     st = scan(B, T, a.k, True)
