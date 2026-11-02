@@ -29,8 +29,11 @@ uv run python tools/fetch_data.py stage2_frozen_test   # the frozen test pile (r
 # or rebuild it from the source PDFs instead:
 #   uv run python model2_readable_page/pipeline_eval/make_frozen_test.py
 uv run python model2_readable_page/pipeline_eval/run_pipeline.py \
-    --set runs/stage2/frozen_test --out runs/stage2/try
+    --set runs/stage2/frozen_test --strip-mm 4 --out runs/stage2/try
 ```
+
+`--strip-mm` is the shredder's nominal strip width (4 mm for the frozen test). Without it the
+width is estimated from the strips. The simulator's `generator_params.json` is never read.
 
 This runs Model 1 (page grouping and strip order, with `models/deep/edgenet_s0.pt`) and then
 Model 2 (`models/stage2/fill_v3.pt`, `rec_v3.pt`), end to end. **Model 2 needs Model 1's

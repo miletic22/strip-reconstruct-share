@@ -2,7 +2,9 @@
 # The one-time final evaluation (configuration fixed on the dev pile, 30 Oct 2026):
 # frozen test set (5 configurations) and the 10,648-strip pile, through both phases.
 cd "$(dirname "$0")/../.."
-RP="uv run --with rapidfuzz --with pymupdf --with transformers --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py"
+# --strip-mm 4: the shredder's nominal width, which the frozen run took from generator_params.json
+# (also 4.0); run_pipeline.py no longer reads that file.
+RP="uv run --with rapidfuzz --with pymupdf --with transformers --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py --strip-mm 4"
 F=runs/stage2/frozen_test
 O=runs/stage2/final
 mkdir -p $O

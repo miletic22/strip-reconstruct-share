@@ -157,7 +157,7 @@ and reading by people (a blind-reading pack is in `model2_readable_page/reports/
 
 ```bash
 uv run --with rapidfuzz --with pymupdf --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py \
-    --set <shredded set> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
+    --set <shredded set> --strip-mm <shredder's strip width> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
 ```
 
 Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_investigation.md` (§6.4–6.5).
