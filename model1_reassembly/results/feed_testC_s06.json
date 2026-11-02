@@ -1,0 +1,10 @@
+{
+ "model": "models/feed_net.pt",
+ "set": "runs/deep/sr_testC_sideways_s06",
+ "truth": "sideways",
+ "strip_accuracy": 0.9975,
+ "wrong": 15,
+ "feed": "sideways",
+ "sideways_share": 0.9975,
+ "inked_strips": 6000
+}

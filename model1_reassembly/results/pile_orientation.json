@@ -1,0 +1,51 @@
+{
+ "normal": {
+  "pile": "sr_pile_normal_v2",
+  "solutions": [
+   "pile_normal_v2_solution.json.gz"
+  ],
+  "pieces": 10664,
+  "pieces_entered_flipped": 0.4957801950487622,
+  "chains": 445,
+  "chains_len_gt1": 390,
+  "chains_upside_down": 237,
+  "neighbor_accuracy": 0.9611307420494699,
+  "strict_neighbor_acc": 0.4426511316970681,
+  "flip_accuracy": 0.4610840210052513,
+  "strict_neighbor_acc_chain_turned": 0.9384968006876134,
+  "flip_accuracy_chain_turned": 0.9727119279819955
+ },
+ "sideways": {
+  "pile": "sr_pile_sideways",
+  "solutions": [
+   "pile_sideways_solution.json.gz"
+  ],
+  "pieces": 13823,
+  "pieces_entered_flipped": 0.4992403964407148,
+  "chains": 987,
+  "chains_len_gt1": 901,
+  "chains_upside_down": 491,
+  "neighbor_accuracy": 0.9261922230374174,
+  "strict_neighbor_acc": 0.4674981658107117,
+  "flip_accuracy": 0.5040873905809159,
+  "strict_neighbor_acc_chain_turned": 0.8923697725605283,
+  "flip_accuracy_chain_turned": 0.9589814077985965
+ },
+ "mixed": {
+  "pile": "sr_pile_mixed_v2",
+  "solutions": [
+   "pile_mixed_v2_normal_solution.json.gz",
+   "pile_mixed_v2_sideways_solution.json.gz"
+  ],
+  "pieces": 12274,
+  "pieces_entered_flipped": 0.5,
+  "chains": 918,
+  "chains_len_gt1": 760,
+  "chains_upside_down": 407,
+  "neighbor_accuracy": 0.9077063157023425,
+  "strict_neighbor_acc": 0.4656071517258505,
+  "flip_accuracy": 0.5154798761609907,
+  "strict_neighbor_acc_chain_turned": 0.8817150898104461,
+  "flip_accuracy_chain_turned": 0.9616262017272282
+ }
+}

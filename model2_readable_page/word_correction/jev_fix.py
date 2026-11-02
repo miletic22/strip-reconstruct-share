@@ -42,7 +42,7 @@ import torch
 from eval_lines import score  # noqa: E402
 from jev_probe import api_key, ask  # noqa: E402
 from lexicon_fix import Lexicon, heldout  # noqa: E402
-from lm_fix import LM, Reader, candidates  # noqa: E402
+from lm_fix import LM, ORAO, Reader, candidates  # noqa: E402
 from train_lines import ROOT  # noqa: E402
 
 WORD = re.compile(r"\w+")
@@ -108,7 +108,7 @@ def main():
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     train = [f for f in sorted((ROOT / "data/sr_gov_pdfs/train").glob("*.pdf")) if not heldout(f.name.rsplit("_p", 1)[0])]
     lex = Lexicon(train)
-    pages = local_pass(a, lex, Reader(ROOT / a.model), LM("jerteh/gpt2-orao", dev))
+    pages = local_pass(a, lex, Reader(ROOT / a.model), LM(ORAO, dev))
 
     # one request per line with ambiguous words; one Choice per ambiguous word
     reqs = []

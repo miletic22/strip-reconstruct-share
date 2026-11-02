@@ -28,6 +28,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -40,6 +41,7 @@ from eval_lines import score  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DIC = ROOT / "data/external/srbai/repo/src/srbai/Resursi/Recnici"
+SRBAI_REV = "717cae1f1cb57f2365d517ae6c10a554d0f3091d"   # SrbAI commit every reported number used
 WORD = re.compile(r"\w+")
 
 
@@ -53,6 +55,9 @@ def is_cyr(w: str) -> bool:
 
 class Lexicon:
     def __init__(self, train_pdfs: list[Path]):
+        head = subprocess.run(["git", "-C", str(DIC), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if head != SRBAI_REV:
+            print(f"warning: SrbAI clone is at {head or '?'}, reported numbers used {SRBAI_REV[:7]}", file=sys.stderr)
         words = set()
         for name in ("Serbian (Cyrillic).dic", "Serbian (Latin).dic"):
             words |= {l.strip().lower() for l in open(DIC / name, encoding="utf-8") if l.strip()}

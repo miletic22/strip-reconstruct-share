@@ -41,7 +41,8 @@ Review at 99.9% fell from 99.9% to 1.4–2.2%.
 
 The frozen row has the most joins accepted without review. Note that the re-scoring model is
 in-sample on the dev pile. On dev pages held out from its fit, top-1 among shortlisted
-candidates is 97.6% against 94.0% for the shortlist alone.
+candidates is 98.7% against 94.6% for the shortlist alone (fixed sha1 split of the dev pages;
+the first report, 97.6% against 94.0%, came from a Python `hash()` split that changed every run).
 
 ## Frozen run on the test pile
 

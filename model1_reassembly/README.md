@@ -30,16 +30,27 @@ From the repository root:
 
 ```bash
 uv sync --extra dev
-uv run pytest                                          # 54 pass, 1 skipped
+uv run pytest                                          # all pass, 1 skipped
 uv run python tools/fetch_data.py sr_pile_sideways     # test pile, about 0.9 GB (DATA.md)
 uv run python model1_reassembly/large_piles/solve_pile.py data/sr_pile_sideways runs/try_sideways
 uv run python model1_reassembly/large_piles/pile_ci.py data/sr_pile_sideways \
-    runs/try_sideways/try_sideways_sideways/try_sideways_sideways_solution.json
+    runs/try_sideways/try_sideways_sideways_solution.json
 ```
 
 `solve_pile.py` detects the feed, runs the matching pipeline and, because the pile has ground
-truth, scores it (`runs/try_sideways/result.json`). The last line should reproduce the
-sideways row of the model card: joins found 92.6%, joins right 98.3%, review 11.5%.
+truth, scores it (`runs/try_sideways/result.json`). A pile is split by feed only when its
+confidently called strips disagree; weak calls, such as strips holding only a ruled line, do
+not count (`docs/feed_routing.md`). At commit `9a2ff1f`, which produced the model card's
+pile numbers, the last line reproduces its sideways row: joins found 92.6%, joins right
+98.3%, review 11.5%. Later fixes change the pipeline slightly (turned-strip signatures #26,
+coloured-ink handling #27, feed routing #39), so on current `main` expect small differences.
+The shipped solutions reproduce the reported intervals exactly, without re-solving:
+
+```bash
+gunzip -k model1_reassembly/results/pile_solutions/*.gz
+uv run python model1_reassembly/large_piles/pile_ci.py data/sr_pile_sideways \
+    model1_reassembly/results/pile_solutions/pile_sideways_solution.json
+```
 A pile run takes a large share of a laptop's memory. Run one at a time, or several through
 `tools/run_pool.py`, which only starts a job while CPU and RAM are under 75%.
 
@@ -47,7 +58,7 @@ A pile run takes a large share of a laptop's memory. Run one at a time, or sever
 
 | Folder | What | Main entry points |
 |---|---|---|
-| `single_page/` | one page's strips at a time: benchmarks against published results, seeds, ablations, review rule, forensic likelihood ratios | `eval_seeds.py`, `run_eval.py`, `ablation.py`, `h2h_paixao.py` |
+| `single_page/` | one page's strips at a time: benchmarks against published results, seeds, ablations, review rule, forensic likelihood ratios | `eval_seeds.py`, `ablation.py`, `h2h_paixao.py` |
 | `paper_tools/` | figures and tables of the paper, read from result files | `paper_figures.py`, `paper_appendix.py` |
 | `solver_studies/` | solver, posterior, review queue, page grouping and damage studies | `review_queue.py`, `posterior_learned.py`, `page_grouping.py` |
 | `sideways_feed/` | pages fed into the shredder sideways (cut along the text lines): test sets, feed detector training set | `sideways_sets_v2.py`, `sideways_eval.py`, `feed_train_set.py` |

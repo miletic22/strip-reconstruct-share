@@ -9,7 +9,10 @@ documents.
   published state of the art on real shreds: single-page accuracy 97.8 ± 0.3%
   (S-MARQUES) and 97.6 ± 0.6% (S-ISRI-OCR) over three training seeds, against
   96.8% and 95.4% published.
-- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%.
+- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%
+  (single pages). In large piles the join score is a review rank: after calibration it is right
+  on average over a single-feed pile, but over-confident on the least confident joins
+  (`model1_reassembly/docs/pile_join_calibration.md`).
   For 99.9% join precision, a person checks 26–41% of joins, least confident first
   (36–41% on the real benchmarks, 26% on simulated Serbian shreds).
 - Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
@@ -114,8 +117,9 @@ figures are made by `model1_reassembly/demos/readme_figures.py`.
 4. groups strips into pages and orders them (`model1_reassembly/large_piles/run_pile.py`).
 
 Results on the held-out test piles (193 pages each, edge-calibrated simulator).
-Settings were frozen on separate dev piles and committed before each single test
-run. The 95% intervals come from resampling whole pages
+The reported runs used settings frozen on separate dev piles and committed before the
+run; every test evaluation, including earlier ones, is in
+`model1_reassembly/docs/test_evaluations.md`. The 95% intervals come from resampling whole pages
 (`model1_reassembly/large_piles/pile_ci.py`).
 
 | Pile | Strips | Joins found | Joins right | To review for 99.9% precision |
@@ -148,7 +152,10 @@ intervals over documents:
 | **Stage 1 → Stage 2** | **71% (62–78)** |
 | without word correction | 60% (51–67) |
 | with the true strip order | 77% (72–82) |
-| 10k-strip pile, same documents | 78% (74–81) |
+| 10k-strip pile, same documents, older Stage 1 solution* | 78% (74–81) |
+
+\* The 10k pile's Stage 1 solution comes from the earlier simulator and the earlier pile solver
+(71.9% of all joins found), not from the current large-pile Model 1.
 
 On 19 real shredded English pages (D2), 83% of the red ink matches real ink. 27% of
 the words in the text layer are wrong, half of them real words, so the text is a
@@ -157,7 +164,7 @@ and reading by people (a blind-reading pack is in `model2_readable_page/reports/
 
 ```bash
 uv run --with rapidfuzz --with pymupdf --with scikit-learn python model2_readable_page/pipeline_eval/run_pipeline.py \
-    --set <shredded set> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
+    --set <shredded set> --strip-mm <shredder's strip width> --filler models/stage2/fill_v3.pt --reader models/stage2/rec_v3.pt --out <out dir>
 ```
 
 Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_investigation.md` (§6.4–6.5).
@@ -169,8 +176,8 @@ Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_i
 | `src/strip/` | Model 1 library: contract, simulator, features, EdgeNet, calibration, solvers, evaluation |
 | `model1_reassembly/` | Model 1 projects: `single_page/` (benchmarks), `solver_studies/`, `sideways_feed/`, `large_piles/`, `physical_tests/`, `paper_tools/`, `demos/`, `archive/` (one-off checks), `docs/` |
 | `model2_readable_page/` | Model 2 projects: `core/`, `page_frame/`, `gap_filler/`, `line_reader/`, `word_correction/`, `pipeline_eval/`, `reports/`, `archive/`, `docs/` |
-| `models/` | all trained weights (77 MB in total) |
-| `tools/` | `fetch_data.py` (download the data release), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
+| `models/` | all trained weights (77 MB in total); `models/SHA256SUMS` lists their hashes, checked before every load (see "Verifying weights" in `CONTRIBUTING.md`) |
+| `tools/` | `fetch_data.py` (download the data release), `weights_sums.py` (check or rewrite `models/SHA256SUMS`), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
 | `docs/` | shared: `RESULTS.md`, `evaluation_protocol.md` (roles of every dataset), `literature.md` |
 | `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |
@@ -205,6 +212,13 @@ given for it in `model1_reassembly/DATA.md` or `model2_readable_page/DATA.md`.
    `model1_reassembly/single_page/eval_seeds.py run --seed N` (calibration and benchmark exactly as in
    the paper) and `model1_reassembly/single_page/eval_seeds.py summary`.
 5. Paper: `paper/full/build.sh` (needs `tectonic`).
+
+Ordering one page of real strips (no ground truth): score them with
+`python -m strip.deep.compat <scans> compat.npz`, then
+`python -m strip.global_solve <scans> compat.npz solution.json --single-page`, which
+orders every strip as one chain. `--mixed` is for piles of several pages: it cuts
+the order into chains at `--break`, and at the default break it splits a single
+page into several chains.
 
 Everything runs on one Apple M-series laptop (PyTorch MPS). Large GPU jobs should
 set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`, so

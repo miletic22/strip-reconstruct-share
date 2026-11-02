@@ -1,5 +1,7 @@
 """Solve each test dataset with and without the language model; score both.
 
+Generation 1 (strip.pipeline). Needs models/sr.joblib, which is not shipped; kept for the record.
+
 usage: run_eval.py --model models/sr.joblib data/test_a data/test_b [--out runs/results]
 Writes <out>/<dataset>.<variant>.solution.json, <out>/results.json and <out>/results.md.
 """
@@ -8,12 +10,11 @@ import json
 import time
 from pathlib import Path
 
-import joblib
-
 from strip.contract import GroundTruth, load_manifest
 from strip.evaluate import evaluate
 from strip.lm import LineScorer
 from strip.pipeline import prepare, solve
+from strip.weights import joblib_load
 
 KEYS = [("neighbor_accuracy", "neighbour acc."), ("join_precision", "join precision"),
         ("perfect_page_rate", "perfect pages"), ("page_ari", "page grouping (ARI)"),
@@ -28,7 +29,7 @@ def main() -> None:
     ap.add_argument("--threshold", type=float, default=0.1)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    bundle = joblib.load(args.model)
+    bundle = joblib_load(args.model)
     scorer = LineScorer()
 
     results = {}

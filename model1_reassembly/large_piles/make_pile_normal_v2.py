@@ -7,7 +7,12 @@ dev:  the dev pile's 151 training-side pages (51 dev2 + the first 100 train2), u
 test: the 193 held-out pages of data/sr_pile10k_pdfs, seed 2025
 Both: sideways_sets_v2.params (tear line tuned to real D2/D3 edges), half the strips turned
 upside down, blank strips kept. data/sr_pile10k is the same test pages under the original
-simulator."""
+simulator.
+
+    ... make_pile_normal_v2.py test --out data/sr_pile_normal_s06 --seed 6025 --spread 0.6
+
+--out/--seed/--spread: the same pages with another seed and per-page spread
+(strip.shredder --param-spread; default 0, as the piles above). Refuses an existing --out."""
 
 import sys  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -37,6 +42,7 @@ def upright(srcs: list[Path], pdf_dir: Path) -> list[Path]:
 
 def main():
     which = sys.argv[1]
+    opt = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
     if which == "dev":
         out = Path("data/sr_devpile_normal_v2")
         srcs = sorted(Path("runs/deep/sr_dev_sideways_v2_pdfs").glob("*.pdf"))
@@ -45,7 +51,10 @@ def main():
     else:
         out = Path("data/sr_pile_normal_v2")
         pdfs, seed = sorted(Path("data/sr_pile10k_pdfs").glob("*.pdf")), 2025
-    p = params(seed)
+    if "--out" in sys.argv:
+        out = Path(opt("--out", ""))
+        assert not out.exists(), f"{out} exists"
+    p = params(int(opt("--seed", seed)), float(opt("--spread", 0)))
     p.flip_prob, p.drop_blank = 0.5, False
     gt = shred(pdfs, out, p, 4, "none")
     print(f"{len(pdfs)} pages -> {len(gt.pieces)} pieces in {out}")

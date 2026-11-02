@@ -48,11 +48,11 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import cv2
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from .pieces import _background, _edges, _paper_mask, extract
+from .contract import allows_flips
+from .pieces import _background, _edges, _paper_mask, extract, read_scan, scan_jobs
 
 ROW_BINS = 24           # row-ink profile across the strip thickness, resampled to this many bins
 OCC_INK = 0.5           # ink level that counts as a dark pixel
@@ -82,25 +82,28 @@ def piece_features(img_rgb: np.ndarray, pid: str = "") -> dict:
 
 
 def _one(args) -> dict:
-    pid, path = args
-    img = cv2.imread(str(path), cv2.IMREAD_COLOR)[..., ::-1]
-    return piece_features(np.ascontiguousarray(img), pid)
+    pid, path, dpi = args
+    return piece_features(read_scan(path, dpi), pid)
 
 
 def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4) -> dict:
     """Per-piece features of a dataset in manifest order, padded to the longest strip
-    (nan contours, zero ink past a strip's end). Cached as npz."""
+    (nan contours, zero ink past a strip's end). Cached as npz; a cache whose ids are not
+    the manifest's raises (name caches with strip.dscache.cache_file)."""
     if cache is not None and Path(cache).exists():
-        return dict(np.load(cache))
+        from .dscache import check_ids
+        f = dict(np.load(cache))
+        check_ids(f["ids"], dataset, cache)
+        return f
     man = json.loads((Path(dataset) / "manifest.json").read_text())
-    jobs = [(e["id"], Path(dataset) / e["file"]) for e in man["pieces"]]
+    jobs = scan_jobs(dataset, man)
     with ProcessPoolExecutor(workers) as ex:
         rows = list(ex.map(_one, jobs, chunksize=8))
     n, W = len(rows), max(len(r["top"]) for r in rows)
     out = {"ids": np.array([r["id"] for r in rows]),
            "top": np.full((n, W), np.nan, np.float32), "bottom": np.full((n, W), np.nan, np.float32),
            "col_ink": np.zeros((n, W), np.float32), "row_ink": np.stack([r["row_ink"] for r in rows]),
-           "flips": np.array(bool(man["scenario"].get("flips_possible", False)))}
+           "flips": np.array(allows_flips(man))}
     for k, r in enumerate(rows):
         v = r["valid"]
         out["top"][k, :len(v)] = np.where(v, r["top"], np.nan)
@@ -109,8 +112,9 @@ def extract_features(dataset: Path, cache: Path | None = None, workers: int = 4)
     for key in ("thick", "length", "ink", "rough_top", "rough_bottom"):
         out[key] = np.array([r[key] for r in rows], np.float32)
     if cache is not None:
+        from .dscache import savez_atomic
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
-        np.savez(cache, **out)
+        savez_atomic(cache, **out)
     return out
 
 

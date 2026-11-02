@@ -1,0 +1,76 @@
+{
+ "pile": "data/sr_pile_mixed_s06",
+ "feed": {
+  "feed": "mixed",
+  "sideways_share": 0.5846,
+  "inked_strips": 10109,
+  "strip_accuracy_inked": 0.9581560985260659,
+  "misrouted_inked": 423,
+  "length_rule_accuracy": 0.9232914923291492
+ },
+ "parts": {
+  "normal": {
+   "strips": 5056,
+   "shortlist_recall": 0.9297713013560008,
+   "shortlist_recall_inked": 0.9297713013560008,
+   "top1": 0.9101396478445659,
+   "top1_inked": 0.9101396478445659,
+   "blank_strips": 0,
+   "neighbour": 0.9210686095931998,
+   "strict": 0.47965998785670916,
+   "page_ari": 0.7778906969436061,
+   "perfect_pages": 0.09565217391304348,
+   "chains_per_page": 3.9304347826086956,
+   "true_joins_recovered": 0.9206638332321393,
+   "true_joins_recovered_inked": 0.9206638332321393,
+   "join_precision": 0.9629551227773073,
+   "review_99": 0.04318374259102455,
+   "review_999": 0.0823454699407282,
+   "n_joins": 4724,
+   "timing": {
+    "features": 41.9,
+    "solve": 52.1,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_normal.joblib"
+   }
+  },
+  "sideways": {
+   "strips": 7204,
+   "shortlist_recall": 0.8522160467436226,
+   "shortlist_recall_inked": 0.8522160467436226,
+   "top1": 0.8044748468006271,
+   "top1_inked": 0.8044748468006271,
+   "blank_strips": 0,
+   "neighbour": 0.8532136240558643,
+   "strict": 0.4145646287587288,
+   "page_ari": 0.45507695659535147,
+   "perfect_pages": 0.06417112299465241,
+   "chains_per_page": 6.374331550802139,
+   "true_joins_recovered": 0.8532136240558643,
+   "true_joins_recovered_inked": 0.8532136240558643,
+   "join_precision": 0.9407605279698303,
+   "review_99": 0.13827781269641734,
+   "review_999": 0.22093023255813954,
+   "n_joins": 6364,
+   "timing": {
+    "features": 46.2,
+    "solve": 84.6,
+    "contour_k": 16,
+    "pool": 4,
+    "sigma": 64,
+    "rerank": "models/scale/pile_rerank_sideways9.joblib"
+   }
+  }
+ },
+ "combined": {
+  "joins": 11088,
+  "join_precision": 0.9498556998556998,
+  "true_joins": 12067,
+  "true_joins_recovered": 0.8727935692384188,
+  "review_99": 0.11020923520923522,
+  "review_999": 0.1947150072150072,
+  "accepted_without_review_999": 8929
+ }
+}

@@ -31,6 +31,8 @@ from pathlib import Path
 import joblib
 import numpy as np
 
+from .weights import joblib_load
+
 FEATURES = ["per", "per_lo", "cov", "runs", "rows", "full", "length"]
 MODEL = Path("models/feed_detector.joblib")
 TRAIN = {"runs/deep/sr_train_normal_v2": 0, "runs/deep/sr_train_sideways_v2": 1}
@@ -41,7 +43,7 @@ MIXED = (0.05, 0.95)        # a pile with a sideways share between these is rout
 
 
 def features(p) -> np.ndarray:
-    ink = p.ink
+    ink = p.ink_any
     out = np.full(len(FEATURES), np.nan)
     out[6] = ink.shape[1]
     if (ink > 0.5).sum() < 200:
@@ -72,7 +74,7 @@ def dataset_features(ds: Path, workers: int = 8):
 
 def strip_logodds(F: np.ndarray, model=None, use_length: bool = True) -> np.ndarray:
     """Log-odds that each strip was fed sideways; NaN for blank strips."""
-    m = model or joblib.load(MODEL)
+    m = model or joblib_load(MODEL)
     clf = m["with_length"] if use_length else m["without_length"]
     cols = slice(None) if use_length else slice(0, 6)
     out = np.full(len(F), np.nan)
@@ -121,7 +123,7 @@ def fit() -> dict:
 
 
 def evaluate() -> dict:
-    m = joblib.load(MODEL)
+    m = joblib_load(MODEL)
     res = {"model": str(MODEL), "sets": {}}
     for ds, v in {**TRAIN, **DEV, **TEST}.items():
         _, F = _cache(ds)

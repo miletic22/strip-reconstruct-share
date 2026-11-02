@@ -8,9 +8,11 @@
           candidates -> LM -> stage 2 -> Sinkhorn -> greedy assembly ->
           page orientation.
 
+Generation 1; its model is not shipped and no console script is registered.
+
 usage:
-  strip-pipeline train data/train_a data/train_b data/train_c --out models/two_stage.joblib
-  strip-pipeline solve data/test runs/test.json [--no-lm] [--threshold 0.1]
+  python -m strip.pipeline train data/train_a data/train_b data/train_c --out models/two_stage.joblib
+  python -m strip.pipeline solve data/test runs/test.json [--no-lm] [--threshold 0.1]
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ from .orientation import apply as apply_orientation
 from .orientation import fit as fit_orientation
 from .orientation import orientation_features
 from .solver import allows_flips, assemble, sinkhorn
+from .weights import joblib_load
 
 TOP_K = 8
 ORIENT_NO_LM = [ORIENT_NAMES.index(c) for c in ("read_diff", "glyph")]
@@ -193,7 +196,7 @@ def main() -> None:
     if args.cmd == "train":
         train(args.datasets, args.out, args.workers)
     else:
-        bundle = joblib.load(args.model)
+        bundle = joblib_load(args.model)
         scorer = None if args.no_lm else LineScorer()
         prep = prepare(args.dataset, args.workers, with_labels=False, scorer=scorer)
         sol = solve(prep, bundle, scorer, args.threshold)

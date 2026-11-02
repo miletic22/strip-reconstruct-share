@@ -1,6 +1,7 @@
 """Cut-contour evidence at pile scale, added to a shortlist compat file (strip.scale).
 
     uv run python model1_reassembly/large_piles/pile_contour.py <pile_dataset> <edge_sparse.npz> <out.npz> [--k 16]
+        [--cache-dir DIR]   (strip features; default <out folder>/cache)
 
 strip.physical's contour channel compares every pair at full resolution, which does not
 fit 27,000 views. Here the high-passed contours (sigma 64 px, the setting chosen on train2)
@@ -21,7 +22,9 @@ import numpy as np
 import torch
 
 from strip.contract import GroundTruth
+from strip.dscache import cache_file
 from strip.physical import apply_logistic, extract_features, fit_logistic, highpass, positives, views
+from strip.weights import record
 
 SIGMA, WINDOW, POOL = 64, 32, 4
 TRAIN2 = Path("runs/deep/sr_train_sideways_v2")
@@ -41,6 +44,7 @@ def scan(B: np.ndarray, T: np.ndarray, k: int, flips: bool, block: int = 512):
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     Bt, Tt = torch.from_numpy(B).to(dev), torch.from_numpy(T).to(dev)
     m, W = B.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     w = WINDOW // POOL
     top_v = np.zeros((m, k), np.float32)
     top_i = np.zeros((m, k), np.int64)
@@ -112,6 +116,7 @@ def main() -> None:
     ap.add_argument("edge", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--k", type=int, default=16)
+    ap.add_argument("--cache-dir", type=Path, help="feature cache (default: <out folder>/cache)")
     a = ap.parse_args()
     cal_path = Path("models/scale/pile_contour_cal.json")
     if not cal_path.exists():
@@ -120,7 +125,9 @@ def main() -> None:
     print("contour calibration (train2):", json.dumps({k: cal[k] for k in ("w", "train2_top1_pooled")}), flush=True)
 
     z = dict(np.load(a.edge))
-    f = views(extract_features(a.dataset, Path("runs/physical/cache") / f"{a.dataset.name}.npz"), True)
+    models = json.loads(str(z["info"])).get("models", {}) if "info" in z else {}
+    f = views(extract_features(a.dataset, cache_file(a.cache_dir or a.out.parent / "cache", a.dataset)), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, T = pooled(f["bottom"]), pooled(f["top"])
     st = scan(B, T, a.k, True)
@@ -141,7 +148,8 @@ def main() -> None:
         o = np.argsort(-tot)[:K]
         idx[r, :len(o)], val[r, :len(o)] = cand[o], tot[o]
     np.savez(a.out, ids=z["ids"], views_flipped=z.get("views_flipped", np.zeros(m, bool)), flips=np.array(True),
-             idx=idx, val=val, info=np.array(json.dumps({"contour_k": a.k, "pool": POOL, "sigma": SIGMA})))
+             idx=idx, val=val, info=np.array(json.dumps({"contour_k": a.k, "pool": POOL, "sigma": SIGMA,
+                                                         "models": {**models, "contour_calibration": record(cal_path)}})))
     print(f"edge + contour shortlist for {m} views -> {a.out}", flush=True)
 
 
