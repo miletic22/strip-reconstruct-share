@@ -1,0 +1,297 @@
+warning: `VIRTUAL_ENV=/Users/goranmiletic/.cache/uv/builds-v0/.tmpGWPRBD` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+{"n_pieces": 3248, "nodes": 3248, "model": "edgenet", "extract_seconds": 14.7, "score_seconds": 101.5}
+warning: `VIRTUAL_ENV=/Users/goranmiletic/.cache/uv/builds-v0/.tmpGWPRBD` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+Phase 1 solve_pages    groups  463 | page ARI 0.605 | neighbour 0.726 | chains per page 11.73 | perfect pages 0.000
+-> /Users/goranmiletic/Code/strip-reconstruct/runs/stage2/final/frozen_full/stage1_pages.json
+W1030 05:29:44.678000 41443 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/436 [00:00<?, ?it/s]Loading weights: 100%|██████████| 436/436 [00:00<00:00, 34206.55it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: jerteh/gpt2-orao
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+transformer.h.{0...35}.attn.masked_bias | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+1/88 page images (189s)
+11/88 page images (280s)
+21/88 page images (338s)
+31/88 page images (396s)
+41/88 page images (496s)
+51/88 page images (587s)
+61/88 page images (643s)
+71/88 page images (722s)
+81/88 page images (832s)
+runs/stage2/frozen_test order=stage1 filler=fill_v3 words=lm+sm: 88 page images | pile recall 0.777 precision 0.729 | document recall 0.706 (95% CI 0.620-0.777), median 0.762 over 25 docs
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+1/88 page images (7s)
+11/88 page images (55s)
+21/88 page images (97s)
+31/88 page images (130s)
+41/88 page images (188s)
+51/88 page images (238s)
+61/88 page images (273s)
+71/88 page images (317s)
+81/88 page images (375s)
+runs/stage2/frozen_test order=stage1 filler=fill_v3 words=none: 88 page images | pile recall 0.656 precision 0.617 | document recall 0.598 (95% CI 0.514-0.672), median 0.687 over 25 docs
+W1030 05:48:52.503000 41889 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/436 [00:00<?, ?it/s]Loading weights: 100%|██████████| 436/436 [00:00<00:00, 11492.11it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: jerteh/gpt2-orao
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+transformer.h.{0...35}.attn.masked_bias | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+1/88 page images (20s)
+11/88 page images (100s)
+21/88 page images (148s)
+31/88 page images (201s)
+41/88 page images (291s)
+51/88 page images (374s)
+61/88 page images (428s)
+71/88 page images (498s)
+81/88 page images (590s)
+runs/stage2/frozen_test order=stage1 filler=none words=lm+sm: 88 page images | pile recall 0.762 precision 0.714 | document recall 0.693 (95% CI 0.606-0.763), median 0.782 over 25 docs
+W1030 05:59:42.762000 42073 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/436 [00:00<?, ?it/s]Loading weights: 100%|██████████| 436/436 [00:00<00:00, 32447.64it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: jerteh/gpt2-orao
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+transformer.h.{0...35}.attn.masked_bias | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+1/59 page images (16s)
+11/59 page images (149s)
+21/59 page images (313s)
+31/59 page images (410s)
+41/59 page images (538s)
+51/59 page images (673s)
+runs/stage2/frozen_test order=true filler=fill_v3 words=lm+sm: 59 page images | pile recall 0.797 precision 0.741 | document recall 0.773 (95% CI 0.719-0.821), median 0.826 over 25 docs
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+runs/stage2/frozen_test order=stage1 filler=none words=none: 88 page images | pile recall 0.264 precision 0.249 | document recall 0.224 (95% CI 0.194-0.252), median 0.229 over 25 docs
+W1030 06:25:28.850000 42733 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/436 [00:00<?, ?it/s]Loading weights: 100%|██████████| 436/436 [00:00<00:00, 30769.38it/s]
+[transformers] [1mGPT2LMHeadModel LOAD REPORT[0m from: jerteh/gpt2-orao
+Key                                     | Status     |  | 
+----------------------------------------+------------+--+-
+transformer.h.{0...35}.attn.masked_bias | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+/Users/goranmiletic/Code/strip-reconstruct/scripts/ocr_probe/a4_compose.py:76: RuntimeWarning: Mean of empty slice
+  R = np.nanmean(np.vstack(nb), 0) if nb else None
+orientation: 295 groups -> 327 upright runs
+1/327 page images (1083s)
+11/327 page images (1158s)
+21/327 page images (1215s)
+31/327 page images (1282s)
+41/327 page images (1355s)
+51/327 page images (1399s)
+61/327 page images (1450s)
+71/327 page images (1544s)
+81/327 page images (1609s)
+91/327 page images (1670s)
+101/327 page images (1752s)
+111/327 page images (1851s)
+121/327 page images (1929s)
+131/327 page images (2022s)
+141/327 page images (2071s)
+151/327 page images (2147s)
+161/327 page images (2203s)
+171/327 page images (2259s)
+181/327 page images (2325s)
+191/327 page images (2413s)
+201/327 page images (2495s)
+211/327 page images (2576s)
+221/327 page images (2659s)
+231/327 page images (2728s)
+241/327 page images (2813s)
+251/327 page images (2861s)
+261/327 page images (2930s)
+271/327 page images (3008s)
+281/327 page images (3085s)
+291/327 page images (3190s)
+301/327 page images (3284s)
+311/327 page images (3359s)
+321/327 page images (3433s)
+data/sr_pile10k order=stage1 filler=fill_v3 words=lm+sm: 327 page images | pile recall 0.800 precision 0.754 | document recall 0.777 (95% CI 0.736-0.810), median 0.807 over 25 docs
+done

@@ -22,6 +22,7 @@ simulator imitates a real shredder.
 | `models/scale/pile_contour_cal.json` | Logistic that turns pooled cut-contour similarity into a log-likelihood ratio | `large_piles/pile_contour.py` |
 | `models/scale/pile_rerank_normal.joblib` | Gradient-boosted re-scorer of shortlisted pairs (9 features incl. edge roughness), normal feed | normal-feed piles |
 | `models/scale/pile_rerank_sideways9.joblib` | Same, sideways feed (9 features) | sideways piles |
+| `models/scale/pile_join_cal_normal.json`, `pile_join_cal_sideways.json` | Platt map from a pile join's margin to a calibrated score, one per feed, fitted on the dev piles (`docs/pile_join_calibration.md`) | `large_piles/run_pile.py`, `solve_pile.py` |
 | `models/scale/pile_rerank.joblib` | Earlier sideways re-scorer (7 features, no roughness); kept to reproduce the third sideways test run only | – |
 | `models/deep/rhythm_s0.pt` | Line-rhythm model for sideways pages: when a cut runs between text lines and neither edge carries ink, it scores whether two strips' row profiles fit the page's line spacing | sideways single page (test C 94.7%) |
 | `models/deep/edgenet_s1.pt`, `edgenet_s2.pt` | EdgeNet v1, training seeds 1 and 2 (same recipe as seed 0) | the 3-seed single-page results |
@@ -36,7 +37,10 @@ How each was made: [TRAINING.md](TRAINING.md). Data: [DATA.md](DATA.md).
 - Reassembling pages from a strip-cut shredder (strips about 4 mm wide), printed office
   documents, Serbian Cyrillic or Latin, for an examiner who **checks the uncertain joins**.
 - The output is a page order with a probability per join and a review queue, least confident
-  first. It is a lead for a person to verify, not evidence on its own.
+  first. It is a lead for a person to verify, not evidence on its own. On single pages the
+  probabilities are calibrated (below). In large piles the join score is a review rank. After
+  calibration (`docs/pile_join_calibration.md`) it gives the expected share of wrong joins over a
+  single-feed pile, but it is over-confident on the least confident joins and on mixed-feed piles.
 
 ## Out of scope
 
@@ -44,6 +48,44 @@ How each was made: [TRAINING.md](TRAINING.md). Data: [DATA.md](DATA.md).
 - Using a reconstruction as evidence without a person confirming the joins the system flags,
   and without the per-join probabilities and a chain-of-custody record.
 - Material the user is not lawfully allowed to hold.
+
+## Input scans
+
+Every model was trained on simulated 300 dpi scans, and the pixel constants that follow them
+(edge bands, contour windows, page widths, the feed detector's blank threshold, EdgeNet's
+shift range) are in 300 dpi pixels. `strip.pieces.load_dataset` therefore reads each scan's
+resolution and resamples it to 300 dpi before anything else sees it:
+
+- from the manifest: the piece's own `"dpi"`, else `scenario.dpi` (a number, or `[x, y]`);
+- else from the image file's density (JPEG JFIF, PNG, TIFF); densities under 150 are taken
+  as software defaults (72, 96) and ignored;
+- a manifest value the image file contradicts by more than 2% is refused;
+- with no resolution at all the load is refused. `STRIP_ASSUME_DPI=<dpi>` (or
+  `load_dataset(..., assume_dpi=...)`) states one explicitly.
+
+Resampling from 600 dpi gives the same strip lengths and blank-strip decisions as a
+300 dpi scan of the same page (`tests/test_scan_dpi.py`). Accuracy on resampled scans has
+not been measured separately.
+
+**Backing.** Training scans have black ink on a matte blue card (38, 72, 150). Each piece's
+backing is measured from its border (`Piece.background`). Within 12 RGB units of the
+calibrated blue, EdgeNet's input is computed with the calibrated value, exactly as in
+training. Further away, it uses the measured backing and `load_dataset` warns: the edge
+model has only been validated on blue. A backing close to the paper (white) or dark and
+colourless (black, grey) is refused, because then the cut edge cannot be told from paper or
+from ink cut at the edge.
+
+**Coloured ink.** EdgeNet was trained on black ink only. Its input
+(`deep.bands.ink_map`) keeps dark coloured ink, but ink of the backing's own colour
+right at the cut (blue ballpoint, blue stamps on the blue card) is taken for backing,
+because the scan cannot tell them apart. Joins that rest only on blue ink cut at the edge
+are therefore weaker than joins on black ink. This has not been measured.
+`Piece.ink` (black ink only) drops all coloured ink. The blank rule, the feed detectors and
+the page signatures read `Piece.ink_any` instead: dark ink of any colour more than 4 px
+from a cut or an end, where the backing cannot show except through holes. On simulated
+dev strips (black print, plus coloured text in some source PDFs), 1.5–2.7% of strips
+change from blank to inked (the ones inspected hold blue or green print), and the feed detector's call
+flips on 0.2–0.3% of strips.
 
 ## Results
 

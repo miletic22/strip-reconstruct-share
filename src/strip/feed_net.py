@@ -26,6 +26,7 @@ import torch
 from torch import nn
 
 from .feed import DEV, MIXED, TEST, TRAIN
+from .weights import torch_load
 
 H, W, N_WIN = 32, 256, 6
 MODEL = Path("models/feed_net.pt")
@@ -33,7 +34,7 @@ CACHE = Path("runs/sideways/feed_win")
 
 
 def windows(p) -> np.ndarray:
-    ink = p.ink
+    ink = p.ink_any
     if (ink > 0.5).sum() < 200:
         return np.zeros((0, H, W), np.uint8)
     h, L = ink.shape
@@ -49,10 +50,13 @@ def windows(p) -> np.ndarray:
     return (np.clip(wins[keep], 0, 1) * 255).astype(np.uint8)
 
 
-def dataset_windows(ds: str):
-    c = CACHE / (Path(ds).name + ".npz")
+def dataset_windows(ds: str, cache_dir: Path | None = None):
+    """Windows of every strip in ds, cached under cache_dir (default CACHE) by strip.dscache."""
+    from .dscache import cache_file, check_ids, savez_atomic
+    c = cache_file(CACHE if cache_dir is None else cache_dir, ds)
     if c.exists():
         z = np.load(c)
+        check_ids(z["ids"], ds, c)
         return [str(i) for i in z["ids"]], z["X"], z["owner"]
     from .contract import load_manifest
     from .pieces import load_dataset
@@ -63,7 +67,7 @@ def dataset_windows(ds: str):
     owner = np.concatenate([np.full(len(w), k) for k, w in enumerate(ws)]).astype(np.int64)
     ids = [p.id for p in pieces]
     c.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(c, ids=np.array(ids), X=X, owner=owner)
+    savez_atomic(c, ids=np.array(ids), X=X, owner=owner)
     return ids, X, owner
 
 
@@ -123,7 +127,7 @@ def window_logits(X: np.ndarray, net=None, batch: int = 1024) -> np.ndarray:
     dev = _dev()
     if net is None:
         net = FeedNet().to(dev)
-        net.load_state_dict(torch.load(MODEL, map_location=dev)["state"])
+        net.load_state_dict(torch_load(MODEL, map_location=dev)["state"])
     net.eval()
     out = []
     for b in range(0, len(X), batch):

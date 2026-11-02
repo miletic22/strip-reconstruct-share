@@ -189,6 +189,25 @@ def test_cli_per_page_and_mixed(tmp_path, monkeypatch, capsys):
     assert "single-page tsp: 1.0000" in capsys.readouterr().out
 
 
+def test_cli_single_page_without_ground_truth(tmp_path, monkeypatch):
+    ids, C, gt, _ = synthetic_compat([37], 0.8, seed=2, flip_prob=0.5)
+    ds = tmp_path / "ds"                                  # real material: no ground_truth.json
+    ds.mkdir()
+    (ds / "manifest.json").write_text(json.dumps(
+        {"version": 1, "scenario": {}, "pieces": [{"id": p, "file": f"pieces/{p}.jpg"} for p in ids]}))
+    np.savez(tmp_path / "c.npz", ids=np.array(ids), L=C.dense)
+    chains = {}
+    for flag in ["--single-page", "--mixed"]:
+        out = tmp_path / f"sol{flag}.json"
+        monkeypatch.setattr(sys, "argv", ["x", str(ds), str(tmp_path / "c.npz"), str(out),
+                                          "--method", "tsp", "--time-limit", "1", flag])
+        main()
+        chains[flag] = Solution.load(out).chains
+    assert len(chains["--single-page"]) == 1 and sorted(chains["--single-page"][0]) == sorted(ids)
+    assert len(chains["--mixed"]) > 1                     # the default break cuts the one page
+    assert evaluate(gt, Solution.load(tmp_path / "sol--single-page.json"))["neighbor_accuracy"] > 0.7
+
+
 def test_mcmc_marginals_on_easy_and_ambiguous_pages():
     from strip.global_solve import mcmc_marginals, page_posterior
     ids, C, gt, _ = perfect_compat([10], 0.0, seed=1)
@@ -307,3 +326,43 @@ def test_review_order_breaks_ties_by_margin():
     assert review_order(marginal, margin, "rank_average")[0] in (1, 3)
     ok = np.array([True, False, True, True])
     assert review_budget(order, ok, 0.99) == 0.5
+
+
+def test_spectral_clusters_logs_no_convergence_and_raises_other_errors(monkeypatch):
+    from scipy.sparse.linalg import ArpackNoConvergence
+    import strip.global_solve as gs
+    ids, C, gt, _ = synthetic_compat([40, 40, 40], 0.9, seed=0)
+    W = affinity(C)
+
+    def no_conv(*a, **k):
+        raise ArpackNoConvergence("no convergence", np.zeros(0), np.zeros((0, 0)))
+    monkeypatch.setattr(gs, "eigsh", no_conv)
+    info = {}
+    parts = spectral_clusters(W, 60, info=info)
+    assert sorted(np.concatenate(parts).tolist()) == list(range(120))
+    assert info["spectral_no_convergence"] >= 1
+
+    def broken(*a, **k):
+        raise ValueError("a bug, not a convergence failure")
+    monkeypatch.setattr(gs, "eigsh", broken)
+    with pytest.raises(ValueError):
+        spectral_clusters(W, 60)
+
+
+def test_turned_signature_reversed_within_own_length():
+    from strip.global_solve import _sig_sim, group_pages, reverse_signatures
+    rng = np.random.default_rng(1)
+    page = rng.normal(size=400)                           # one page's ink profile, in bins
+    L = 440                                               # padded to the pile's longest strip
+    own = np.array([400, 400, 360, 360])                  # two strips of the page are cut shorter
+    S = np.zeros((4, L))
+    for k, n in enumerate(own):
+        S[k, :n] = page[:n] + rng.normal(0, 0.2, n)
+    S[2:, :] = reverse_signatures(S[2:], own[2:])         # ... and scanned upside down
+    S /= np.linalg.norm(S, axis=1, keepdims=True)
+    R = reverse_signatures(S, own)
+    assert _sig_sim(S[:1], R[2:3], 3)[0, 0] > 0.9
+    assert _sig_sim(S[:1], S[2:3, ::-1], 3)[0, 0] < 0.5   # whole-vector reversal misses it
+    chains = [[0, 1], [2, 3]]
+    assert len(group_pages(chains, S, mirror=True, min_sim=0.4, lengths=own)) == 1
+    assert len(group_pages(chains, S, mirror=True, min_sim=0.4)) == 2

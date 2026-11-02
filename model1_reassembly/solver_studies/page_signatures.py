@@ -14,8 +14,13 @@ from strip.pieces import load_dataset
 BIN = 8          # px per signature bin (300 dpi: ~0.7 mm)
 
 
+def bins(p):
+    """The signature's own length in bins (the rest of the padded vector is padding)."""
+    return -(-p.ink.shape[1] // BIN)
+
+
 def signature(p, length):
-    prof = p.ink.sum(axis=0).astype(np.float64)               # along the strip
+    prof = p.ink_any.sum(axis=0).astype(np.float64)               # along the strip
     prof = np.convolve(prof, np.ones(BIN) / BIN, mode="same")[::BIN]
     out = np.zeros(length)
     out[:min(length, prof.size)] = prof[:length]

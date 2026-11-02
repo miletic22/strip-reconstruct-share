@@ -24,6 +24,7 @@ import torch
 from eval_lines import tess_line  # noqa: E402
 from train_lines import CRNN, ROOT, Lines, collate, decode  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 from rapidfuzz.distance import Levenshtein  # noqa: E402
 
 
@@ -39,7 +40,7 @@ def main():
     rows = [json.loads(l) for l in open(d / "labels.jsonl")]
     rows = [r for r in rows if r["render"] == a.render and len(r["text"]) >= 25]
     rows = random.Random(a.seed).sample(rows, a.n)
-    ck = torch.load(ROOT / a.model, map_location="cpu")
+    ck = torch_load(ROOT / a.model)
     cs = ck["charset"]
     m = CRNN(len(cs) + 1); m.load_state_dict(ck["model"]); m.eval()
     items = [(d / "img" / r["file"], r["text"]) for r in rows]

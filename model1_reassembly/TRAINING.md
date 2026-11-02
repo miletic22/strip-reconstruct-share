@@ -59,6 +59,18 @@ The raw S-CDIP scores come first: `python -m strip.deep.compat data/s_cdip runs/
 ⚠ `calibration_s0.json` (the `strip.scale` default) has the same settings (20 pages × 6 sets,
 15 documents, S-CDIP dev) but different weights; its exact command was not recorded.
 
+**Held-out reliability in the shipped calibration files is optimistic.** Every shipped
+`calibration_*.json` was written when `calibrate.py` drew each set from all validation pages
+by its own permutation. The "held-out" half of the sets therefore shared pages with the fit
+half: 10 of 57 distinct held-out pages (18%) for the v1 files, and 13 of 34 (38%) for
+`calibration_s0_sidewaysonly.json`. Every held-out document (15 of 15, and 16 of 19 sideways)
+also had pages in the fit. `calibrate.py` now splits the validation documents once into
+disjoint fit and held-out halves (8 / 7 documents for v1, 10 / 10 sideways, no page in two
+held-out sets). The shipped files were not refitted. A refit gives a new calibration, fitted
+on half the documents, and changes every downstream log-odds. It is the author's decision,
+since the frozen pile and single-page results use the current files. With the same commands
+as above, it writes `fit_docs` and `heldout_docs` into the file.
+
 ## 3. Sideways EdgeNet: `models/deep/edgenet_s0_sidewaysonly.pt`
 
 Two fine-tuning steps from `edgenet_s0.pt`:
@@ -146,8 +158,24 @@ uv run python model1_reassembly/large_piles/pile_rerank.py fit data/sr_devpile_n
 ```
 
 `pile_rerank.joblib` (7 features) is the same fit before the roughness features were added.
-Held-out dev top-1 among shortlisted candidates: 97.4% (sideways, 9 features). Frozen in
+Held-out dev top-1 among shortlisted candidates (fit on the dev pages with even sha1 parity of
+the page id, scored on the others): 97.6% sideways, 98.7% normal feed, 9 features. Frozen in
 `docs/sideways_pile_frozen.md` (freeze 3) and `docs/normal_pile_v2_frozen.md`.
+
+## 7. Pile join calibration: `models/scale/pile_join_cal_*.json`
+
+A Platt map from a join's margin confidence to a calibrated score, one per feed, fitted on the
+frozen solution of that feed's dev pile (no re-solving):
+
+```bash
+uv run python model1_reassembly/large_piles/join_cal.py fit data/sr_devpile_normal_v2 \
+    runs/scale/devn9_0.4_15_-1_solution.json models/scale/pile_join_cal_normal.json
+uv run python model1_reassembly/large_piles/join_cal.py fit data/sr_devpile_sideways \
+    runs/scale/devs9_2_15_-1_solution.json models/scale/pile_join_cal_sideways.json
+```
+
+The form (Platt rather than isotonic) was chosen by page-disjoint cross-validation on the dev
+piles. Test reliability: `docs/pile_join_calibration.md`.
 
 ## Reproducing the results
 

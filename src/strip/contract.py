@@ -7,6 +7,9 @@ A dataset directory looks like:
       pieces/<id>.jpg      one scan per piece, piece on a blue backing, skewed, noisy
       ground_truth.json    what only the evaluator may read
 
+manifest.json's "scenario" may say "flips_possible": false when no piece can be
+turned 180° (simulated sets); when it is missing, flips are assumed possible.
+
 A solver writes a solution.json:
 
     {
@@ -103,3 +106,8 @@ class Solution:
 
 def load_manifest(dataset: Path) -> dict:
     return json.loads((Path(dataset) / "manifest.json").read_text())
+
+
+def allows_flips(manifest: dict) -> bool:
+    """scenario.flips_possible; True when missing (a strip of real material can be turned)."""
+    return bool(manifest.get("scenario", {}).get("flips_possible", True))

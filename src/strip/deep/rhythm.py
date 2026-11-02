@@ -34,6 +34,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from ..weights import torch_load
+
 ROWS = 24
 K = 8                     # windows along the strip
 CTX = 32
@@ -196,7 +198,7 @@ def score(args) -> None:
     from .compat import view_bands
     dev = device()
     net = RhythmNet().to(dev)
-    net.load_state_dict(torch.load(args.model, map_location="cpu", weights_only=False)["state"])
+    net.load_state_dict(torch_load(args.model)["state"])
     net.eval()
     man = load_manifest(args.dataset)
     pieces = load_dataset(args.dataset, man, workers=args.workers)

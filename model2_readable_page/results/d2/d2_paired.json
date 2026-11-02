@@ -1,0 +1,24 @@
+{
+ "source": "eval_d2_cv.json",
+ "metric": "Tesseract (eng) word recall against the ISRI text",
+ "pairs": {
+  "A4 + filler vs compose (today)": {
+   "pages": 19,
+   "mean_diff": 0.03773569866342787,
+   "ci95": [
+    0.01930277357202764,
+    0.05614875387765121
+   ],
+   "better_pages": 14
+  },
+  "A4 + filler vs A4 frame + fit": {
+   "pages": 19,
+   "mean_diff": 0.06898497415034652,
+   "ci95": [
+    0.04259369473004987,
+    0.09547132627435723
+   ],
+   "better_pages": 16
+  }
+ }
+}

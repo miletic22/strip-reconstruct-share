@@ -3,6 +3,7 @@
     uv run python model1_reassembly/large_piles/pile_rerank.py fit   <dev_pile> <compat.npz>
     uv run python model1_reassembly/large_piles/pile_rerank.py apply <pile> <compat.npz> <out.npz>
     ... [--model models/scale/pile_rerank_normal.joblib]   (default: the sideways model)
+    ... [--cache-dir DIR]   (strip features; default <out folder>/cache, for fit <compat folder>/cache)
 
 pile_contour.py compares every pair of views on contours pooled to 4 px, which is what fits
 27,000 views; the single-page channel (strip.physical, 94.7% on test set C) works at 1 px.
@@ -23,6 +24,7 @@ Models fitted on the first seven features (the frozen sideways model) get those 
 A gradient-boosted classifier fitted on the dev pile (data/sr_devpile_sideways, training-side
 pages only) gives the new log-odds; the shortlist is re-sorted. Nothing is fitted on the pile
 it is applied to. -> models/scale/pile_rerank.joblib"""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -32,7 +34,9 @@ import numpy as np
 import torch
 
 from strip.contract import GroundTruth
+from strip.dscache import cache_file
 from strip.physical import contour_rms, extract_features, highpass, views
+from strip.weights import joblib_load
 
 SIGMA, WINDOW = 64, 32
 MODEL = Path("models/scale/pile_rerank.joblib")
@@ -64,9 +68,10 @@ def pair_corr(B: np.ndarray, T: np.ndarray, I: np.ndarray, J: np.ndarray, batch:
     return out
 
 
-def features(pile: Path, compat: Path):
+def features(pile: Path, compat: Path, cache_dir: Path):
     z = dict(np.load(compat))
-    f = views(extract_features(pile, Path("runs/physical/cache") / f"{pile.name}.npz"), True)
+    f = views(extract_features(pile, cache_file(cache_dir, pile)), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, okb = unit_hp(f["bottom"])
     T, okt = unit_hp(f["top"])
@@ -116,8 +121,14 @@ def main():
         k = sys.argv.index("--model")
         MODEL = Path(sys.argv[k + 1])
         del sys.argv[k:k + 2]
+    cache_dir = None
+    if "--cache-dir" in sys.argv:
+        k = sys.argv.index("--cache-dir")
+        cache_dir = Path(sys.argv[k + 1])
+        del sys.argv[k:k + 2]
     mode, pile, compat = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    z, X, L = features(pile, compat)
+    out_dir = Path(sys.argv[4]).parent if mode == "apply" else compat.parent
+    z, X, L = features(pile, compat, cache_dir or out_dir / "cache")
     idx = z["idx"]
     m, K = idx.shape
     if mode == "fit":
@@ -133,7 +144,9 @@ def main():
                 good |= {(up(a), up(b)), (up(b) ^ 1, up(a) ^ 1)}
         Y = np.array([[(r, int(c)) in good for c in idx[r]] for r in range(m)])
         # fit on half the pages' views, report top-1 on the other half
-        page_of = np.array([hash(gt.pieces[ids[v // 2]].page_id) % 2 for v in range(m)])
+        # sha1 parity, not hash(): Python salts str hashes per process, so the split moved every run
+        half = {p: hashlib.sha1(p.encode()).digest()[0] % 2 for p in gt.pages}
+        page_of = np.array([half[gt.pieces[ids[v // 2]].page_id] for v in range(m)])
         res = {}
         for name, tr in (("half", page_of == 0), ("all", np.ones(m, bool))):
             clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0)
@@ -148,7 +161,7 @@ def main():
                 joblib.dump(clf, MODEL)
         print(json.dumps(res, indent=1))
         return
-    clf = joblib.load(MODEL)
+    clf = joblib_load(MODEL)
     X = X[..., :clf.n_features_in_]
     p = np.clip(clf.predict_proba(X.reshape(-1, X.shape[-1]))[:, 1], 1e-9, 1 - 1e-9).reshape(m, K)
     new = np.where(L, np.log(p / (1 - p)), -np.inf)

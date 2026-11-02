@@ -30,23 +30,33 @@ from dataclasses import replace
 
 import numpy as np
 
-from ..pieces import Piece, extract
+from ..pieces import BACKING_TOL, CALIBRATED_BACKING, Piece, extract
 
 ROWS = 24
 BLANK_INK = 0.0015       # strips with less ink than this are dropped, like blank strips in D1-D3
 
 
-BACKING = np.array([38.0, 72.0, 150.0])   # generate.BACKING_RGB, painted behind every piece
+BACKING = CALIBRATED_BACKING   # generate.BACKING_RGB, painted behind every piece
+
+
+def backing(p: Piece) -> np.ndarray:
+    """The backing ink_map separates from paper: the calibrated one when the piece's
+    measured backing is within scanner noise of it (so EdgeNet sees exactly its training
+    input), else the measured one."""
+    bg = np.asarray(p.background, np.float64)
+    return BACKING if np.linalg.norm(bg - BACKING) <= BACKING_TOL else bg
 
 
 def ink_map(p: Piece) -> np.ndarray:
     """Darkness of every pixel that is not explained as paper, backing or a blend of
     the two (the blurred cut edge). Unlike Piece.ink it keeps coloured ink: blue
     stamps, signatures and hyperlinks are common on Serbian official paper, and
-    Piece.ink drops anything with colour so that the blue backing never counts."""
+    Piece.ink drops anything with colour so that the blue backing never counts.
+    Ink of the backing's own colour at the cut edge is taken for backing: the scan
+    cannot tell them apart."""
     rgb = p.rgb.astype(np.float32)
     paper = np.asarray(p.tint, np.float32)
-    d = BACKING - paper
+    d = backing(p) - paper
     c = rgb - paper
     alpha = (c @ d) / float(d @ d)
     resid = np.linalg.norm(c - alpha[..., None] * d, axis=2)

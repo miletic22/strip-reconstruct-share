@@ -47,7 +47,7 @@ A pile run takes a large share of a laptop's memory. Run one at a time, or sever
 
 | Folder | What | Main entry points |
 |---|---|---|
-| `single_page/` | one page's strips at a time: benchmarks against published results, seeds, ablations, review rule, forensic likelihood ratios | `eval_seeds.py`, `run_eval.py`, `ablation.py`, `h2h_paixao.py` |
+| `single_page/` | one page's strips at a time: benchmarks against published results, seeds, ablations, review rule, forensic likelihood ratios | `eval_seeds.py`, `ablation.py`, `h2h_paixao.py` |
 | `paper_tools/` | figures and tables of the paper, read from result files | `paper_figures.py`, `paper_appendix.py` |
 | `solver_studies/` | solver, posterior, review queue, page grouping and damage studies | `review_queue.py`, `posterior_learned.py`, `page_grouping.py` |
 | `sideways_feed/` | pages fed into the shredder sideways (cut along the text lines): test sets, feed detector training set | `sideways_sets_v2.py`, `sideways_eval.py`, `feed_train_set.py` |

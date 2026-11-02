@@ -27,6 +27,7 @@ import torch
 import torch.nn.functional as F
 
 from .model import STRIDE, EdgeNet, PairNet, aligned_scores, shifted_scores
+from ..weights import torch_load
 
 
 def device() -> torch.device:
@@ -328,7 +329,7 @@ def train_a(args) -> None:
     print(f"train pages {len(tr)} ({len(tr.docs)} docs), val pages {len(va)} ({len(va.docs)} docs)", flush=True)
     net = EdgeNet(rows=tr.pages[0]["top"].shape[1], dim=args.dim, width=args.width).to(dev)
     if args.init:
-        net.load_state_dict(torch.load(args.init, map_location="cpu", weights_only=False)["state"])
+        net.load_state_dict(torch_load(args.init)["state"])
     if args.channels_last:
         net = net.to(memory_format=torch.channels_last)
     opt = torch.optim.AdamW(net.parameters(), lr=args.lr, weight_decay=1e-4)
@@ -393,7 +394,7 @@ def save(path: Path, net: torch.nn.Module, meta: dict) -> None:
 
 
 def load_edgenet(path: Path, dev) -> EdgeNet:
-    ck = torch.load(path, map_location="cpu", weights_only=False)
+    ck = torch_load(path)
     net = EdgeNet(**ck["cfg"])
     net.load_state_dict(ck["state"])
     net.meta = ck["meta"]
@@ -401,7 +402,7 @@ def load_edgenet(path: Path, dev) -> EdgeNet:
 
 
 def load_pairnet(path: Path, dev) -> PairNet:
-    ck = torch.load(path, map_location="cpu", weights_only=False)
+    ck = torch_load(path)
     net = PairNet(ck["cfg"]["backbone"], pretrained=False, rows=ck["cfg"]["rows"])
     net.load_state_dict(ck["state"])
     net.meta = ck["meta"]

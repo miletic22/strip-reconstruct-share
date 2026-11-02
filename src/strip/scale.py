@@ -37,11 +37,11 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .contract import load_manifest
-from .deep.compat import EMB_POOL, load_calibration, logit, view_bands
+from .contract import allows_flips, load_manifest
+from .deep.bands import piece_bands, stack_bands
+from .deep.compat import EMB_POOL, load_calibration, logit, reverse_bands
 from .deep.model import STRIDE
 from .deep.train import device, load_edgenet, to_dev
-from .features import make_views
 from .pieces import load_dataset
 
 
@@ -83,26 +83,30 @@ def shortlist(eb: torch.Tensor, et: torch.Tensor, k: int, max_shift_px: int = 16
     b = torch.cat([F.avg_pool1d(x.float().transpose(1, 2), pool, pool).transpose(1, 2).half()
                    for x in et.split(2048)])
     m, q, d = a.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     ms = max_shift_px // EMB_POOL
     bp = F.pad(b, (0, 0, ms, ms))
-    # one shifted copy of the tops at a time (all 2 * ms + 1 at once is ~12 GB at 21k views);
-    # the running best over shifts is (m, m) float16
-    best = torch.full((m, m), -torch.inf, device=eb.device, dtype=torch.float16)
     af = a.reshape(m, q * d)
-    for s in range(-ms, ms + 1):
-        sh = bp[:, ms + s:ms + s + q].reshape(m, q * d)
-        for i in range(0, m, block):
-            torch.maximum(best[i:i + block], af[i:i + block] @ sh.T, out=best[i:i + block])
-        del sh
     out = np.empty((m, k), np.int64)
     rows = torch.arange(m, device=eb.device)
-    for i in range(0, m, block):
-        bl = best[i:i + block].float()
-        r = rows[i:i + block]
-        bl[torch.arange(len(r)), r] = -torch.inf
-        if flips:
-            bl[torch.arange(len(r)), r ^ 1] = -torch.inf
-        out[i:i + block] = bl.topk(k, dim=1).indices.cpu().numpy()
+    outer = 4 * block
+    for o in range(0, m, outer):
+        # the running best over shifts for `outer` rows only, (outer, m) float16, not (m, m);
+        # one shifted copy of the tops at a time (all 2 * ms + 1 at once is ~12 GB at 21k views)
+        best = torch.full((min(outer, m - o), m), -torch.inf, device=eb.device, dtype=torch.float16)
+        for s in range(-ms, ms + 1):
+            sh = bp[:, ms + s:ms + s + q].reshape(m, q * d)
+            for i in range(o, min(o + outer, m), block):
+                torch.maximum(best[i - o:i - o + block], af[i:i + block] @ sh.T, out=best[i - o:i - o + block])
+            del sh
+        for i in range(o, min(o + outer, m), block):
+            bl = best[i - o:i - o + block].float()
+            r = rows[i:i + block]
+            bl[torch.arange(len(r)), r] = -torch.inf
+            if flips:
+                bl[torch.arange(len(r)), r ^ 1] = -torch.inf
+            out[i:i + block] = bl.topk(k, dim=1).indices.cpu().numpy()
+        del best
     return out
 
 
@@ -162,15 +166,28 @@ def calibrated(S_cand: np.ndarray, idx: np.ndarray, mu: np.ndarray, sd: np.ndarr
     return np.where(ok, L, -np.inf).astype(np.float32)
 
 
-def compute(views, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 48, dev=None,
+def flip_views(top: np.ndarray, bot: np.ndarray, width: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Bands of every piece and of the piece turned 180° (view 2i, 2i + 1, the order of
+    features.make_views): the turned view's top band is the bottom band read from the
+    other end (compat.reverse_bands), so no rotated copy of any strip is made."""
+    n, r, w = top.shape
+    T, B = np.empty((2 * n, r, w), np.uint8), np.empty((2 * n, r, w), np.uint8)
+    T[0::2], B[0::2] = top, bot
+    T[1::2], B[1::2] = reverse_bands(bot, width), reverse_bands(top, width)
+    return T, B, np.repeat(width, 2)
+
+
+def compute(bands, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 48, dev=None,
             seed: int = 0) -> dict:
+    """bands: (top, bot, width) of every node (deep.bands.stack_bands; flip_views with flips)."""
     dev = dev or device()
     t = {}
     t0 = time.time()
-    top, bot, width = view_bands(views)
+    top, bot, width = bands
     et_pad, eb = embed_half(edgenet, top, bot, width, dev, pad=40)
     et = et_pad[:, 40:-40]
-    m = len(views)
+    m = len(top)
+    k = min(k, m - (2 if flips else 1))
     t["embed"] = time.time() - t0
     t0 = time.time()
     idx = shortlist(eb, et, k, flips=flips)
@@ -222,16 +239,22 @@ def run(dataset: Path, out: Path, edgenet_path: Path, calib_path: Path, k: int, 
     t0 = time.time()
     dev = device()
     man = load_manifest(dataset)
-    flips = bool(man["scenario"].get("flips_possible", False))
-    pieces = load_dataset(dataset, man, workers=workers)
-    views = make_views(pieces) if flips else pieces
+    flips = allows_flips(man)
+    # edge bands only, extracted in the workers: holding every Piece (and with flips a
+    # rotated copy of each) took about 5.6 MB per strip, 59 GB for 10,664 strips
+    bands = stack_bands(load_dataset(dataset, man, workers=workers, then=piece_bands))
+    n = len(bands[0])
+    if flips:
+        bands = flip_views(*bands)
+    views_flipped = np.tile([False, True], n) if flips else np.zeros(n, bool)
     t_load = time.time() - t0
-    res = compute(views, load_edgenet(edgenet_path, dev), load_calibration(calib_path), flips, k, sample, dev)
+    res = compute(bands, load_edgenet(edgenet_path, dev), load_calibration(calib_path), flips, k, sample, dev)
+    del bands
     out.parent.mkdir(parents=True, exist_ok=True)
-    info = {"n_pieces": len(pieces), "nodes": len(views), "k": k, "load_seconds": round(t_load, 1),
+    info = {"n_pieces": n, "nodes": len(views_flipped), "k": k, "load_seconds": round(t_load, 1),
             **{f"{a}_seconds" if a != "pairs_scored" else a: (round(v, 1) if isinstance(v, float) else v)
                for a, v in res.pop("timing").items()}}
-    np.savez(out, ids=np.array([p.id for p in pieces]), views_flipped=np.array([v.flipped for v in views]),
+    np.savez(out, ids=np.array([e["id"] for e in man["pieces"]]), views_flipped=views_flipped,
              flips=np.array(flips), info=np.array(json.dumps(info)), **res)
     print(json.dumps(info), flush=True)
     return info

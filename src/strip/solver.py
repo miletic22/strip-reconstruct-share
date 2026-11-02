@@ -14,16 +14,12 @@ import argparse
 import time
 from pathlib import Path
 
-import joblib
 import numpy as np
 
-from .contract import Solution, load_manifest
+from .contract import Solution, allows_flips, load_manifest  # noqa: F401  (allows_flips: re-exported)
 from .features import NAMES, make_views, pair_features, same_piece
 from .pieces import Piece, load_dataset
-
-
-def allows_flips(manifest: dict) -> bool:
-    return bool(manifest.get("scenario", {}).get("flips_possible", True))
+from .weights import joblib_load
 
 
 def join_probabilities(model, F: np.ndarray, columns: list[str] | None = None) -> np.ndarray:
@@ -160,7 +156,7 @@ def solve(dataset: Path, model_path: Path, threshold: float, workers: int = 8,
     t1 = time.time()
     F = pair_features(views)
     t2 = time.time()
-    bundle = joblib.load(model_path)
+    bundle = joblib_load(model_path)
     P = join_probabilities(bundle["model"], F, columns or bundle["columns"])
     sol = assemble(views, P, threshold, allows_flips(load_manifest(dataset)))
     if verbose:
