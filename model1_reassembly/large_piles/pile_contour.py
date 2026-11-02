@@ -41,6 +41,7 @@ def scan(B: np.ndarray, T: np.ndarray, k: int, flips: bool, block: int = 512):
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     Bt, Tt = torch.from_numpy(B).to(dev), torch.from_numpy(T).to(dev)
     m, W = B.shape
+    k = min(k, m - (2 if flips else 1))         # a small pile has fewer candidates than k
     w = WINDOW // POOL
     top_v = np.zeros((m, k), np.float32)
     top_i = np.zeros((m, k), np.int64)

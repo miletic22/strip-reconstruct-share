@@ -56,7 +56,7 @@ from types import SimpleNamespace
 import numpy as np
 from scipy import sparse
 from scipy.sparse.csgraph import connected_components, min_weight_full_bipartite_matching
-from scipy.sparse.linalg import eigsh
+from scipy.sparse.linalg import ArpackNoConvergence, eigsh
 
 from .contract import GroundTruth, PageTruth, PieceTruth, Solution
 
@@ -492,9 +492,12 @@ def affinity(compat: Compat, k: int = 10, tau: float = 0.5) -> sparse.csr_matrix
     return W
 
 
-def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2) -> list[np.ndarray]:
+def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2,
+                      info: dict | None = None) -> list[np.ndarray]:
     """Recursive spectral bisection: split each connected part at the normalised-cut
-    sweep of its Fiedler vector until every part has at most max_size nodes."""
+    sweep of its Fiedler vector until every part has at most max_size nodes. If the
+    eigensolver does not converge, that part is split at a random order instead and
+    info["spectral_no_convergence"] counts it."""
     out, stack = [], [np.arange(W.shape[0])]
     while stack:
         nodes = stack.pop()
@@ -526,8 +529,10 @@ def spectral_clusters(W: sparse.csr_matrix, max_size: int, min_frac: float = 0.2
             _, vec = eigsh(Nm, k=2, which="LA", tol=1e-4, maxiter=5000,
                            v0=np.random.default_rng(0).random(len(nodes)))
             f = vec[:, 0] / np.sqrt(d)            # eigsh returns ascending: [:, 0] is 2nd largest
-        except Exception:
+        except ArpackNoConvergence:
             f = np.random.default_rng(0).random(len(nodes))
+            if info is not None:
+                info["spectral_no_convergence"] = info.get("spectral_no_convergence", 0) + 1
         order = np.argsort(f)
         pos = np.empty(len(nodes), np.int64)
         pos[order] = np.arange(len(nodes))
@@ -881,7 +886,7 @@ def _cluster_solve(compat: Compat, s: Settings, timing: dict) -> list[list[int]]
     t = time.time()
     W = affinity(compat, min(s.k, 10))
     # GTSP clusters cost ~4x an ATSP of the same size (views + Noon-Bean), so keep them smaller
-    clusters = spectral_clusters(W, s.max_cluster // 3 if compat.flips else s.max_cluster)
+    clusters = spectral_clusters(W, s.max_cluster // 3 if compat.flips else s.max_cluster, info=timing)
     timing["cluster"] = timing.get("cluster", 0) + time.time() - t
     timing["n_clusters"] = len(clusters)
     t = time.time()
