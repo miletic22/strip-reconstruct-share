@@ -10,12 +10,11 @@ import json
 import time
 from pathlib import Path
 
-import joblib
-
 from strip.contract import GroundTruth, load_manifest
 from strip.evaluate import evaluate
 from strip.lm import LineScorer
 from strip.pipeline import prepare, solve
+from strip.weights import joblib_load
 
 KEYS = [("neighbor_accuracy", "neighbour acc."), ("join_precision", "join precision"),
         ("perfect_page_rate", "perfect pages"), ("page_ari", "page grouping (ARI)"),
@@ -30,7 +29,7 @@ def main() -> None:
     ap.add_argument("--threshold", type=float, default=0.1)
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    bundle = joblib.load(args.model)
+    bundle = joblib_load(args.model)
     scorer = LineScorer()
 
     results = {}

@@ -39,6 +39,7 @@ from kill_test import compose_oracle, crop_gray, full_gray  # noqa: E402
 from make_lines import pdf_lines  # noqa: E402
 from strip.pieces import extract, rotated  # noqa: E402
 from strip.textsearch import compose, paper_gray  # noqa: E402
+from strip.weights import torch_load  # noqa: E402
 
 LINE_H = 48
 NONE = 255
@@ -168,7 +169,7 @@ def a4_rows(job, rng, pieces, idstrips, ends, scales, clean, lines, pad, out) ->
         torch.set_num_threads(1)
         from fill_train import UNet, fill_page
         if "m" not in _FILL:
-            m = UNet(); m.load_state_dict(torch.load(job["fill_model"], map_location="cpu")); m.eval()
+            m = UNet(); m.load_state_dict(torch_load(job["fill_model"])); m.eval()
             _FILL["m"] = m
         imgs["a4fill"] = fill_page(_FILL["m"], img, cover, torch.device("cpu"))[0]
     safe = job["page_id"].replace("/", "_")

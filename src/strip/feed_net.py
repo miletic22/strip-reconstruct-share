@@ -26,6 +26,7 @@ import torch
 from torch import nn
 
 from .feed import DEV, MIXED, TEST, TRAIN
+from .weights import torch_load
 
 H, W, N_WIN = 32, 256, 6
 MODEL = Path("models/feed_net.pt")
@@ -33,7 +34,7 @@ CACHE = Path("runs/sideways/feed_win")
 
 
 def windows(p) -> np.ndarray:
-    ink = p.ink
+    ink = p.ink_any
     if (ink > 0.5).sum() < 200:
         return np.zeros((0, H, W), np.uint8)
     h, L = ink.shape
@@ -126,7 +127,7 @@ def window_logits(X: np.ndarray, net=None, batch: int = 1024) -> np.ndarray:
     dev = _dev()
     if net is None:
         net = FeedNet().to(dev)
-        net.load_state_dict(torch.load(MODEL, map_location=dev)["state"])
+        net.load_state_dict(torch_load(MODEL, map_location=dev)["state"])
     net.eval()
     out = []
     for b in range(0, len(X), batch):

@@ -14,7 +14,6 @@ import shutil
 from pathlib import Path
 
 import cv2
-import joblib
 import numpy as np
 import pymupdf
 
@@ -24,6 +23,7 @@ from strip.lm import LineScorer
 from strip.pipeline import prepare, solve
 from strip.rerank import NAMES2, text_pair
 from strip.features import NAMES
+from strip.weights import joblib_load
 
 W = 640  # demo image width in px
 
@@ -53,7 +53,7 @@ def main() -> None:
 
     gt = GroundTruth.load(args.dataset / "ground_truth.json")
     manifest = load_manifest(args.dataset)
-    bundle = joblib.load(args.model)
+    bundle = joblib_load(args.model)
     scorer = LineScorer()
     prep = prepare(args.dataset, 12, False, scorer)
     trace = {}

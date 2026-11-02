@@ -1088,11 +1088,25 @@ def with_page_cues(compat: Compat, cues: np.ndarray, weight: float, q: float = 7
     return Compat.from_topk(idx, val, compat.floor, compat.flips)
 
 
-def _sig_sim(A: np.ndarray, B: np.ndarray, shift: int, mirror: bool = False) -> np.ndarray:
+def reverse_signatures(S: np.ndarray, lengths: np.ndarray | None = None) -> np.ndarray:
+    """Signatures read backwards (the strip turned 180°). Each row is reversed within
+    its own length (bins), padding stays at the end; without lengths, the whole row
+    (right only if every strip is as long as the padded vector)."""
+    if lengths is None:
+        return S[:, ::-1]
+    lengths = np.clip(np.rint(lengths).astype(int), 0, S.shape[1])
+    R = np.zeros_like(S)
+    for k, n in enumerate(lengths):
+        R[k, :n] = S[k, :n][::-1]
+    return R
+
+
+def _sig_sim(A: np.ndarray, B: np.ndarray, shift: int, mirror: bool = False,
+             B_rev: np.ndarray | None = None) -> np.ndarray:
     """Best cosine over small shifts; with mirror, also against B read backwards
-    (a fragment that is upside down relative to the other)."""
+    (a fragment that is upside down relative to the other; B_rev, default B[:, ::-1])."""
     best = np.full((len(A), len(B)), -1.0)
-    for Bx in ([B, B[:, ::-1]] if mirror else [B]):
+    for Bx in ([B, B[:, ::-1] if B_rev is None else B_rev] if mirror else [B]):
         for d in range(-shift, shift + 1):
             best = np.maximum(best, A @ np.roll(Bx, d, axis=1).T)
     return best
@@ -1100,7 +1114,8 @@ def _sig_sim(A: np.ndarray, B: np.ndarray, shift: int, mirror: bool = False) -> 
 
 def group_pages(chains: list[list[int]], signatures: np.ndarray, widths: np.ndarray | None = None,
                 page_width: float | None = None, min_sim: float = 0.2, shift: int = 3,
-                slack: float = 1.05, mirror: bool = False) -> list[list[int]]:
+                slack: float = 1.05, mirror: bool = False,
+                lengths: np.ndarray | None = None) -> list[list[int]]:
     """Group chains (page fragments) into pages by a page-level signature.
 
     signatures: one unit vector per node (piece), e.g. the ink profile along
@@ -1111,15 +1126,21 @@ def group_pages(chains: list[list[int]], signatures: np.ndarray, widths: np.ndar
     Average-linkage agglomeration merges the most similar groups while the
     similarity is >= min_sim and, if widths and the page width are known, the
     merged width fits on one page (sum of widths <= slack * page_width).
+    lengths: each node's signature length in bins (padding excluded); with mirror,
+    a fragment is read backwards within its width-weighted mean length.
     Returns groups as lists of chain indices."""
     S = np.asarray(signatures, np.float64)
     w = np.ones(len(S)) if widths is None else np.asarray(widths, np.float64)
     G = np.stack([(S[c] * w[c, None]).sum(0) for c in chains])
     G /= np.linalg.norm(G, axis=1, keepdims=True) + 1e-12
     gw = np.array([w[c].sum() for c in chains])
+    lens = None if lengths is None else np.asarray(lengths, np.float64)
+    gl = None if lens is None else np.array([(lens[c] * w[c]).sum() for c in chains]) / gw
+    rev = lambda g, k: reverse_signatures(g, None if gl is None else gl[k])
     members = [[k] for k in range(len(chains))]
     alive = np.ones(len(chains), bool)
-    M = _sig_sim(G, G, shift, mirror)
+    R = rev(G, slice(None))
+    M = _sig_sim(G, G, shift, mirror, R)
     np.fill_diagonal(M, -np.inf)
     cap = None if (widths is None or page_width is None) else slack * page_width
     while True:
@@ -1134,12 +1155,15 @@ def group_pages(chains: list[list[int]], signatures: np.ndarray, widths: np.ndar
         members[a] += members[b]
         alive[b] = False
         Gb = G[b]
-        if mirror and _sig_sim(G[a:a + 1], Gb[None, ::-1], shift)[0, 0] > _sig_sim(G[a:a + 1], Gb[None], shift)[0, 0]:
-            Gb = Gb[::-1]                       # align b's reading direction with a's before averaging
+        if mirror and _sig_sim(G[a:a + 1], R[b:b + 1], shift)[0, 0] > _sig_sim(G[a:a + 1], Gb[None], shift)[0, 0]:
+            Gb = R[b]                           # align b's reading direction with a's before averaging
         G[a] = G[a] * gw[a] + Gb * gw[b]
+        if gl is not None:
+            gl[a] = (gl[a] * gw[a] + gl[b] * gw[b]) / (gw[a] + gw[b])
         gw[a] += gw[b]
         G[a] /= np.linalg.norm(G[a]) + 1e-12
-        row = _sig_sim(G[a:a + 1], G, shift, mirror)[0]
+        R[a] = rev(G[a:a + 1], slice(a, a + 1))[0]
+        row = _sig_sim(G[a:a + 1], G, shift, mirror, R)[0]
         M[a], M[:, a] = row, row
         M[a, a] = -np.inf
     return [members[k] for k in np.nonzero(alive)[0]]
@@ -1147,22 +1171,27 @@ def group_pages(chains: list[list[int]], signatures: np.ndarray, widths: np.ndar
 
 def solve_pages(ids: list[str], L, signatures: np.ndarray, settings: Settings | None = None,
                 widths: np.ndarray | None = None, page_width: float | None = None,
-                min_sim: float = 0.2, allow_flips: bool = False, orient=None) -> Solution:
+                min_sim: float = 0.2, allow_flips: bool = False, orient=None,
+                lengths: np.ndarray | None = None) -> Solution:
     """Mixed pile with page grouping: (1) ordered fragments from the solver with
     its break cost, (2) fragments grouped into pages by signature (group_pages),
     (3) the fragments of each page ordered by one TSP over them (no cut; GTSP
     with flips), so each page comes out as one chain. signatures and widths are
     per piece; with flips a view's signature is its piece's read backwards when
-    turned, and fragments are compared in both reading directions."""
+    turned, and fragments are compared in both reading directions. lengths: each
+    piece's signature length in bins (padding excluded), so that a turned piece is
+    read backwards within its own length; needed when strip lengths differ."""
     s = settings or Settings()
     compat = _as_compat(L, allow_flips)
     frags = order_nodes(compat, s, mixed=True, orient=orient)
     S = np.asarray(signatures, np.float64)
     W = None if widths is None else np.asarray(widths, np.float64)
+    lens = None if lengths is None else np.asarray(lengths, np.float64)
     if allow_flips:
-        S = np.stack([S, S[:, ::-1]], axis=1).reshape(2 * len(S), -1)
+        S = np.stack([S, reverse_signatures(S, lens)], axis=1).reshape(2 * len(S), -1)
         W = None if W is None else np.repeat(W, 2)
-    groups = group_pages(frags, S, W, page_width, min_sim, mirror=allow_flips)
+        lens = None if lens is None else np.repeat(lens, 2)
+    groups = group_pages(frags, S, W, page_width, min_sim, mirror=allow_flips, lengths=lens)
     chains = []
     for g in groups:
         sub = [frags[k] for k in g]
