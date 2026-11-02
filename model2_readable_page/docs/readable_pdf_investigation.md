@@ -489,7 +489,7 @@ Paired differences over the 25 documents (bootstrap 95% CI; documents better / w
 
 The frozen result (0.706) is a little above the dev pile (0.676), so the tuning on dev did not overfit noticeably.
 
-**10k pile, both phases.** The same 25 test documents shredded as a larger pile (`data/sr_pile10k`: 10,648 strips, flips possible), Phase 1's full solution with orientation repair (`--orient`), the same Stage 2, run once. 327 page images; pile word recall **0.800**, precision 0.754, document recall **0.777 (95% CI 0.736–0.810)**, median 0.807. Same documents as the frozen test, different pages and cuts, so it is not independent of it.
+**10k pile, both phases.** The same 25 test documents shredded as a larger pile (`data/sr_pile10k`: 10,648 strips, flips possible), Phase 1's full solution with orientation repair (`--orient`), the same Stage 2, run once. 327 page images; pile word recall **0.800**, precision 0.754, document recall **0.777 (95% CI 0.736–0.810)**, median 0.807. Same documents as the frozen test, different pages and cuts, so it is not independent of it. Its Stage 1 solution is the stored `runs/scale/sr_pile10k_solution.json`, made with the earlier simulator and the earlier pile solver (71.9% of all joins found), not the current large-pile Model 1.
 
 **Where the misses come from** (`error_breakdown.py`, frozen pile; 17,170 words, 3,829 = 22% missed by the full system):
 - *Reading, not ordering.* With the true order recall rises only 2 points at pile level (0.777 → 0.797). About 9 in 10 of the missed words are missed even with perfect order.
@@ -514,7 +514,7 @@ The frozen result (0.706) is a little above the dev pile (0.676), so the tuning 
 - *Assumed, not checked:*
   - that machine word recall tracks what a person can read (the blind pack is how to check this);
   - that real Serbian shreds behave like the simulator after the D2 adaptation;
-  - that the red ink is never mistaken for evidence (it is a display convention, not enforced in the file).
+  - that the red ink is never mistaken for evidence (it is a display convention, not enforced in the file; `run_pipeline.py` now also writes `_a4.png` without filler pixels and `_zone.png`, the mask of every pixel the filler wrote, and §2.1's original-pixel PDF is not implemented).
 
 ## 7. Risks
 

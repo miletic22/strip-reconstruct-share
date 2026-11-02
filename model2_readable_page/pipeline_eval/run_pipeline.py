@@ -7,11 +7,19 @@
   4. reading  lines found on the page (e2e.find_lines), CRNN (train_lines)
   5. words    none | lex (SrbAI lexicon nearest) | lm (image + gpt2-orao) | lm+sm (also split/merge)
 
+Inputs at inference: the scans (manifest.json, pieces/), the scan dpi from manifest.json and
+the shredder's nominal strip width (--strip-mm; without it, estimated from the strips). The
+simulator's generator_params.json is not read.
+
 Scores, all against the source PDFs' text (ground_truth.json; scoring only):
   pile    the whole pile's words as one bag (fragments and merged pages count wherever read)
   docs    per document: words read on page images whose strips mostly come from that document;
           median and pooled recall with 95% CIs by bootstrap over documents
-Writes <out>/result.json and the page images (<out>/pages/*_red.png).
+Writes <out>/result.json, texts.json and per page image, in <out>/pages/:
+  <name>_red.png   the filled page, ink the filler added in red (for people)
+  <name>_a4.png    the same strips on the A4 frame with no filler pixels (with a filler only)
+  <name>_zone.png  white where the filler wrote pixels, red or not (with a filler only)
+The text in texts.json is read from the filled page, so it includes what the filler inferred.
 
 usage (from repo root):
   uv run --with rapidfuzz --with pymupdf --with transformers --with scikit-learn python \
@@ -42,7 +50,7 @@ from a4_compose import build  # noqa: E402
 from e2e import cut, find_lines  # noqa: E402
 from fill_train import UNet, fill_page, paint  # noqa: E402
 from lexicon_fix import Lexicon, heldout  # noqa: E402
-from lm_fix import LM, candidates, span_candidates  # noqa: E402
+from lm_fix import LM, ORAO, candidates, span_candidates  # noqa: E402
 from train_lines import CRNN, H, ROOT, decode  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 from strip.ocr import normalize_script  # noqa: E402
@@ -174,16 +182,16 @@ def main():
                     "both ways up; split where it changes and turn upside-down runs (piles with turned strips)")
     ap.add_argument("--solution", default="", help="use this Stage 1 page solution (chains, flipped) as is, e.g. "
                     "runs/scale/sr_pile10k_solution.json; shifts then come from EdgeNet per group")
+    ap.add_argument("--strip-mm", type=float, default=None, help="the shredder's nominal strip width in mm "
+                    "(known from its model); default: estimated per page from the strips' median width")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ds, out = ROOT / a.set, ROOT / a.out
     (out / "pages").mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     gt = json.loads((ds / "ground_truth.json").read_text())
-    gp = ds / "generator_params.json"
-    params = json.loads(gp.read_text()) if gp.exists() else {}
-    dpi = params.get("dpi") or json.loads((ds / "manifest.json").read_text())["scenario"]["dpi"]
-    strip_mm = params.get("strip_mm")
+    dpi = json.loads((ds / "manifest.json").read_text())["scenario"]["dpi"]   # the scanner's setting
+    strip_mm = a.strip_mm
     compat = ROOT / (a.compat or f"runs/stage2/{ds.name}_compat.npz")
     pg_of = {p: v["page_id"] for p, v in gt["pieces"].items()}
     turned, edgenet = frozenset(), None
@@ -219,7 +227,7 @@ def main():
         train = [f for f in sorted((ROOT / "data/sr_gov_pdfs/train").glob("*.pdf")) if not heldout(f.name.rsplit("_p", 1)[0])]
         lex = Lexicon(train)
         if a.words.startswith("lm"):
-            lm = LM("jerteh/gpt2-orao", dev)
+            lm = LM(ORAO, dev)
     texts, doc_of = {}, {}
     if a.orient:                                                        # piles with turned strips
         regrouped, turned = {}, set(turned)
@@ -249,7 +257,9 @@ def main():
         if filler is not None:
             filled, zone = fill_page(filler, img, cover, dev)
             cv2.imwrite(str(out / "pages" / f"{name}_red.png"), paint(img, filled, zone))
-            page = filled
+            cv2.imwrite(str(out / "pages" / f"{name}_a4.png"), img)                 # the strips alone, no network pixels
+            cv2.imwrite(str(out / "pages" / f"{name}_zone.png"), zone.astype(np.uint8) * 255)  # every pixel the filler wrote
+            page = filled                                                # the reader reads the filled page
         else:
             cv2.imwrite(str(out / "pages" / f"{name}_red.png"), img)
         if a.reader == "tesseract":                                     # today's reader, whole page

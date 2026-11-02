@@ -17,13 +17,9 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-from .contract import Solution, load_manifest
+from .contract import Solution, allows_flips, load_manifest  # noqa: F401  (allows_flips: re-exported)
 from .features import NAMES, make_views, pair_features, same_piece
 from .pieces import Piece, load_dataset
-
-
-def allows_flips(manifest: dict) -> bool:
-    return bool(manifest.get("scenario", {}).get("flips_possible", True))
 
 
 def join_probabilities(model, F: np.ndarray, columns: list[str] | None = None) -> np.ndarray:
