@@ -256,7 +256,13 @@ quantity (MCMC join marginals, ECE 1.8% / 1.5% on D1 / D2) exists only on single
 (`posterior_learned.json`), and even there its AUC on D1 is 0.67. Wording such as "a probability
 per join" (`README.md:12`, `:48`; `model1_reassembly/README.md:14`, `:76`;
 `model1_reassembly/MODEL_CARD.md:38`) should say "a confidence score per join, used to order the
-review", unless a calibration is fitted for piles.
+review", unless a calibration is fitted for piles. Such a calibration, fitted on dev piles
+only, is proposed in miletic22/strip-reconstruct-share#18 (`model1_reassembly/docs/pile_join_calibration.md`).
+
+The same raw numbers were computed independently in that work. Normal and mixed agree exactly.
+On the sideways pile its ECE is 0.0816 with accuracy 0.9834, against 0.0817 and 0.9835 here: one
+join differs, because it uses `run_pile.py`'s orientation-aware rule for a right join, where this
+file uses the unordered pair of `pile_ci.py`.
 
 ## Q6. How was `calibration_s0.json` made, and does it differ from `calibration_s0tta.json` only by TTA?
 
