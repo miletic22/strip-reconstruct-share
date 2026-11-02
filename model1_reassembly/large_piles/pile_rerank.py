@@ -23,6 +23,7 @@ Models fitted on the first seven features (the frozen sideways model) get those 
 A gradient-boosted classifier fitted on the dev pile (data/sr_devpile_sideways, training-side
 pages only) gives the new log-odds; the shortlist is re-sorted. Nothing is fitted on the pile
 it is applied to. -> models/scale/pile_rerank.joblib"""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -67,6 +68,7 @@ def pair_corr(B: np.ndarray, T: np.ndarray, I: np.ndarray, J: np.ndarray, batch:
 def features(pile: Path, compat: Path):
     z = dict(np.load(compat))
     f = views(extract_features(pile, Path("runs/physical/cache") / f"{pile.name}.npz"), True)
+    assert bool(z["flips"]) and len(z["idx"]) == 2 * len(z["ids"]), "shortlist must be over views (flips_possible)"
     assert [str(x) for x in f["ids"][::2]] == [str(x) for x in z["ids"]]
     B, okb = unit_hp(f["bottom"])
     T, okt = unit_hp(f["top"])
@@ -133,7 +135,9 @@ def main():
                 good |= {(up(a), up(b)), (up(b) ^ 1, up(a) ^ 1)}
         Y = np.array([[(r, int(c)) in good for c in idx[r]] for r in range(m)])
         # fit on half the pages' views, report top-1 on the other half
-        page_of = np.array([hash(gt.pieces[ids[v // 2]].page_id) % 2 for v in range(m)])
+        # sha1 parity, not hash(): Python salts str hashes per process, so the split moved every run
+        half = {p: hashlib.sha1(p.encode()).digest()[0] % 2 for p in gt.pages}
+        page_of = np.array([half[gt.pieces[ids[v // 2]].page_id] for v in range(m)])
         res = {}
         for name, tr in (("half", page_of == 0), ("all", np.ones(m, bool))):
             clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0)

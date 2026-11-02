@@ -9,7 +9,9 @@
 
 Reports shortlist recall, compatibility top-1, neighbour accuracy (all joins and
 joins between inked strips, orientation-agnostic per page), page ARI, perfect
-pages, review share for 99% / 99.9% join precision, and time per stage.
+pages, review share for 99% / 99.9% join precision, and time per stage. A real pile has no
+ground_truth.json: then only the solution is written (<out>_solution.json), and out.json holds
+the blank-strip count, the number of joins and the timing, marked "scored": false.
 usage: run_pile.py <dataset_dir> <sparse.npz> [out.json] [page_width_px] [min_sim] [break_pct] [blank_ink] [join_cal.json]
 page_width_px: the page's extent across the cuts (A4 at 300 dpi: 2480 fed normally, 3508 fed sideways).
 min_sim: the page-signature similarity needed to merge fragments (default 0.4; above 1 = no merging).
@@ -51,7 +53,8 @@ def main():
     z = np.load(npz)
     ids = [str(x) for x in z["ids"]]
     n = len(ids)
-    gt = GroundTruth.load(ds / "ground_truth.json")
+    gp = ds / "ground_truth.json"
+    gt = GroundTruth.load(gp) if gp.exists() else None             # a real pile has none: solve only
     pos = {p: k for k, p in enumerate(ids)}
     up = lambda p: 2 * pos[p] + int(gt.pieces[p].flipped)          # the piece's upright view
 
@@ -63,20 +66,21 @@ def main():
     W = np.array([pieces[p].height for p in ids], np.float64)
     t["features"] = time.time() - t0
 
-    # true joins, as (view i, view j) with j directly after i; each also has its mirror
-    truth = []
-    for page in gt.pages.values():
-        s = [x for x in page.strip_ids if x is not None]
-        truth += list(zip(s, s[1:]))
     idx, val = z["idx"], z["val"]
-    I = np.array([up(a) for a, b in truth])
-    J = np.array([up(b) for a, b in truth])
-    inked = np.array([not blank[pos[a]] and not blank[pos[b]] for a, b in truth])
-    hit = (idx[I] == J[:, None])
-    res["shortlist_recall"] = float(hit.any(1).mean())
-    res["shortlist_recall_inked"] = float(hit[inked].any(1).mean())
-    res["top1"] = float((idx[I, 0] == J).mean())
-    res["top1_inked"] = float((idx[I, 0] == J)[inked].mean())
+    if gt is not None:
+        # true joins, as (view i, view j) with j directly after i; each also has its mirror
+        truth = []
+        for page in gt.pages.values():
+            s = [x for x in page.strip_ids if x is not None]
+            truth += list(zip(s, s[1:]))
+        I = np.array([up(a) for a, b in truth])
+        J = np.array([up(b) for a, b in truth])
+        inked = np.array([not blank[pos[a]] and not blank[pos[b]] for a, b in truth])
+        hit = (idx[I] == J[:, None])
+        res["shortlist_recall"] = float(hit.any(1).mean())
+        res["shortlist_recall_inked"] = float(hit[inked].any(1).mean())
+        res["top1"] = float((idx[I, 0] == J).mean())
+        res["top1_inked"] = float((idx[I, 0] == J)[inked].mean())
     res["blank_strips"] = int(blank.sum())
 
     # blank strips: no candidates in or out, so they stay single
@@ -92,6 +96,15 @@ def main():
     if cal is not None:          # strictly increasing: the review order is unchanged
         p = join_cal.apply(cal, np.array([c for *_, c in sol.joins]))
         sol.joins = [(a, b, float(q)) for (a, b, _), q in zip(sol.joins, p)]
+    info = json.loads(str(z["info"])) if "info" in z else {}
+    if gt is None:
+        res.update(scored=False, note="no ground_truth.json: solution only, no accuracy measured",
+                   n_joins=len(sol.joins), timing={**{k: round(v, 1) for k, v in t.items()}, **info})
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(res, indent=1))
+        sol.save(out.with_name(out.stem + "_solution.json"))
+        print(json.dumps(res, indent=1))
+        return
     ev = evaluate(gt, sol)
     res.update(neighbour=ev["neighbor_accuracy"], strict=ev["strict_neighbor_acc"], page_ari=ev["page_ari"],
                perfect_pages=ev["perfect_page_rate"], chains_per_page=ev["mean_chains_per_page"])
@@ -111,7 +124,6 @@ def main():
     o = review_order(conf, conf, "margin")
     res["review_99"], res["review_999"] = review_budget(o, ok, 0.99), review_budget(o, ok, 0.999)
     res["n_joins"] = int(len(ok))
-    info = json.loads(str(z["info"])) if "info" in z else {}
     res["timing"] = {**{k: round(v, 1) for k, v in t.items()}, **info}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1))

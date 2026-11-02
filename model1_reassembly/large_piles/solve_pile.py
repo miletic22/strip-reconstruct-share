@@ -4,9 +4,10 @@
 
 1. Feed: strip.feed_net gives each inked strip a log-odds of having been fed sideways. A pile
    with under 5% sideways strips is normal, over 95% sideways; anything between is mixed and is
-   split strip by strip. Strips with too little ink for the detector go by their length: an A4
-   page fed sideways gives strips about 2480 px long, fed normally about 3508 px (under
-   LENGTH_PX: sideways; right for 92% of such strips on the first mixed pile).
+   split strip by strip. Strips with too little ink for the detector go by their length as
+   extracted (scan margins excluded): an A4 page fed sideways gives strips about 2480 px long,
+   fed normally about 3508 px (under LENGTH_PX: sideways; measured on the raw image size, scan
+   margins included, the rule was right for 92% of such strips on the first mixed pile).
 2. Each part runs its own frozen pipeline: strip.scale, pile_contour.py, pile_rerank.py
    (full-resolution cut contour with edge roughness), then run_pile.py with blank strips kept:
      normal    models/deep/edgenet_s0.pt, page width 2480 px, ink-profile grouping 0.4, break at
@@ -32,35 +33,45 @@ from strip.contract import GroundTruth
 from strip.feed_net import pile_decision, strip_logodds, dataset_windows
 from strip.global_solve import review_budget, review_order
 
+ROOT = Path(__file__).resolve().parents[2]
+LARGE = ROOT / "model1_reassembly/large_piles"
 PIPE = {
-    "normal": {"edgenet": "models/deep/edgenet_s0.pt", "cal": "models/deep/calibration_s0.json",
-               "rerank": "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1", "models/scale/pile_join_cal_normal.json"]},
-    "sideways": {"edgenet": "models/deep/edgenet_s0_sidewaysonly.pt", "cal": "models/deep/calibration_s0_sidewaysonly.json",
-                 "rerank": "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1", "models/scale/pile_join_cal_sideways.json"]},
+    "normal": {"edgenet": ROOT / "models/deep/edgenet_s0.pt", "cal": ROOT / "models/deep/calibration_s0.json",
+               "rerank": ROOT / "models/scale/pile_rerank_normal.joblib", "run": ["2480", "0.4", "15", "-1", str(ROOT / "models/scale/pile_join_cal_normal.json")]},
+    "sideways": {"edgenet": ROOT / "models/deep/edgenet_s0_sidewaysonly.pt", "cal": ROOT / "models/deep/calibration_s0_sidewaysonly.json",
+                 "rerank": ROOT / "models/scale/pile_rerank_sideways9.joblib", "run": ["3508", "2", "15", "-1", str(ROOT / "models/scale/pile_join_cal_sideways.json")]},
 }
 LENGTH_PX = 3000
 
 
 def lengths(pile: Path, ids: list[str]) -> dict[str, int]:
-    """Each strip's long side in px, from the image header only."""
-    from PIL import Image
+    """Each strip's length in px as extracted (strip.pieces: deskewed, cropped to the paper),
+    so the scan's margins around the strip do not count."""
+    from concurrent.futures import ProcessPoolExecutor
+    from strip.pieces import _load_one
     files = {e["id"]: e["file"] for e in json.loads((pile / "manifest.json").read_text())["pieces"]}
-    return {i: max(Image.open(pile / files[i]).size) for i in ids}
+    with ProcessPoolExecutor(4) as ex:
+        return {p.id: p.width for p in ex.map(_load_one, [(i, pile / files[i]) for i in ids], chunksize=8)}
 
 
 def sh(*args):
+    """Run a step with this interpreter from the repo root; paths in args must be absolute."""
+    args = [str(a) for a in args]
     print("$", " ".join(args), flush=True)
-    subprocess.run(["uv", "run", "python", *args], check=True)
+    subprocess.run([sys.executable, *args], check=True, cwd=ROOT)
 
 
 def subset(pile: Path, ids: set[str], out: Path) -> None:
-    (out / "pieces").mkdir(parents=True, exist_ok=True)
     man = json.loads((pile / "manifest.json").read_text())
     man["pieces"] = [e for e in man["pieces"] if e["id"] in ids]
     for e in man["pieces"]:
         dst = out / e["file"]
-        if not dst.exists():
-            os.symlink((pile / e["file"]).resolve(), dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src = (pile / e["file"]).resolve()
+        if os.path.lexists(dst) and not (dst.is_symlink() and Path(os.readlink(dst)) == src):
+            dst.unlink()             # dangling, or a link into another pile
+        if not os.path.lexists(dst):
+            os.symlink(src, dst)
     (out / "manifest.json").write_text(json.dumps(man))
     gp = pile / "ground_truth.json"
     if gp.exists():
@@ -76,16 +87,16 @@ def run_part(kind: str, ds: Path, out: Path) -> Path:
     c = PIPE[kind]
     sparse = out / f"{ds.name}_sparse.npz"
     if not sparse.exists():
-        sh("-m", "strip.scale", str(ds), str(sparse), "--edgenet", c["edgenet"], "--calibration", c["cal"])
+        sh("-m", "strip.scale", ds, sparse, "--edgenet", c["edgenet"], "--calibration", c["cal"])
     contour = out / f"{ds.name}_contour.npz"
     if not contour.exists():
-        sh("model1_reassembly/large_piles/pile_contour.py", str(ds), str(sparse), str(contour))
+        sh(LARGE / "pile_contour.py", ds, sparse, contour)
     compat = out / f"{ds.name}_rerank.npz"
     if not compat.exists():
-        sh("model1_reassembly/large_piles/pile_rerank.py", "apply", str(ds), str(contour), str(compat), "--model", c["rerank"])
+        sh(LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"])
     res = out / f"{ds.name}.json"
     if not res.exists():
-        sh("model1_reassembly/large_piles/run_pile.py", str(ds), str(compat), str(res), *c["run"])
+        sh(LARGE / "run_pile.py", ds, compat, res, *c["run"])
     return res
 
 
@@ -112,7 +123,7 @@ def score(pile: Path, parts: dict[str, Path]) -> dict:
 
 
 def main():
-    pile, out = Path(sys.argv[1]), Path(sys.argv[2])
+    pile, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
     ids, X, owner = dataset_windows(str(pile))
     lo = strip_logodds(len(ids), X, owner)
