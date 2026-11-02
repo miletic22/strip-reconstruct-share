@@ -10,8 +10,15 @@ regression (Platt scaling: temperature and bias) maps the raw score to the
 log-odds of being the true successor. The fitted bias holds the set's base rate
 `pi`; compat.py replaces it with the base rate of the dataset at hand. For
 PairNet, a second logistic regression on (EdgeNet score, PairNet logit) is
-fitted among EdgeNet's top-k candidates, as compat.py uses it. Half of the sets
-are used to fit, the other half to report reliability (ECE, Brier, log loss).
+fitted among EdgeNet's top-k candidates, as compat.py uses it.
+
+The validation documents are split once into two disjoint halves: the first half
+of the sets is drawn from the fit documents, the second half from the held-out
+documents, so reliability (ECE, Brier, log loss) is reported on pages and documents
+the fit never saw. Within a half, the sets do not share pages unless the half has
+fewer than `--sets / 2 * --pages` pages. (Calibration files written before
+November 2026 drew every set from all validation pages, so their held-out pages
+overlapped the fit pages; their `heldout` numbers are optimistic.)
 """
 
 from __future__ import annotations
@@ -41,6 +48,28 @@ def gather(store: PageStore, idx) -> tuple:
     page, kk = np.array(page), np.array(kk)
     Y = (page[:, None] == page[None, :]) & (kk[None, :] == kk[:, None] + 1)
     return T, B, np.array(widths), Y
+
+
+def disjoint_sets(docs: list[str], n_sets: int, pages: int, rng) -> tuple[list, list]:
+    """Page indices of `n_sets // 2` fit sets and `n_sets - n_sets // 2` held-out sets, the
+    two from disjoint halves of the documents. Within a half, pages repeat across sets
+    only when the half runs out of pages."""
+    names = sorted(set(docs))
+    held = set(rng.permutation(names)[: len(names) // 2].tolist())
+
+    def draw(mask, n):
+        pool = np.flatnonzero(mask)
+        order, out = rng.permutation(pool), []
+        for _ in range(n):
+            if len(order) < pages:
+                print(f"calibrate: only {len(pool)} pages in this half; pages repeat across sets", flush=True)
+                order = np.concatenate([order, rng.permutation(pool)])
+            out.append(order[:pages])
+            order = order[pages:]
+        return out
+
+    is_held = np.array([d in held for d in docs])
+    return draw(~is_held, n_sets // 2), draw(is_held, n_sets - n_sets // 2)
 
 
 def reliability(p: np.ndarray, y: np.ndarray, bins: int = 10) -> dict:
@@ -77,9 +106,9 @@ def main() -> None:
     edgenet = load_edgenet(a.edgenet, dev)
     pairnet = load_pairnet(a.pairnet, dev) if a.pairnet else None
     rng = np.random.default_rng(0)
+    fit_idx, test_idx = disjoint_sets([pg["doc"] for pg in va.pages], a.sets, a.pages, rng)
     sets = []
-    for _ in range(a.sets):
-        idx = rng.permutation(len(va))[:a.pages]
+    for idx in fit_idx + test_idx:
         T, B, W, Y = gather(va, idx)
         S, sh, _, _ = edge_scores(edgenet, T, B, W, a.max_shift, not a.no_tta, dev)
         off = ~np.eye(len(S), dtype=bool)
@@ -92,8 +121,10 @@ def main() -> None:
             rec["cand"] = (S[pairs[:, 0], pairs[:, 1]], z, Y[pairs[:, 0], pairs[:, 1]])
         sets.append(rec)
         print(f"set: {len(S)} strips, {int(Y.sum())} true joins", flush=True)
-    fit, test = sets[: len(sets) // 2], sets[len(sets) // 2:]
-    out = {"pages_per_set": a.pages, "sets": a.sets, "val_docs": len(va.docs)}
+    fit, test = sets[: len(fit_idx)], sets[len(fit_idx):]
+    out = {"pages_per_set": a.pages, "sets": a.sets, "val_docs": len(va.docs), "split": "documents",
+           "fit_docs": sorted({va.pages[i]["doc"] for s in fit_idx for i in s}),
+           "heldout_docs": sorted({va.pages[i]["doc"] for s in test_idx for i in s})}
 
     x = np.concatenate([s["S"] for s in fit])
     y = np.concatenate([s["Y"] for s in fit])
