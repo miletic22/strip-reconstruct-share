@@ -7,6 +7,10 @@
   4. reading  lines found on the page (e2e.find_lines), CRNN (train_lines)
   5. words    none | lex (SrbAI lexicon nearest) | lm (image + gpt2-orao) | lm+sm (also split/merge)
 
+Inputs at inference: the scans (manifest.json, pieces/), the scan dpi from manifest.json and
+the shredder's nominal strip width (--strip-mm; without it, estimated from the strips). The
+simulator's generator_params.json is not read.
+
 Scores, all against the source PDFs' text (ground_truth.json; scoring only):
   pile    the whole pile's words as one bag (fragments and merged pages count wherever read)
   docs    per document: words read on page images whose strips mostly come from that document;
@@ -178,16 +182,16 @@ def main():
                     "both ways up; split where it changes and turn upside-down runs (piles with turned strips)")
     ap.add_argument("--solution", default="", help="use this Stage 1 page solution (chains, flipped) as is, e.g. "
                     "runs/scale/sr_pile10k_solution.json; shifts then come from EdgeNet per group")
+    ap.add_argument("--strip-mm", type=float, default=None, help="the shredder's nominal strip width in mm "
+                    "(known from its model); default: estimated per page from the strips' median width")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ds, out = ROOT / a.set, ROOT / a.out
     (out / "pages").mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     gt = json.loads((ds / "ground_truth.json").read_text())
-    gp = ds / "generator_params.json"
-    params = json.loads(gp.read_text()) if gp.exists() else {}
-    dpi = params.get("dpi") or json.loads((ds / "manifest.json").read_text())["scenario"]["dpi"]
-    strip_mm = params.get("strip_mm")
+    dpi = json.loads((ds / "manifest.json").read_text())["scenario"]["dpi"]   # the scanner's setting
+    strip_mm = a.strip_mm
     compat = ROOT / (a.compat or f"runs/stage2/{ds.name}_compat.npz")
     pg_of = {p: v["page_id"] for p, v in gt["pieces"].items()}
     turned, edgenet = frozenset(), None
