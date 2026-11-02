@@ -514,7 +514,7 @@ The frozen result (0.706) is a little above the dev pile (0.676), so the tuning 
 - *Assumed, not checked:*
   - that machine word recall tracks what a person can read (the blind pack is how to check this);
   - that real Serbian shreds behave like the simulator after the D2 adaptation;
-  - that the red ink is never mistaken for evidence (it is a display convention, not enforced in the file).
+  - that the red ink is never mistaken for evidence (it is a display convention, not enforced in the file; `run_pipeline.py` now also writes `_a4.png` without filler pixels and `_zone.png`, the mask of every pixel the filler wrote, and §2.1's original-pixel PDF is not implemented).
 
 ## 7. Risks
 
