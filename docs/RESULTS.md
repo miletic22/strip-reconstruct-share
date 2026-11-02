@@ -53,7 +53,7 @@ texts file without rerunning the pipeline; it reproduces all five frozen-test ro
 | True strip order | 0.773 (0.719–0.821) | `frozen_true.json` |
 | 10k-strip pile, same 25 documents | 0.777 (0.736–0.810) | `pile10k_full.json` |
 | Paired differences: word correction +0.103 (0.085–0.123); filler +0.011 (−0.001–0.025); true order +0.068 (0.012–0.133); full vs today +0.492 (0.407–0.572) | | per-document `doc_recall` in the five `frozen_*.json`, paired bootstrap over documents, seed 0 (§6.5 of `model2_readable_page/docs/readable_pdf_investigation.md`) |
-| Without the 7 near-duplicate test pages (24 documents) | 0.706 (0.616–0.782) | recomputed in the cross-review from the same `texts.json`, which is not shipped (`docs/REVIEW.md` #3) |
+| Without the 7 near-duplicate test pages (24 documents) | 0.706 (0.616–0.781) | `results/final/near_dup_recall.json` → `configs.full`, written by `pipeline_eval/near_dup_recall.py` from `texts/frozen_full.json` and `leakage.json` (the cross-review's hand count gave 0.616–0.782, `docs/REVIEW.md` #3) |
 | Recall by word kind, false-word rate (27 per 100 shown, 56% of them real words) | | `error_breakdown.json`, written by `pipeline_eval/error_breakdown.py` |
 
 ### Gap filler on real shreds (D2: 19 English pages, a real strip-cut shredder; 5-fold CV)

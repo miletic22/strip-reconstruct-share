@@ -1,0 +1,148 @@
+{
+ "publishers_train": 15,
+ "publishers_test": 9,
+ "test_publishers_also_in_train": [
+  "ЈП Путеви Србије",
+  "Град Врање",
+  "Град Краљево",
+  "Град Чачак",
+  "Канцеларија за јавне набавке",
+  "Министарство заштите животне средине",
+  "Народна скупштина Републике Србије",
+  "Тим за социјално укључивање и смањење сиромаштва Владе Републике Србије",
+  "Фискални савет Републике Србије"
+ ],
+ "test_publishers_not_in_train": [],
+ "test_pages": 59,
+ "test_docs": 25,
+ "train_pages": 510,
+ "train_docs": 211,
+ "test_vs_train": {
+  "n": 59,
+  "max_jaccard_median": 0.134,
+  "max_jaccard_p90": 0.5276000000000002,
+  "pages_jaccard_ge_0.5": 7,
+  "pages_jaccard_ge_0.8": 3,
+  "verbatim_line_share_median": 0.0,
+  "pages_ge_50pct_lines_verbatim": 5
+ },
+ "train_vs_other_train_docs_sample": {
+  "n": 80,
+  "max_jaccard_median": 0.137,
+  "max_jaccard_p90": 0.4151000000000001,
+  "pages_jaccard_ge_0.5": 5,
+  "pages_jaccard_ge_0.8": 1,
+  "verbatim_line_share_median": 0.0,
+  "pages_ge_50pct_lines_verbatim": 4
+ },
+ "worst_test_pages": [
+  {
+   "file": "ujn_b7e3a1a5_p18.pdf",
+   "pub": "Канцеларија за јавне набавке",
+   "max_jaccard": 0.906,
+   "nearest": "ujn_8ad9d40b_p24.pdf",
+   "nearest_pub": "Канцеларија за јавне набавке",
+   "n_lines": 22,
+   "share_lines_verbatim_in_train": 0.727
+  },
+  {
+   "file": "ujn_6212c812_p24.pdf",
+   "pub": "Канцеларија за јавне набавке",
+   "max_jaccard": 0.893,
+   "nearest": "ujn_8ad9d40b_p24.pdf",
+   "nearest_pub": "Канцеларија за јавне набавке",
+   "n_lines": 20,
+   "share_lines_verbatim_in_train": 0.25
+  },
+  {
+   "file": "sipru_0b4d3b3b_p2.pdf",
+   "pub": "Тим за социјално укључивање и смањење сиромаштва Владе Републике Србије",
+   "max_jaccard": 0.873,
+   "nearest": "sipru_b7b44bdf_p2.pdf",
+   "nearest_pub": "Тим за социјално укључивање и смањење сиромаштва Владе Републике Србије",
+   "n_lines": 9,
+   "share_lines_verbatim_in_train": 0.889
+  },
+  {
+   "file": "ujn_b7e3a1a5_p2.pdf",
+   "pub": "Канцеларија за јавне набавке",
+   "max_jaccard": 0.76,
+   "nearest": "ujn_8ad9d40b_p2.pdf",
+   "nearest_pub": "Канцеларија за јавне набавке",
+   "n_lines": 15,
+   "share_lines_verbatim_in_train": 0.8
+  },
+  {
+   "file": "cac_1525367e_p3.pdf",
+   "pub": "Град Чачак",
+   "max_jaccard": 0.615,
+   "nearest": "cac_811a3239_p2.pdf",
+   "nearest_pub": "Град Чачак",
+   "n_lines": 21,
+   "share_lines_verbatim_in_train": 0.095
+  },
+  {
+   "file": "cac_5c23c3ad_p2.pdf",
+   "pub": "Град Чачак",
+   "max_jaccard": 0.586,
+   "nearest": "kv_d6a17562_p2.pdf",
+   "nearest_pub": "Град Краљево",
+   "n_lines": 8,
+   "share_lines_verbatim_in_train": 0.625
+  },
+  {
+   "file": "kv_0cb3b1c9_p2.pdf",
+   "pub": "Град Краљево",
+   "max_jaccard": 0.513,
+   "nearest": "kv_f64fe39a_p2.pdf",
+   "nearest_pub": "Град Краљево",
+   "n_lines": 18,
+   "share_lines_verbatim_in_train": 0.333
+  },
+  {
+   "file": "cac_5c23c3ad_p1.pdf",
+   "pub": "Град Чачак",
+   "max_jaccard": 0.469,
+   "nearest": "cac_39e4d873_p1.pdf",
+   "nearest_pub": "Град Чачак",
+   "n_lines": 10,
+   "share_lines_verbatim_in_train": 0.8
+  },
+  {
+   "file": "parl_40f5b538_p1.pdf",
+   "pub": "Народна скупштина Републике Србије",
+   "max_jaccard": 0.443,
+   "nearest": "parl_3a09c28c_p1.pdf",
+   "nearest_pub": "Народна скупштина Републике Србије",
+   "n_lines": 17,
+   "share_lines_verbatim_in_train": 0.235
+  },
+  {
+   "file": "cac_1525367e_p1.pdf",
+   "pub": "Град Чачак",
+   "max_jaccard": 0.34,
+   "nearest": "cac_93e531b2_p1.pdf",
+   "nearest_pub": "Град Чачак",
+   "n_lines": 18,
+   "share_lines_verbatim_in_train": 0.389
+  },
+  {
+   "file": "kv_1ede3161_p1.pdf",
+   "pub": "Град Краљево",
+   "max_jaccard": 0.28,
+   "nearest": "kv_d327b3de_p1.pdf",
+   "nearest_pub": "Град Краљево",
+   "n_lines": 24,
+   "share_lines_verbatim_in_train": 0.042
+  },
+  {
+   "file": "kv_32982ad5_p1.pdf",
+   "pub": "Град Краљево",
+   "max_jaccard": 0.249,
+   "nearest": "kv_4740a300_p1.pdf",
+   "nearest_pub": "Град Краљево",
+   "n_lines": 36,
+   "share_lines_verbatim_in_train": 0.028
+  }
+ ]
+}
