@@ -13,6 +13,8 @@ window also turned 180 degrees (strips come either way up). Blank strips get NaN
     uv run python -m strip.feed_net train     # -> models/feed_net.pt
     uv run python -m strip.feed_net eval      # -> runs/sideways/feed_net.json
     uv run python -m strip.feed_net eval-set <dataset> normal|sideways <out.json>   # one set
+    uv run python -m strip.feed_net train <sets.json> <out.pt> [<cache_dir>]        # other training sets
+    ... [--model <feed_net.pt>]   (eval, eval-set: another detector)
 """
 from __future__ import annotations
 
@@ -87,12 +89,15 @@ def _dev():
     return torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
-def train(epochs: int = 12, batch: int = 256, seed: int = 0) -> None:
+def train(epochs: int = 12, batch: int = 256, seed: int = 0, sets: dict | None = None, out: Path | None = None,
+          cache_dir: Path | None = None) -> None:
+    """sets: dataset -> 0 (normal feed) / 1 (sideways), default strip.feed.TRAIN; out: default MODEL."""
+    sets, out = sets or TRAIN, out or MODEL
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     Xs, ys = [], []
-    for ds, v in TRAIN.items():
-        _, X, _ = dataset_windows(ds)
+    for ds, v in sets.items():
+        _, X, _ = dataset_windows(ds, cache_dir)
         Xs.append(X)
         ys.append(np.full(len(X), v, np.float32))
     X, y = np.concatenate(Xs), np.concatenate(ys)
@@ -119,8 +124,9 @@ def train(epochs: int = 12, batch: int = 256, seed: int = 0) -> None:
             tot += loss.item()
             k += 1
         print(f"epoch {ep + 1}/{epochs}: loss {tot / (len(X) // batch):.4f}", flush=True)
-    MODEL.parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"state": net.state_dict(), "H": H, "W": W, "n_win": N_WIN, "train_sets": list(TRAIN)}, MODEL)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    torch.save({"state": net.state_dict(), "H": H, "W": W, "n_win": N_WIN, "train_sets": list(sets),
+                "epochs": epochs, "seed": seed, "windows": int(len(X))}, out)
 
 
 @torch.no_grad()
@@ -183,7 +189,15 @@ def evaluate_set(ds: str, truth: str, out: Path) -> dict:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "eval"
-    if cmd == "train":
+    if "--model" in sys.argv:                 # another detector, e.g. models/feed_net_r2.pt
+        k = sys.argv.index("--model")
+        MODEL = Path(sys.argv[k + 1])
+        del sys.argv[k:k + 2]
+    if cmd == "train" and len(sys.argv) > 2:
+        # train <sets.json> <out.pt> [<cache_dir>]: sets.json maps dataset -> 0 normal / 1 sideways
+        train(sets=json.loads(Path(sys.argv[2]).read_text()), out=Path(sys.argv[3]),
+              cache_dir=Path(sys.argv[4]) if len(sys.argv) > 4 else None)
+    elif cmd == "train":
         train()
     elif cmd == "eval-set":
         evaluate_set(sys.argv[2], sys.argv[3], Path(sys.argv[4]))

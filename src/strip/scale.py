@@ -167,6 +167,13 @@ def calibrated(S_cand: np.ndarray, idx: np.ndarray, mu: np.ndarray, sd: np.ndarr
     return np.where(ok, L, -np.inf).astype(np.float32)
 
 
+def pile_map(val: np.ndarray, pc: dict, m: int) -> np.ndarray:
+    """Size correction fitted on dev piles (large_piles/edge_pile_cal.py): the log-odds of a
+    calibration fitted on sets of about 600 strips, refitted at pile scale as
+    a * L + b + c * log(m - 1) for m views. Increasing in L, so no list changes order."""
+    return np.where(np.isfinite(val), pc["a"] * val + pc["b"] + pc["c"] * np.log(max(m - 1, 2)), -np.inf).astype(np.float32)
+
+
 def flip_views(top: np.ndarray, bot: np.ndarray, width: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Bands of every piece and of the piece turned 180° (view 2i, 2i + 1, the order of
     features.make_views): the turned view's top band is the bottom band read from the
@@ -229,6 +236,8 @@ def compute(bands, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 4
     mu = np.array([np.mean(z) for z in zs])
     sd = np.array([np.std(z) for z in zs]) + 1e-6
     val = calibrated(S_cand, cidx, mu, sd, cal["edge"], m)
+    if "pile" in cal:
+        val = pile_map(val, cal["pile"], m)
     o = np.argsort(-val, axis=1, kind="stable")
     cidx, val, S_cand = (np.take_along_axis(x, o, 1) for x in (cidx, val, S_cand))
     t["pairs_scored"] = int(len(allp))

@@ -28,7 +28,14 @@ A rerun into the same <out_dir> redoes a step only when its inputs changed: each
 has a <file>.stamp with a hash of the part's manifest, the step's arguments, the SHA256 of the
 models it reads and the previous step's stamp (see stage()).
 --oracle-feed routes by <pile>/feed_truth.json instead of the detector, to measure what the
-detector's mistakes cost."""
+detector's mistakes cost.
+
+    ... solve_pile.py <pile> <out_dir> --pipeline models/scale/pipeline_r2.json
+
+--pipeline: another set of models and settings, from a file (load_pipeline; the robustness
+round, model1_reassembly/docs/robustness_frozen.md). For fitting on dev piles only: --until
+contour (stop after the contour step), --oof normal=<model.joblib>,sideways=<model.joblib>
+(cross-fitted re-scorers applied out of fold, pile_rerank.py crossfit) and --no-join-cal."""
 import hashlib
 import json
 import os
@@ -163,7 +170,21 @@ def stage(out: Path, prev: str, args: list, files: list[Path]) -> str:
     return key
 
 
-def run_part(kind: str, ds: Path, out: Path) -> Path:
+def load_pipeline(path: Path) -> dict:
+    """A pipeline file (e.g. models/scale/pipeline_r2.json): per feed the files and run_pile
+    settings of PIPE, plus "contour_cal", and "feed_net" at the top. Relative paths are from
+    the repository root."""
+    cfg = json.loads(Path(path).read_text())
+    fix = lambda v: v if not isinstance(v, str) or not v.endswith((".pt", ".json", ".joblib")) else ROOT / v
+    return {"feed_net": ROOT / cfg["feed_net"],
+            **{kind: {k: fix(v) for k, v in cfg[kind].items()} for kind in ("normal", "sideways")}}
+
+
+def run_part(kind: str, ds: Path, out: Path, until: str | None = None, oof: Path | None = None,
+             join_cal: bool = True) -> Path | None:
+    """until "contour": stop after the contour step (dev cross-fitting); oof: a cross-fitted
+    re-scorer (pile_rerank.py crossfit) applied out of fold (dev piles only); join_cal False:
+    raw margin confidences (before a join calibration is fitted)."""
     c = PIPE[kind]
     cache = out / "cache"
     man = json.loads((ds / "manifest.json").read_text())
@@ -173,13 +194,23 @@ def run_part(kind: str, ds: Path, out: Path) -> Path:
     k = stage(sparse, k, ["-m", "strip.scale", ds, sparse, "--edgenet", c["edgenet"], "--calibration", c["cal"]],
               [c["edgenet"], c["cal"]])
     contour = out / f"{ds.name}_contour.npz"
-    k = stage(contour, k, [LARGE / "pile_contour.py", ds, sparse, contour, "--cache-dir", cache],
-              [ROOT / "models/scale/pile_contour_cal.json"])
+    ccal = c.get("contour_cal", ROOT / "models/scale/pile_contour_cal.json")
+    k = stage(contour, k, [LARGE / "pile_contour.py", ds, sparse, contour, "--cache-dir", cache,
+                           *(["--cal", ccal] if "contour_cal" in c else [])], [ccal])
+    if until == "contour":
+        return None
     compat = out / f"{ds.name}_rerank.npz"
-    k = stage(compat, k, [LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"],
-                          "--cache-dir", cache], [c["rerank"]])
+    if oof is None:
+        k = stage(compat, k, [LARGE / "pile_rerank.py", "apply", ds, contour, compat, "--model", c["rerank"],
+                              "--cache-dir", cache], [c["rerank"]])
+    else:
+        from pile_rerank import fold_paths
+        nf = json.loads(oof.with_suffix(".json").read_text())["folds"]
+        k = stage(compat, k, [LARGE / "pile_rerank.py", "apply-oof", ds, contour, compat, "--model", oof,
+                              "--cache-dir", cache], fold_paths(oof, nf))
     res = out / f"{ds.name}.json"
-    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"], c["join_cal"]], [c["join_cal"]])
+    jc = [c["join_cal"]] if join_cal else []
+    stage(res, k, [LARGE / "run_pile.py", ds, compat, res, *c["run"], *jc], jc)
     return res
 
 
@@ -206,15 +237,26 @@ def score(pile: Path, parts: dict[str, Path]) -> dict:
 
 
 def main():
+    global PIPE
+    opt = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
     pile, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    net = None
+    if opt("--pipeline"):
+        import torch
+        from strip.feed_net import FeedNet, _dev
+        from strip.weights import torch_load
+        PIPE = load_pipeline(Path(opt("--pipeline")))
+        net = FeedNet().to(_dev())
+        net.load_state_dict(torch_load(PIPE["feed_net"], map_location=_dev())["state"])
+    oof = {kv.split("=")[0]: Path(kv.split("=")[1]).resolve() for kv in opt("--oof").split(",")} if opt("--oof") else {}
     ids, X, owner = dataset_windows(str(pile), out / "cache")
-    lo = strip_logodds(len(ids), X, owner)
+    lo = strip_logodds(len(ids), X, owner, net)
     dec, side, L = route(ids, lo, lambda some: lengths(pile, some))
     print("feed:", dec, flush=True)
     if "--oracle-feed" in sys.argv:
         side = {i for i, f in json.loads((pile / "feed_truth.json").read_text()).items() if f == "sideways"}
-        dec["feed"] = "mixed"
+        dec["feed"] = "mixed" if 0 < len(side) < len(ids) else ("sideways" if side else "normal")
     if dec["feed"] == "normal":
         groups = {"normal": set(ids)}
     elif dec["feed"] == "sideways":
@@ -234,8 +276,13 @@ def main():
     for kind, g in groups.items():
         ds = out / f"{out.name}_{kind}"
         subset(pile, g, ds)
-        results[kind] = run_part(kind, ds, out)
+        results[kind] = run_part(kind, ds, out, opt("--until"), oof.get(kind), "--no-join-cal" not in sys.argv)
+        if results[kind] is None:
+            continue
         report["parts"][kind] = {"strips": len(g), **json.loads(results[kind].read_text())}
+    if opt("--until"):
+        write_atomic(out / "route.json", json.dumps(report, indent=1))
+        return
     if (pile / "ground_truth.json").exists():
         report["combined"] = score(pile, results)
     write_atomic(out / "result.json", json.dumps(report, indent=1))
