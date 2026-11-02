@@ -31,7 +31,7 @@ re-scorer, join calibration) is fitted.
 |---|---|---|---|
 | Dev piles, edge-only top-1 (n1, n2, n3, nmulti) | 0.7214 (0.0013) | **0.7509** (0.0009) | yes |
 | S-CDIP single-page accuracy, TSP | 93.73 (0.62) | **95.32** (0.40) | yes |
-| Dev sideways piles, edge-only top-1 | 0.0848 | 0.1219 (2 of 3 seeds complete) | no |
+| Dev sideways piles, edge-only top-1 | 0.0848 | still scoring when the rule was applied; in the analysis | no |
 | S-CDIP edge top-1 (same1) | 0.880 | 0.908 | no |
 
 r2 is higher on both deciding measures: **EdgeNet r2 replaces v1.** Seed 0
