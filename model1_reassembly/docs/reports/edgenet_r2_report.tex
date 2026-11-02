@@ -28,7 +28,10 @@ from $0.721$ to $0.751$ ($+2.95$ pts; worst \rtwo{} seed $>$ best \vone{} seed) 
 accuracy on real shreds (S-CDIP) from $93.7\%$ to $95.3\%$ ($+1.6$ pts, 95\% CI $[0.45, 2.85]$,
 Wilcoxon $p=0.021$). The gain concentrates on rough shredder profiles ($+6.3$ pts) and hard pages
 ($+4.1$ pts on the harder half), and the spread of accuracy across profiles shrinks about
-fivefold. By a choice rule written before training, \rtwo{} replaces \vone. No test data was used.
+fivefold. By a choice rule written before training, \rtwo{} replaces \vone. Re-measured afterwards,
+for the record only, \rtwo{} matches \vone{} on S-MARQUES ($97.84\%$ against $97.89\%$) and
+reaches $98.52\%$ on S-ISRI-OCR (\vone{} $97.58\%$); both remain above the published bests
+($96.8\%$, $95.4\%$).
 \end{abstract}
 
 \begin{multicols}{2}
@@ -165,6 +168,33 @@ ECE 0.10--0.13.
 a deployment figure. It does show cleaner score separation for \rtwo.
 \end{itemize}
 
+\section{Published benchmarks (after the choice)}
+The two published real-shred benchmarks were measured after the choice and its calibrations were
+committed, and the protocol was registered first. These numbers are for the record only: nothing
+was tuned on them. The protocol is the published one (TSP page accuracy, 3 seeds); each model uses
+its own disjoint-split calibration.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \vone{} publ. & \vone{} re-run & \rtwo & Best publ.\\\midrule
+D1 S-MARQUES & 97.84 & $97.89\pm0.40$ & $97.84\pm0.14$ & 96.8\\
+D2 S-ISRI-OCR & 97.58 & $97.58\pm0.56$ & $\mathbf{98.52\pm0.00}$ & 95.4\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{D1 (60 pages): a tie.} $\Delta=-0.04$, 95\% CI $[-0.42,0.30]$; 5 pages favour each
+model and 50 tie.
+\item \textbf{D2 (20 pages):} $+0.94$, CI $[-0.24, 2.36]$, Wilcoxon $p=0.25$; only 4 pages
+differ, so the evidence is weak.
+\item \textbf{Both models.} On both sets \rtwo{} has the higher edge top-1 (D1 0.986 against
+0.979, D2 0.983 against 0.957) and a smaller seed spread.
+\item \textbf{The calibration change does not move \vone.} Re-run with the disjoint
+calibration, \vone{} reproduces its published numbers within 0.05 pts.
+\item \textbf{The claim still holds with \rtwo:} D1 $+1.0$ and D2 $+3.1$ pts above the best
+published results.
+\end{itemize}
+
 \section{Threats to validity}
 \begin{itemize}\setlength\itemsep{1pt}
 \item \textbf{The dev piles favour \rtwo.} They are drawn from the profile distribution \rtwo{}
@@ -176,8 +206,8 @@ independent replications.
 carries the inference.
 \item \textbf{One stage of the pipeline.} Contour, re-scorer and solver stages follow, and
 end-to-end pile accuracy is measured once, in the test run after the freeze.
-\item \textbf{Published benchmarks.} The claims on S-MARQUES (97.8\%) and S-ISRI-OCR (97.6\%)
-rest on \vone{} and must be re-measured with \rtwo{} before they are restated.
+\item \textbf{Small published sets.} D1 has 60 pages and D2 has 20, and most pages are perfect
+under both models. A difference of under 1 pt between models is not resolvable on them.
 \end{itemize}
 
 \section{Conclusion}
