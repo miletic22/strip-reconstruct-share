@@ -22,3 +22,19 @@ Two dev measures, each the mean over the three seeds:
 only its calibrations are refitted. The sideways dev piles and the edge top-1 on S-CDIP are
 reported but do not decide. The choice is recorded here before anything downstream (contour,
 re-scorer, join calibration) is fitted.
+
+## EdgeNet choice (applied 2 Nov 2026, 10:11, before any downstream fit)
+
+`large_piles/edgenet_compare.py runs/robust/edgenet/compare.json`, seed means (sd over 3 seeds):
+
+| Measure | v1 | r2 | Decides |
+|---|---|---|---|
+| Dev piles, edge-only top-1 (n1, n2, n3, nmulti) | 0.7214 (0.0013) | **0.7509** (0.0009) | yes |
+| S-CDIP single-page accuracy, TSP | 93.73 (0.62) | **95.32** (0.40) | yes |
+| Dev sideways piles, edge-only top-1 | 0.0848 | 0.1219 (2 of 3 seeds complete) | no |
+| S-CDIP edge top-1 (same1) | 0.880 | 0.908 | no |
+
+r2 is higher on both deciding measures: **EdgeNet r2 replaces v1.** Seed 0
+(`models/deep/edgenet_r2_s0.pt`) is the pipeline model, as `edgenet_s0.pt` was for v1; it gets
+the sideways fine-tune of TRAINING.md §3 and the calibrations below. A statistical comparison
+is in `robustness_edgenet_analysis.md`.
