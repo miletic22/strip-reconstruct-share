@@ -126,14 +126,17 @@ def old_corpus() -> tuple[set, set]:
     return urls, shas
 
 
-def fetch(links: Path, raw: Path, out: Path, max_n: int) -> None:
+def fetch(links: Path, raw: Path, out: Path, max_n: int, prefer: str | None = None) -> None:
+    """prefer "lat" / "cir": take that version of an act when it exists (to balance the scripts);
+    otherwise one version by the act's hash. An act already in <out> (any version) is skipped."""
     raw.mkdir(parents=True, exist_ok=True)
     old_urls, old_sha = old_corpus()
     recs = [json.loads(l) for l in links.read_text().splitlines() if l.strip()]
     by_act = {}
     for r in recs:
         by_act.setdefault(act_key(r["url"]), []).append(r)
-    done = {json.loads(l)["url"] for l in out.read_text().splitlines()} if out.exists() else set()
+    old = [json.loads(l) for l in out.read_text().splitlines()] if out.exists() else []
+    done, done_acts = {r["url"] for r in old}, {r.get("act") for r in old}
     acts = sorted(by_act)
     random.Random(0).shuffle(acts)
     rps, n = {}, 0
@@ -145,11 +148,15 @@ def fetch(links: Path, raw: Path, out: Path, max_n: int) -> None:
             if any(v["url"] in old_urls for v in versions):
                 continue
             # one version per act: Latin or Cyrillic by the act's hash, so scripts split ~50/50
-            want_lat = int(hashlib.sha1(a.encode()).hexdigest(), 16) % 2 == 1
-            pick = [v for v in versions if ("/lat/" in v["url"].lower() or "lat." in v["url"].lower()) == want_lat] or versions
-            r = pick[0]
-            if r["url"] in done:
-                n += 1
+            is_lat = lambda v: "/lat/" in v["url"].lower() or "lat." in v["url"].lower()
+            want_lat = prefer == "lat" if prefer else int(hashlib.sha1(a.encode()).hexdigest(), 16) % 2 == 1
+            pick = [v for v in versions if is_lat(v) == want_lat]
+            if prefer and not pick:
+                continue
+            r = (pick or versions)[0]
+            if a in done_acts:
+                if r["url"] in done:
+                    n += 1
                 continue
             host = urllib.parse.urlsplit(r["url"]).netloc
             rp = rps.setdefault(host, robots(r["url"]))
@@ -263,13 +270,14 @@ def main() -> None:
     c.add_argument("--max-pages", type=int, default=500); c.add_argument("--prefix")
     f = sub.add_parser("fetch"); f.add_argument("links", type=Path); f.add_argument("raw", type=Path)
     f.add_argument("out", type=Path); f.add_argument("--max", type=int, default=900)
+    f.add_argument("--prefer", choices=["lat", "cir"])
     s = sub.add_parser("select"); s.add_argument("log", type=Path); s.add_argument("raw", type=Path)
     s.add_argument("out", type=Path); s.add_argument("--docs", type=int, default=500); s.add_argument("--pages", type=int, default=2)
     a = ap.parse_args()
     if a.cmd == "crawl":
         crawl(a.start, a.out, a.max_pages, a.prefix)
     elif a.cmd == "fetch":
-        fetch(a.links, a.raw, a.out, a.max)
+        fetch(a.links, a.raw, a.out, a.max, a.prefer)
     else:
         select(a.log, a.raw, a.out, a.docs, a.pages)
 
