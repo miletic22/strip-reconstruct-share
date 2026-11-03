@@ -16,6 +16,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_pool import cpu_used, ram_used  # noqa: E402   the pool's own measures
+
 ROOT = Path(__file__).resolve().parents[1]
 FRESH = ROOT / "data/sr_fresh"
 LOGS, POOL_LOG = ROOT / "runs/robust/logs", ROOT / "runs/robust/jobs/14_fresh_m1.txt.log"
@@ -35,16 +38,6 @@ def bar(frac: float, width: int = 28, col: str = C) -> str:
 def gauge(name: str, pct: float) -> str:
     col = G if pct < CAP - 10 else (Y if pct < CAP else R)
     return f"{name:4} {bar(pct / 100, 30, col)} {col}{pct:5.1f}%{X}  {D}(cap {CAP}%){X}"
-
-
-def ram_used() -> float:
-    out = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True).stdout
-    m = re.search(r"free percentage: (\d+)%", out)
-    return 100.0 - float(m.group(1)) if m else 0.0
-
-
-def cpu_used() -> float:
-    return 100.0 * os.getloadavg()[0] / os.cpu_count()
 
 
 def birth(p: Path) -> float:

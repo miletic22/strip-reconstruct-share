@@ -30,9 +30,21 @@ RAMP_S, TICK_S, SETTLE_S = 90, 5, 60
 
 
 def ram_used() -> float:
+    """The larger of memory_pressure's used % and the memory demand: wired + anonymous pages +
+    pages held compressed + swap, as % of RAM. The pressure figure alone read 72% on 2 Nov 2026
+    while one job had grown to 70 GB and macOS was killing processes (compressor and swap hid it)."""
     out = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True).stdout
     m = re.search(r"free percentage: (\d+)%", out)
-    return 100.0 - float(m.group(1)) if m else 0.0
+    pressure = 100.0 - float(m.group(1)) if m else 0.0
+    vm = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout
+    page = int(re.search(r"page size of (\d+)", vm).group(1))
+    get = lambda k: int(re.search(rf"{k}:\s+(\d+)", vm).group(1))
+    swap = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True).stdout
+    sm = re.search(r"used = ([\d.]+)M", swap)
+    total = int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout)
+    demand = (get("Pages wired down") + get("Anonymous pages") + get("Pages stored in compressor")) * page
+    demand += float(sm.group(1)) * 2**20 if sm else 0.0
+    return max(pressure, 100.0 * demand / total)
 
 
 def cpu_used() -> float:
