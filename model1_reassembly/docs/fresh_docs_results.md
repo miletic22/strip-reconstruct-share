@@ -158,7 +158,7 @@ From the existing solutions and answer keys (`fresh_docs/review_analyses.py` ->
   every setting but `high`, 91.7%). Joins with a blank edge (26% of joins): 81.0%, ECE 9.8%. 12% of
   all wrong joins have probability >= 0.99.
 - **Heap calibration.** ECE 1.3–2.6% in six settings, `m0` 7.1%, `high` 13.2%.
-- **Review per heap** (the unit a person reviews): 99% precision after a median of 4.0% of a heap's
+- **Review per heap** (the unit a person reviews): 99% precision after a median of 3.9% of a heap's
   joins (0.9–17.3%) in the six settings other than `low`, `m0`, `high`. 99.9% is near 100% in every
   heap of those three; elsewhere 4–27% except one `m2` heap.
 - **Direction and orientation.** Requiring them changes precision by at most 0.06 points.
