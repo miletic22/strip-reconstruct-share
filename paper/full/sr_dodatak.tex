@@ -104,7 +104,14 @@ Simulator ima 30 parametara šredera i skenera (Tabela~\ref{tab:settings}). \emp
 \input{fresh_settings_sr}
 \end{table*}
 
-Nasumični profili razlikuju se po tome koje parametre pojačavaju. \texttt{n3} ima najgrublje cepanje (hrapavost vlakana, nazubljenost i izgrizine oko $\times$1,9, pojas gubitka mastila $\times$2,0, istezanje $\times$1,9), a ipak mreža na njemu postiže \bNThreePrec\% tačnih spojeva. \texttt{m0}, najteži nasumični profil u testu (\bMZeroPrec\%), spaja slabu zajedničku liniju cepanja ($\times$0,67), zbog koje dve susedne trake imaju manje zajedničkog oblika reza, sa tamnim zgnječenim vlaknima, razmazanim mastilom, zamućenjem i šumom ($\times$1,6--1,8). Ni \texttt{low} nije lak: sa upola manje cepanja i gubitka vlakana rezovi su glatki, pa se dve trake manje karakteristično poklapaju (nađeno \bLowFound\%, prema \bTunedFound\% za \texttt{tuned}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fresh_settings.pdf}
+\caption{Devet podešavanja slepog testa na istom mestu jedne test stranice (odluka Grada Niša, ćirilica): tri susedne trake, onako kako su skenirane na plavoj podlozi, položene, redom kao na stranici. Svaki prikaz je isti prozor od 520\,px duž traka (oko 4,4\,cm); zajednička linija cepanja, gubitak vlakana, mastilo uz rez, boja, zamućenje i šum menjaju se sa podešavanjem. Sliku pravi \texttt{paper\_tools/fresh\_settings\_figure.py}.}
+\label{fig:settings}
+\end{figure*}
+
+Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice. Nasumični profili razlikuju se po tome koje parametre pojačavaju. \texttt{n3} ima najgrublje cepanje (hrapavost vlakana, nazubljenost i izgrizine oko $\times$1,9, pojas gubitka mastila $\times$2,0, istezanje $\times$1,9), a ipak mreža na njemu postiže \bNThreePrec\% tačnih spojeva. \texttt{m0}, najteži nasumični profil u testu (\bMZeroPrec\%), spaja slabu zajedničku liniju cepanja ($\times$0,67), zbog koje dve susedne trake imaju manje zajedničkog oblika reza, sa tamnim zgnječenim vlaknima, razmazanim mastilom, zamućenjem i šumom ($\times$1,6--1,8). Ni \texttt{low} nije lak: sa upola manje cepanja i gubitka vlakana rezovi su glatki, pa se dve trake manje karakteristično poklapaju (nađeno \bLowFound\%, prema \bTunedFound\% za \texttt{tuned}).
 
 \section{Slepi test: detalji}
 \textbf{Po gomili.} Tabela~\ref{tab:heaps} daje tačnost spojeva i nađeno po gomili. Gomile sadrže cele dokumente, raspoređene po heš-vrednosti dokumenta; iste stranice su u istoj gomili u svakom podešavanju.

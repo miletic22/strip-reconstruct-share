@@ -103,7 +103,14 @@ The six random profiles were drawn, with fixed seeds, for the development piles,
 \input{fresh_settings_en}
 \end{table*}
 
-The random profiles differ in which parameters they push. \texttt{n3} has the roughest tear (torn-fibre roughness, jaggedness and notches about $\times$1.9, ink-loss band $\times$2.0, stretch $\times$1.9), yet the model holds \bNThreePrec\% join precision on it. \texttt{m0}, the hardest random profile in the test (\bMZeroPrec\%), combines a weak shared tear line ($\times$0.67), which leaves two neighbouring strips less outline in common, with dark crushed fibres, smeared ink, blur and sensor noise ($\times$1.6--1.8). \texttt{low} is not easy either: with half the usual tear and fibre loss the cuts are smooth, and two strips match each other less distinctively (\bLowFound\% found, against \bTunedFound\% for \texttt{tuned}).
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fresh_settings.pdf}
+\caption{The nine settings of the blind test on the same place of one test page (a Ni\v{s} city decree, Cyrillic): three neighbouring strips, as scanned on the blue backing, lying on their side, in page order. Each panel is the same 520\,px window along the strips (about 4.4\,cm); the shared tear line, fibre loss, ink at the cut, colour, blur and noise change with the setting. Made by \texttt{paper\_tools/fresh\_settings\_figure.py}.}
+\label{fig:settings}
+\end{figure*}
+
+Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The random profiles differ in which parameters they push. \texttt{n3} has the roughest tear (torn-fibre roughness, jaggedness and notches about $\times$1.9, ink-loss band $\times$2.0, stretch $\times$1.9), yet the model holds \bNThreePrec\% join precision on it. \texttt{m0}, the hardest random profile in the test (\bMZeroPrec\%), combines a weak shared tear line ($\times$0.67), which leaves two neighbouring strips less outline in common, with dark crushed fibres, smeared ink, blur and sensor noise ($\times$1.6--1.8). \texttt{low} is not easy either: with half the usual tear and fibre loss the cuts are smooth, and two strips match each other less distinctively (\bLowFound\% found, against \bTunedFound\% for \texttt{tuned}).
 
 \section{Blind Test Details}
 \textbf{Per heap.} Table~\ref{tab:heaps} gives join precision and found per heap. Heaps hold whole documents, dealt by a hash of the document; the same pages fall in the same heap in every setting.
