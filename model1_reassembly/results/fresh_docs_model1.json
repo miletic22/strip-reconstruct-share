@@ -1,0 +1,962 @@
+{
+ "settings": {
+  "low": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 44420,
+    "precision": 0.9572039621791986,
+    "found": 0.8951179975158418,
+    "review_99": 0.11467807294011706,
+    "review_999": 0.9989869428185502
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.9572039621791986,
+    "precision_ci": [
+     0.9522715473008883,
+     0.9612778594790068
+    ],
+    "found": 0.8951179975158418,
+    "found_ci": [
+     0.8890006144978989,
+     0.9003570907115196
+    ]
+   },
+   "sideways_share": [
+    0.0035,
+    0.0056,
+    0.0062,
+    0.0031
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 22271,
+     "precision": 0.9533025010102825,
+     "found": 0.8964658193641009,
+     "review_99": 0.11027793992187149,
+     "review_999": 0.9990121682906021
+    },
+    "latin": {
+     "joins": 22149,
+     "precision": 0.9611269131789245,
+     "found": 0.8937778150978252,
+     "review_99": 0.1161677728114136,
+     "review_999": 0.9989615784008308
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2422,
+     "precision": 0.9719240297274979,
+     "found": 0.9256783326779394,
+     "review_99": 0.03509496284062758,
+     "review_999": 0.7551610239471511
+    },
+    "City of Niš": {
+     "joins": 6109,
+     "precision": 0.9711900474709445,
+     "found": 0.9274659996873534,
+     "review_99": 0.04092322802422655,
+     "review_999": 0.9990178425274185
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2381,
+     "precision": 0.9239815203695926,
+     "found": 0.8658008658008658,
+     "review_99": 0.15875682486350273,
+     "review_999": 0.999160016799664
+    },
+    "National Assembly": {
+     "joins": 33508,
+     "precision": 0.9559508177151725,
+     "found": 0.8892837312604109,
+     "review_99": 0.12185149814969559,
+     "review_999": 0.9989853169392384
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9995316494373557,
+    "same_document": 1,
+    "a_blank_edge": 45,
+    "same_page_neighbour_skipped": 1,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/sparse",
+     "blank/text",
+     "page_edge/blank",
+     "page_edge/text",
+     "sparse/blank",
+     "text/blank",
+     "text/sparse",
+     "text/text"
+    ]
+   }
+  },
+  "tuned": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 46626,
+    "precision": 0.9745849954960751,
+    "found": 0.9567130555614038,
+    "review_99": 0.03523785012653884,
+    "review_999": 0.1235147771629563
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.9745849954960751,
+    "precision_ci": [
+     0.9700683417282935,
+     0.9777103138340212
+    ],
+    "found": 0.9567130555614038,
+    "found_ci": [
+     0.951307305880767,
+     0.960578446581042
+    ]
+   },
+   "sideways_share": [
+    0.0051,
+    0.0067,
+    0.0064,
+    0.0047
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 23271,
+     "precision": 0.9729276782261184,
+     "found": 0.9557600574106125,
+     "review_99": 0.036225344849813074,
+     "review_999": 0.1294744531820721
+    },
+    "latin": {
+     "joins": 23355,
+     "precision": 0.9762363519588954,
+     "found": 0.9576612903225806,
+     "review_99": 0.0351530721472918,
+     "review_999": 0.12417041318775422
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2506,
+     "precision": 0.9824421388667198,
+     "found": 0.968147856861974,
+     "review_99": 0.026735833998403832,
+     "review_999": 0.729050279329609
+    },
+    "City of Niš": {
+     "joins": 6327,
+     "precision": 0.9864074600916706,
+     "found": 0.9754610815879963,
+     "review_99": 0.008376797850482062,
+     "review_999": 0.07823613086770982
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2499,
+     "precision": 0.9467787114845938,
+     "found": 0.930763178599528,
+     "review_99": 0.06402561024409764,
+     "review_999": 0.17126850740296118
+    },
+    "National Assembly": {
+     "joins": 35294,
+     "precision": 0.9738765795885986,
+     "found": 0.9544066196479147,
+     "review_99": 0.03723012410041367,
+     "review_999": 0.1300221000736669
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9897888802871704,
+    "same_document": 6,
+    "a_blank_edge": 41,
+    "same_page_neighbour_skipped": 6,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/text",
+     "page_edge/blank",
+     "page_edge/page_edge",
+     "page_edge/text",
+     "sparse/blank",
+     "sparse/text",
+     "text/blank",
+     "text/page_edge",
+     "text/sparse",
+     "text/text"
+    ]
+   }
+  },
+  "high": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 45611,
+    "precision": 0.7971103461884195,
+    "found": 0.764846954875355,
+    "review_99": 0.5592949069303458,
+    "review_999": 0.999013395891342
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.7971103461884195,
+    "precision_ci": [
+     0.7888004790867176,
+     0.8051714884924813
+    ],
+    "found": 0.764846954875355,
+    "found_ci": [
+     0.7558671175063493,
+     0.7733478106490059
+    ]
+   },
+   "sideways_share": [
+    0.0154,
+    0.0196,
+    0.0164,
+    0.0137
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 22713,
+     "precision": 0.798969753004887,
+     "found": 0.7660517539786399,
+     "review_99": 0.5634218289085545,
+     "review_999": 0.9990313917139964
+    },
+    "latin": {
+     "joins": 22898,
+     "precision": 0.7952659620927592,
+     "found": 0.7636500880650843,
+     "review_99": 0.5427111538125601,
+     "review_999": 0.9990392173988994
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2458,
+     "precision": 0.8136696501220505,
+     "found": 0.7870916961826053,
+     "review_99": 0.36208299430431246,
+     "review_999": 0.9991863303498779
+    },
+    "City of Niš": {
+     "joins": 6130,
+     "precision": 0.8207177814029364,
+     "found": 0.7864624042519931,
+     "review_99": 0.37944535073409463,
+     "review_999": 0.9988580750407831
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2450,
+     "precision": 0.82,
+     "found": 0.7897012578616353,
+     "review_99": 0.3873469387755102,
+     "review_999": 0.9991836734693877
+    },
+    "National Assembly": {
+     "joins": 34573,
+     "precision": 0.7901252422410552,
+     "found": 0.757690067400771,
+     "review_99": 0.6115176582882597,
+     "review_999": 0.9990165736268186
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9995827036525455,
+    "same_document": 4,
+    "a_blank_edge": 40,
+    "same_page_neighbour_skipped": 4,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/sparse",
+     "blank/text",
+     "page_edge/blank",
+     "sparse/blank",
+     "sparse/sparse",
+     "text/blank",
+     "text/text"
+    ]
+   }
+  },
+  "n1": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 46605,
+    "precision": 0.9682866645209741,
+    "found": 0.9505824363322309,
+    "review_99": 0.03862246540070808,
+    "review_999": 0.38658942173586525
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.9682866645209741,
+    "precision_ci": [
+     0.9649129449429172,
+     0.9711480236109549
+    ],
+    "found": 0.9505824363322309,
+    "found_ci": [
+     0.946215903348897,
+     0.9542776475843765
+    ]
+   },
+   "sideways_share": [
+    0.0099,
+    0.0107,
+    0.0102,
+    0.0092
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 23211,
+     "precision": 0.9672999870750937,
+     "found": 0.9481418918918919,
+     "review_99": 0.03752531127482659,
+     "review_999": 0.679893154107966
+    },
+    "latin": {
+     "joins": 23394,
+     "precision": 0.9692656236641874,
+     "found": 0.9530113899045938,
+     "review_99": 0.039796529024536204,
+     "review_999": 0.18585962212533128
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2504,
+     "precision": 0.9760383386581469,
+     "found": 0.960691823899371,
+     "review_99": 0.025159744408945688,
+     "review_999": 0.7571884984025559
+    },
+    "City of Niš": {
+     "joins": 6285,
+     "precision": 0.9823389021479714,
+     "found": 0.9666510098637858,
+     "review_99": 0.016070007955449484,
+     "review_999": 0.10421638822593476
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2496,
+     "precision": 0.952323717948718,
+     "found": 0.9354584809130264,
+     "review_99": 0.06490384615384616,
+     "review_999": 0.999198717948718
+    },
+    "National Assembly": {
+     "joins": 35320,
+     "precision": 0.9663646659116648,
+     "found": 0.9480847754229049,
+     "review_99": 0.042242355605889015,
+     "review_999": 0.4051528878822197
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9909830087323033,
+    "same_document": 7,
+    "a_blank_edge": 42,
+    "same_page_neighbour_skipped": 7,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/sparse",
+     "blank/text",
+     "page_edge/blank",
+     "page_edge/page_edge",
+     "page_edge/text",
+     "sparse/page_edge",
+     "text/blank",
+     "text/page_edge",
+     "text/text"
+    ]
+   }
+  },
+  "n2": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 47046,
+    "precision": 0.980976065977979,
+    "found": 0.9704966984901375,
+    "review_99": 0.021680908047442927,
+    "review_999": 0.06142923946775496
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.980976065977979,
+    "precision_ci": [
+     0.977650305927504,
+     0.9833625310027987
+    ],
+    "found": 0.9704966984901375,
+    "found_ci": [
+     0.9664853004642406,
+     0.9732727801214364
+    ]
+   },
+   "sideways_share": [
+    0.0065,
+    0.0078,
+    0.0085,
+    0.0038
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 23421,
+     "precision": 0.9788224243200546,
+     "found": 0.9675445260403478,
+     "review_99": 0.026429272874770506,
+     "review_999": 0.06229452201016182
+    },
+    "latin": {
+     "joins": 23625,
+     "precision": 0.9831111111111112,
+     "found": 0.9734283319362951,
+     "review_99": 0.019682539682539683,
+     "review_999": 0.05925925925925926
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2501,
+     "precision": 0.9896041583366654,
+     "found": 0.9744094488188977,
+     "review_99": 0.00039984006397441024,
+     "review_999": 0.025189924030387844
+    },
+    "City of Niš": {
+     "joins": 6333,
+     "precision": 0.9894204958155692,
+     "found": 0.9792155024222535,
+     "review_99": 0.0006316121901152693,
+     "review_999": 0.032843833885993996
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2506,
+     "precision": 0.9577015163607342,
+     "found": 0.9433962264150944,
+     "review_99": 0.0650438946528332,
+     "review_999": 0.0913806863527534
+    },
+    "National Assembly": {
+     "joins": 35706,
+     "precision": 0.9805074777348345,
+     "found": 0.9705857891380888,
+     "review_99": 0.022881308463563548,
+     "review_999": 0.06444295076457739
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9736950285238264,
+    "same_document": 22,
+    "a_blank_edge": 23,
+    "same_page_neighbour_skipped": 22,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/text",
+     "page_edge/blank",
+     "page_edge/page_edge",
+     "page_edge/text",
+     "sparse/blank",
+     "text/blank",
+     "text/text"
+    ]
+   }
+  },
+  "n3": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 46756,
+    "precision": 0.9614594918299255,
+    "found": 0.9469582069430401,
+    "review_99": 0.04715972281632304,
+    "review_999": 0.8028060569766448
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.9614594918299255,
+    "precision_ci": [
+     0.9578538291998427,
+     0.9646590465642434
+    ],
+    "found": 0.9469582069430401,
+    "found_ci": [
+     0.9426068244032206,
+     0.9505685559597888
+    ]
+   },
+   "sideways_share": [
+    0.0122,
+    0.0151,
+    0.0143,
+    0.0121
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 23327,
+     "precision": 0.9603892485103099,
+     "found": 0.9460726351351352,
+     "review_99": 0.05157114073820037,
+     "review_999": 0.7951301067432589
+    },
+    "latin": {
+     "joins": 23429,
+     "precision": 0.9625250757608093,
+     "found": 0.9478396099529254,
+     "review_99": 0.044304067608519355,
+     "review_999": 0.22992872081608262
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2503,
+     "precision": 0.9748302037554935,
+     "found": 0.9594966574911522,
+     "review_99": 0.027167399121054734,
+     "review_999": 0.09628445864962046
+    },
+    "City of Niš": {
+     "joins": 6302,
+     "precision": 0.975245953665503,
+     "found": 0.9604625722769182,
+     "review_99": 0.028721040939384324,
+     "review_999": 0.804506505871152
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2500,
+     "precision": 0.95,
+     "found": 0.9368836291913215,
+     "review_99": 0.0744,
+     "review_999": 0.2084
+    },
+    "National Assembly": {
+     "joins": 35451,
+     "precision": 0.9588728103579589,
+     "found": 0.9443811640505626,
+     "review_99": 0.050746100251050745,
+     "review_999": 0.24182674677724184
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9930936704503661,
+    "same_document": 12,
+    "a_blank_edge": 34,
+    "same_page_neighbour_skipped": 12,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/sparse",
+     "blank/text",
+     "page_edge/text",
+     "sparse/sparse",
+     "sparse/text",
+     "text/blank",
+     "text/page_edge",
+     "text/text"
+    ]
+   }
+  },
+  "m0": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 44594,
+    "precision": 0.8922052294030587,
+    "found": 0.8371980473024156,
+    "review_99": 0.15028927658429386,
+    "review_999": 0.9990133201776024
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.8922052294030587,
+    "precision_ci": [
+     0.885896636911561,
+     0.8982726622494704
+    ],
+    "found": 0.8371980473024156,
+    "found_ci": [
+     0.8298204508942719,
+     0.8442671431555818
+    ]
+   },
+   "sideways_share": [
+    0.0027,
+    0.0043,
+    0.0043,
+    0.0024
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 22344,
+     "precision": 0.889500537056928,
+     "found": 0.8388907648151275,
+     "review_99": 0.15691013247404226,
+     "review_999": 0.999015395631937
+    },
+    "latin": {
+     "joins": 22250,
+     "precision": 0.8949213483146068,
+     "found": 0.8355152735817388,
+     "review_99": 0.14391011235955056,
+     "review_999": 0.8908314606741573
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2403,
+     "precision": 0.9230129005409904,
+     "found": 0.8732283464566929,
+     "review_99": 0.11444028297960883,
+     "review_999": 0.7765293383270911
+    },
+    "City of Niš": {
+     "joins": 6096,
+     "precision": 0.9294619422572179,
+     "found": 0.8850359262730397,
+     "review_99": 0.10482283464566929,
+     "review_999": 0.9990157480314961
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2403,
+     "precision": 0.8801498127340824,
+     "found": 0.8313679245283019,
+     "review_99": 0.16604244694132334,
+     "review_999": 0.9991677070328756
+    },
+    "National Assembly": {
+     "joins": 33692,
+     "precision": 0.8841267956784994,
+     "found": 0.8265719518286253,
+     "review_99": 0.15991926866912026,
+     "review_999": 0.9990205390003561
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9985117691336837,
+    "same_document": 4,
+    "a_blank_edge": 37,
+    "same_page_neighbour_skipped": 4,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/text",
+     "page_edge/blank",
+     "page_edge/text",
+     "sparse/blank",
+     "sparse/page_edge",
+     "text/blank",
+     "text/text"
+    ]
+   }
+  },
+  "m1": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 45732,
+    "precision": 0.969824193125164,
+    "found": 0.9343557765231314,
+    "review_99": 0.04773462783171521,
+    "review_999": 0.8207163474153766
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.969824193125164,
+    "precision_ci": [
+     0.9654011032205462,
+     0.9733212229158876
+    ],
+    "found": 0.9343557765231314,
+    "found_ci": [
+     0.9283709331375865,
+     0.939624602626123
+    ]
+   },
+   "sideways_share": [
+    0.0029,
+    0.0041,
+    0.0039,
+    0.0026
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 22829,
+     "precision": 0.9676288930745981,
+     "found": 0.9336038206331093,
+     "review_99": 0.05129440623768015,
+     "review_999": 0.8096719085373867
+    },
+    "latin": {
+     "joins": 22903,
+     "precision": 0.9720124001222548,
+     "found": 0.9351031209308187,
+     "review_99": 0.042265205431602844,
+     "review_999": 0.83168143911278
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2471,
+     "precision": 0.9801699716713881,
+     "found": 0.9542947202521671,
+     "review_99": 0.03197086199919061,
+     "review_999": 0.7559692432213678
+    },
+    "City of Niš": {
+     "joins": 6231,
+     "precision": 0.9762477932916065,
+     "found": 0.95046875,
+     "review_99": 0.031295137217140105,
+     "review_999": 0.8082169796180388
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2447,
+     "precision": 0.9468737229260319,
+     "found": 0.9114870180959874,
+     "review_99": 0.09072333469554557,
+     "review_999": 0.8729055986922762
+    },
+    "National Assembly": {
+     "joins": 34583,
+     "precision": 0.9695515137495301,
+     "found": 0.9316994553740136,
+     "review_99": 0.04724864817974149,
+     "review_999": 0.8238730011855536
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9944497327754791,
+    "same_document": 23,
+    "a_blank_edge": 27,
+    "same_page_neighbour_skipped": 23,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/sparse",
+     "blank/text",
+     "page_edge/text",
+     "sparse/text",
+     "text/blank",
+     "text/page_edge",
+     "text/text"
+    ]
+   }
+  },
+  "m2": {
+   "heaps": [
+    "heap0",
+    "heap1",
+    "heap2",
+    "heap3"
+   ],
+   "all": {
+    "joins": 46018,
+    "precision": 0.9511495501760181,
+    "found": 0.9221337378333966,
+    "review_99": 0.06291016558737886,
+    "review_999": 0.22410795775566084
+   },
+   "ci": {
+    "documents": 500,
+    "precision": 0.9511495501760181,
+    "precision_ci": [
+     0.9465916680716694,
+     0.9550868362975207
+    ],
+    "found": 0.9221337378333966,
+    "found_ci": [
+     0.9167395806930968,
+     0.9268672158526018
+    ]
+   },
+   "sideways_share": [
+    0.0098,
+    0.0105,
+    0.0091,
+    0.0095
+   ],
+   "feed": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "script": {
+    "cyrillic": {
+     "joins": 22981,
+     "precision": 0.9476088943039902,
+     "found": 0.9202197337840693,
+     "review_99": 0.07166789956920935,
+     "review_999": 0.29746312170923805
+    },
+    "latin": {
+     "joins": 23037,
+     "precision": 0.9546815991665581,
+     "found": 0.9240368051762531,
+     "review_99": 0.05599687459304597,
+     "review_999": 0.1735903112384425
+    }
+   },
+   "publisher": {
+    "City of Kragujevac": {
+     "joins": 2486,
+     "precision": 0.9702333065164923,
+     "found": 0.9484860401101062,
+     "review_99": 0.03378921962992759,
+     "review_999": 0.06275140788415125
+    },
+    "City of Niš": {
+     "joins": 6220,
+     "precision": 0.9697749196141479,
+     "found": 0.9433844228964654,
+     "review_99": 0.0364951768488746,
+     "review_999": 0.16157556270096463
+    },
+    "Energy Agency (AERS)": {
+     "joins": 2475,
+     "precision": 0.9353535353535354,
+     "found": 0.9121355397951143,
+     "review_99": 0.10343434343434343,
+     "review_999": 0.9991919191919192
+    },
+    "National Assembly": {
+     "joins": 34837,
+     "precision": 0.9475844647931797,
+     "found": 0.9172015226028729,
+     "review_99": 0.06771536010563481,
+     "review_999": 0.21606338088813618
+    }
+   },
+   "confident_wrong": {
+    "n": 50,
+    "min_conf": 0.9944005818959657,
+    "same_document": 18,
+    "a_blank_edge": 30,
+    "same_page_neighbour_skipped": 18,
+    "edges": [
+     "blank/blank",
+     "blank/page_edge",
+     "blank/text",
+     "page_edge/text",
+     "sparse/blank",
+     "sparse/page_edge",
+     "sparse/text",
+     "text/blank",
+     "text/page_edge",
+     "text/sparse",
+     "text/text"
+    ]
+   }
+  }
+ },
+ "all_settings": {
+  "documents": 500,
+  "precision": 0.9396479990711355,
+  "precision_ci": [
+   0.9355273508511303,
+   0.9431491047608312
+  ],
+  "found": 0.9086949402325201,
+  "found_ci": [
+   0.9039636316779145,
+   0.9129842339933553
+  ]
+ }
+}
