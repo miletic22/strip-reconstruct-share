@@ -28,8 +28,8 @@ with global_solve.Compat.from_topk(idx, val, flips=flips).
 Bands and embeddings are padded to a common length. A pile whose few strips are much
 longer than the rest (over LONG x the median) keeps those apart at their own length,
 so the rest are not padded to them (300 strips of 13,000 px among 11,000 of 3,600
-asked for over 40 GB); positions past a strip's end are zero, so the scores are the
-same as with everything padded to the longest.
+asked for over 40 GB); positions past a strip's end are zero, so the scores are those of
+everything padded to the longest (to float rounding in pairs with a long strip).
 """
 
 from __future__ import annotations
@@ -300,7 +300,9 @@ def compute(bands, edgenet, cal: dict, flips: bool, k: int = 48, sample: int = 4
             b[lj] = etl_pad[lrow[jj[lj]]].float()
             return a, b
 
-        raw[~both] = _pair_scores(fetch, pl, dev, allp[~both, 0], allp[~both, 1], 40, 128, 4, 128)
+        # 16 pairs a batch: one batch of 128 at the long length is a 5 GB product (the batch size
+        # changes only float rounding: raw scores within 2e-7 relative, the same candidate lists)
+        raw[~both] = _pair_scores(fetch, pl, dev, allp[~both, 0], allp[~both, 1], 40, 128, 4, 16)
         t["pairs_long"] = int((~both).sum())
     else:
         raw = pair_scores(eb, et_pad, allp[:, 0], allp[:, 1])
