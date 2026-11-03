@@ -177,6 +177,85 @@ uv run python model1_reassembly/large_piles/join_cal.py fit data/sr_devpile_side
 The form (Platt rather than isotonic) was chosen by page-disjoint cross-validation on the dev
 piles. Test reliability: `docs/pile_join_calibration.md`.
 
+## 8. Robustness round (r2): `models/scale/pipeline_r2.json`
+
+Every model of the r2 pipeline, refitted across shredder profiles (`docs/robustness_plan.md`,
+choices and SHA256s in `docs/robustness_frozen.md`). Every heavy step ran through
+`tools/run_pool.py --cap 80 --hard 90`; EdgeNet steps with
+`PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.5 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.4`.
+
+Data (Phase 1). `runs/robust/pile_base_params.json` is the 4 mm pile setting
+(`sideways_sets_v2` base); every page or case draws its own profile within ×/÷ 2 of it:
+
+```bash
+# EdgeNet caches: one profile per page
+uv run python -m strip.deep.bands data/sr_gov_pdfs/train --out runs/robust/cache/sr_r2 \
+    --real-copies 2 --relayouts 2 --workers 8 --seed 32 --spreads 0.1 \
+    --base-params runs/robust/pile_base_params.json --profile-range 2
+uv run python -m strip.deep.bands data/sr_gov_pdfs/train --out runs/robust/cache/sr_r2_sideways \
+    --real-copies 2 --relayouts 2 --sideways 0.5 --workers 8 --seed 35 --spreads 0.1 \
+    --base-params runs/robust/pile_base_params.json --profile-range 2
+uv run python model1_reassembly/sideways_feed/sideways_only_cache.py \
+    runs/robust/cache/sr_r2_sideways runs/robust/cache/sr_r2_sideways_only
+# dev piles (held-out documents; seeds in make_profile_sets.DEV) and training cases
+uv run python model1_reassembly/large_piles/make_profile_sets.py dev <dev_n1|...|dev_mixed> data/sr_robust
+```
+
+EdgeNet r2, three seeds, then the sideways fine-tune of seed 0 (as §3):
+
+```bash
+uv run python -m strip.deep.train a --cache runs/robust/cache/sr_r2 --out models/deep/edgenet_r2_s<N>.pt \
+    --steps 6000 --eval-every 1000 --seed <N> --resume                    # N = 0, 1, 2
+uv run python -m strip.deep.train a --cache runs/robust/cache/sr_r2_sideways --init models/deep/edgenet_r2_s0.pt \
+    --out models/deep/edgenet_r2_s0_sideways.pt --steps 3000 --lr 5e-4 --eval-every 1000 --prefetch --resume
+uv run python -m strip.deep.train a --cache runs/robust/cache/sr_r2_sideways_only --init models/deep/edgenet_r2_s0_sideways.pt \
+    --out models/deep/edgenet_r2_s0_sidewaysonly.pt --steps 5000 --lr 5e-4 --eval-every 1000 --prefetch --resume
+```
+
+Calibrations. The single-page part comes from `strip.deep.calibrate` with the disjoint document
+split (`single_page/eval_seeds.py run --stage all --raw` for the normal model;
+`strip.deep.calibrate --cache runs/robust/cache/sr_r2_sideways_only --pages 15` for the sideways
+one). `large_piles/edge_pile_cal.py fit <base> <out> <pile> <sparse.npz> ...` adds the pile block
+`a·L + b + c·log(m − 1)`, fitted on the edge-only shortlists (`strip.scale`) of the four dev
+piles of that feed, -> `models/deep/calibration_r2_s0.json`, `calibration_r2_s0_sidewaysonly.json`.
+
+Contour calibrations, flips on, on three training pools per feed:
+
+```bash
+uv run python model1_reassembly/large_piles/pile_contour.py fit models/scale/pile_contour_cal_r2_<feed>.json \
+    data/sr_robust/train_<feed>_pool0 data/sr_robust/train_<feed>_pool1 data/sr_robust/train_<feed>_pool2 \
+    --cache-dir runs/robust/contour/cache
+```
+
+Re-scorers, cross-fitted over the dev piles of each feed (5 folds by page). The full fit is the
+pipeline model; the fold models give out-of-fold scores on the dev piles and are kept in
+`models/scale/oof/` so the join calibration below can be reproduced:
+
+```bash
+uv run python model1_reassembly/large_piles/solve_pile.py data/sr_robust/<dev> runs/robust/dev_oracle/<dev> \
+    --pipeline models/scale/pipeline_r2.json --oracle-feed --until contour
+uv run python model1_reassembly/large_piles/pile_rerank.py crossfit runs/robust/rerank/pile_rerank_r2_<feed>.joblib 5 \
+    runs/robust/dev_oracle/<dev>/<dev>_<feed> runs/robust/dev_oracle/<dev>/<dev>_<feed>_contour.npz ... \
+    --cache-dir runs/robust/rerank/cache_<feed>
+cp runs/robust/rerank/pile_rerank_r2_<feed>.joblib models/scale/
+```
+
+Join calibrations, on the routed dev solves with out-of-fold re-scores (the mixed-feed dev
+pile is in both):
+
+```bash
+uv run python model1_reassembly/large_piles/solve_pile.py data/sr_robust/<dev> runs/robust/dev/<dev> \
+    --pipeline models/scale/pipeline_r2.json --no-join-cal \
+    --oof normal=models/scale/oof/pile_rerank_r2_normal.joblib,sideways=models/scale/oof/pile_rerank_r2_sideways.joblib
+uv run python model1_reassembly/large_piles/join_cal.py fit-many models/scale/pile_join_cal_r2_<feed>.json \
+    runs/robust/dev/<dev>/<dev>_<feed> runs/robust/dev/<dev>/<dev>_<feed>_solution.json ...
+uv run python tools/weights_sums.py --write
+```
+
+The feed detector stays `models/feed_net.pt`: `feed_net_r2.pt`
+(`uv run python -m strip.feed_net train runs/robust/feed/train_sets.json models/feed_net_r2.pt runs/robust/feed/cache`)
+routed `dev_n1` as mixed (`large_piles/feed_route_report.py`), so it is kept only for reference.
+
 ## Reproducing the results
 
 | Result | Command |
