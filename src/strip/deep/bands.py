@@ -78,8 +78,10 @@ def piece_bands(p: Piece, rows: int = ROWS, colour: bool = True) -> tuple[np.nda
     return (np.clip(top * 255, 0, 255).astype(np.uint8), np.clip(bot * 255, 0, 255).astype(np.uint8))
 
 
-def stack_bands(bands: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    wmax = max(t.shape[1] for t, _ in bands)
+def stack_bands(bands: list[tuple[np.ndarray, np.ndarray]], wmax: int | None = None
+                ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(top, bot, width), zero padded on the right to the longest band (or to wmax)."""
+    wmax = max(t.shape[1] for t, _ in bands) if wmax is None else wmax
     n, r = len(bands), bands[0][0].shape[0]
     top = np.zeros((n, r, wmax), np.uint8)
     bot = np.zeros((n, r, wmax), np.uint8)

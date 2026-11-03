@@ -2,7 +2,7 @@
 
     python3 tools/watch_fresh.py [--every 5] [--once]
 
-Read-only: it reads runs/robust/jobs/14_fresh_m1.txt.log, the per-heap logs and the folders
+Read-only: it reads the newest runs/robust/jobs/*_fresh_m1*.txt.log, the per-heap logs and the folders
 data/sr_fresh/model1 and data/sr_fresh/scores, and redraws every --every seconds (Ctrl-C quits).
 Run it from the repository root. Standard library only."""
 from __future__ import annotations
@@ -21,7 +21,10 @@ from run_pool import cpu_used, ram_used  # noqa: E402   the pool's own measures
 
 ROOT = Path(__file__).resolve().parents[1]
 FRESH = ROOT / "data/sr_fresh"
-LOGS, POOL_LOG = ROOT / "runs/robust/logs", ROOT / "runs/robust/jobs/14_fresh_m1.txt.log"
+LOGS = ROOT / "runs/robust/logs"
+# the newest fresh_m1 queue's pool log (14_: all heaps; later files re-queue what is left)
+POOL_LOG = max((ROOT / "runs/robust/jobs").glob("*_fresh_m1*.txt.log"), key=lambda p: p.stat().st_mtime,
+               default=ROOT / "runs/robust/jobs/14_fresh_m1.txt.log")
 SETTINGS = ["low", "tuned", "high", "n1", "n2", "n3", "m0", "m1", "m2"]
 HEAPS = [f"heap{k}" for k in range(4)]
 RUNNING = ""                # ps output, refreshed every frame: a heap runs only while its solve_pile does
