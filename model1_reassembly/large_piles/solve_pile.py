@@ -252,6 +252,12 @@ def main():
     oof = {kv.split("=")[0]: Path(kv.split("=")[1]).resolve() for kv in opt("--oof").split(",")} if opt("--oof") else {}
     ids, X, owner = dataset_windows(str(pile), out / "cache")
     lo = strip_logodds(len(ids), X, owner, net)
+    if net is not None:              # give back what torch keeps of the detector's GPU memory (~3 of 7 GB;
+        del net, X                   # the rest stays with the driver), for the stage subprocesses below
+        import gc
+        gc.collect()
+        if torch.backends.mps.is_available():
+            torch.mps.empty_cache()
     dec, side, L = route(ids, lo, lambda some: lengths(pile, some))
     print("feed:", dec, flush=True)
     if "--oracle-feed" in sys.argv:
