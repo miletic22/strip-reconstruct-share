@@ -1,0 +1,33 @@
+{
+ "mu": [
+  0.10017242282629013,
+  -0.4306950569152832,
+  -0.43102118372917175,
+  0.4280586838722229
+ ],
+ "sd": [
+  0.14327961206436157,
+  0.2360600084066391,
+  0.23612385988235474,
+  2.0605902671813965
+ ],
+ "w": [
+  -3.758044719696045,
+  3.3627007007598877,
+  3.3494935035705566,
+  1.2765158414840698
+ ],
+ "b": -4.271846294403076,
+ "pi": 0.5000216976601629,
+ "flips": true,
+ "sets": [
+  "data/sr_robust/train_sideways_pool0",
+  "data/sr_robust/train_sideways_pool1",
+  "data/sr_robust/train_sideways_pool2"
+ ],
+ "top1_pooled": {
+  "data/sr_robust/train_sideways_pool0": 0.6364,
+  "data/sr_robust/train_sideways_pool1": 0.7031,
+  "data/sr_robust/train_sideways_pool2": 0.7864
+ }
+}

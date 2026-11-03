@@ -1,0 +1,38 @@
+{
+ "folds": 5,
+ "fold_rule": "sha1(page_id)[1] % folds",
+ "piles": [
+  "runs/robust/dev_oracle/dev_n1/dev_n1_normal",
+  "runs/robust/dev_oracle/dev_n2/dev_n2_normal",
+  "runs/robust/dev_oracle/dev_n3/dev_n3_normal",
+  "runs/robust/dev_oracle/dev_nmulti/dev_nmulti_normal",
+  "runs/robust/dev_oracle/dev_mixed/dev_mixed_normal"
+ ],
+ "oof": {
+  "runs/robust/dev_oracle/dev_n1/dev_n1_normal": {
+   "views_with_successor": 18576,
+   "top1_oof": 0.9912,
+   "top1_val": 0.9534
+  },
+  "runs/robust/dev_oracle/dev_n2/dev_n2_normal": {
+   "views_with_successor": 18781,
+   "top1_oof": 0.994,
+   "top1_val": 0.9712
+  },
+  "runs/robust/dev_oracle/dev_n3/dev_n3_normal": {
+   "views_with_successor": 18777,
+   "top1_oof": 0.9906,
+   "top1_val": 0.9556
+  },
+  "runs/robust/dev_oracle/dev_nmulti/dev_nmulti_normal": {
+   "views_with_successor": 18141,
+   "top1_oof": 0.9774,
+   "top1_val": 0.9331
+  },
+  "runs/robust/dev_oracle/dev_mixed/dev_mixed_normal": {
+   "views_with_successor": 9277,
+   "top1_oof": 0.9694,
+   "top1_val": 0.9068
+  }
+ }
+}

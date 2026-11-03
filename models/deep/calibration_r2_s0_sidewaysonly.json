@@ -1,0 +1,194 @@
+{
+ "pages_per_set": 15,
+ "sets": 6,
+ "val_docs": 20,
+ "split": "documents",
+ "fit_docs": [
+  "cac_439c6684",
+  "cac_b1b2cb40",
+  "parl_60643a8b",
+  "pi_d83abc8e",
+  "po_3e2461a6",
+  "sipru_329d9e87",
+  "sipru_64069a1e",
+  "sipru_e7299d92",
+  "ujn_006e240e",
+  "vr_16a53d5b"
+ ],
+ "heldout_docs": [
+  "ks_352d7ce6",
+  "kv_d6a17562",
+  "parl_4586f347",
+  "pi_cce5cf64",
+  "po_17a43546",
+  "puts_894af972",
+  "sgas_4562f569",
+  "sipru_5c294848",
+  "sipru_f7099715",
+  "vr_92f8c1e4"
+ ],
+ "edge": {
+  "w": [
+   -0.2225872129201889,
+   4.930683612823486,
+   2.970285177230835,
+   1.7912933826446533
+  ],
+  "b": -15.862531661987305,
+  "pi": 0.0011067150203912489,
+  "mu": [
+   589.8095703125,
+   -569.39501953125,
+   -567.2845458984375,
+   5.703632566245176e-10
+  ],
+  "sd": [
+   223.77500915527344,
+   435.3011169433594,
+   440.4481201171875,
+   0.9994328022003174
+  ],
+  "features": [
+   "score",
+   "margin_row",
+   "margin_col",
+   "row_z"
+  ],
+  "m_mean": 824.0,
+  "heldout": {
+   "ece": 0.00031959676447933016,
+   "brier": 0.0004808448429685086,
+   "logloss": 0.0025016937072895574,
+   "bins": [
+    [
+     0.0,
+     1937658,
+     0.0006,
+     0.0003
+    ],
+    [
+     0.1,
+     931,
+     0.1372,
+     0.116
+    ],
+    [
+     0.2,
+     317,
+     0.2412,
+     0.2524
+    ],
+    [
+     0.3,
+     204,
+     0.3477,
+     0.3235
+    ],
+    [
+     0.4,
+     139,
+     0.4494,
+     0.4029
+    ],
+    [
+     0.5,
+     112,
+     0.5439,
+     0.4464
+    ],
+    [
+     0.6,
+     93,
+     0.6431,
+     0.4731
+    ],
+    [
+     0.7,
+     87,
+     0.7442,
+     0.7126
+    ],
+    [
+     0.8,
+     96,
+     0.8579,
+     0.8438
+    ],
+    [
+     0.9,
+     1027,
+     0.9912,
+     0.9942
+    ]
+   ]
+  }
+ },
+ "pile": {
+  "a": 1.1634522903832716,
+  "b": 0.0320223328534228,
+  "c": 0.32563529913970635,
+  "form": "a * L + b + c * log(m - 1)",
+  "fit_on": [
+   "data/sr_robust/dev_s1: runs/robust/edgecmp/r2_s0_sw/dev_s1_sparse.npz",
+   "data/sr_robust/dev_s2: runs/robust/edgecmp/r2_s0_sw/dev_s2_sparse.npz",
+   "data/sr_robust/dev_s3: runs/robust/edgecmp/r2_s0_sw/dev_s3_sparse.npz",
+   "data/sr_robust/dev_smulti: runs/robust/edgecmp/r2_s0_sw/dev_smulti_sparse.npz"
+  ],
+  "fit_pairs": 3386252,
+  "fit_true": 31759,
+  "heldout_reliability": {
+   "dev_s1: dev_s1_sparse.npz": {
+    "m": 26216,
+    "raw": {
+     "pairs": 751659,
+     "ece": 0.0039,
+     "brier": 0.00402
+    },
+    "pile": {
+     "pairs": 751659,
+     "ece": 0.0015,
+     "brier": 0.00324
+    }
+   },
+   "dev_s2: dev_s2_sparse.npz": {
+    "m": 26176,
+    "raw": {
+     "pairs": 808391,
+     "ece": 0.004,
+     "brier": 0.00398
+    },
+    "pile": {
+     "pairs": 808391,
+     "ece": 0.0014,
+     "brier": 0.0031
+    }
+   },
+   "dev_s3: dev_s3_sparse.npz": {
+    "m": 25982,
+    "raw": {
+     "pairs": 777782,
+     "ece": 0.0038,
+     "brier": 0.00387
+    },
+    "pile": {
+     "pairs": 777782,
+     "ece": 0.0014,
+     "brier": 0.00309
+    }
+   },
+   "dev_smulti: dev_smulti_sparse.npz": {
+    "m": 26070,
+    "raw": {
+     "pairs": 770637,
+     "ece": 0.0041,
+     "brier": 0.00407
+    },
+    "pile": {
+     "pairs": 770637,
+     "ece": 0.0017,
+     "brier": 0.00319
+    }
+   }
+  }
+ }
+}

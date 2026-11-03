@@ -1,0 +1,63 @@
+{
+ "kind": "margin_platt",
+ "a": 0.12190154579799854,
+ "b": 2.635896752958679,
+ "n_joins": 51489,
+ "n_wrong": 2933,
+ "fit_on": [
+  "runs/robust/dev/dev_s1/dev_s1_sideways: runs/robust/dev/dev_s1/dev_s1_sideways_solution.json",
+  "runs/robust/dev/dev_s2/dev_s2_sideways: runs/robust/dev/dev_s2/dev_s2_sideways_solution.json",
+  "runs/robust/dev/dev_s3/dev_s3_sideways: runs/robust/dev/dev_s3/dev_s3_sideways_solution.json",
+  "runs/robust/dev/dev_smulti/dev_smulti_sideways: runs/robust/dev/dev_smulti/dev_smulti_sideways_solution.json",
+  "runs/robust/dev/dev_mixed/dev_mixed_sideways: runs/robust/dev/dev_mixed/dev_mixed_sideways_solution.json"
+ ],
+ "joins": 51489,
+ "wrong": 2933,
+ "dev_reliability": {
+  "dev_s1_sideways: dev_s1_sideways_solution.json": {
+   "n": 11884,
+   "wrong": 186,
+   "mean_p": 0.9519790835260837,
+   "precision": 0.9843487041400202,
+   "ece": 0.037387421523273144,
+   "brier": 0.0189942875300341,
+   "log_loss": 0.08504782513908009
+  },
+  "dev_s2_sideways: dev_s2_sideways_solution.json": {
+   "n": 12253,
+   "wrong": 93,
+   "mean_p": 0.9288585351001574,
+   "precision": 0.99241002203542,
+   "ece": 0.06551989257760862,
+   "brier": 0.017704674562059736,
+   "log_loss": 0.09202765369885017
+  },
+  "dev_s3_sideways: dev_s3_sideways_solution.json": {
+   "n": 10593,
+   "wrong": 1439,
+   "mean_p": 0.9422116601835366,
+   "precision": 0.8641555744359483,
+   "ece": 0.07895638989561356,
+   "brier": 0.10708072927654068,
+   "log_loss": 0.3528151942604372
+  },
+  "dev_smulti_sideways: dev_smulti_sideways_solution.json": {
+   "n": 11272,
+   "wrong": 668,
+   "mean_p": 0.9495379406681271,
+   "precision": 0.9407381121362669,
+   "ece": 0.02229413369197263,
+   "brier": 0.050382659118593805,
+   "log_loss": 0.1808812012544944
+  },
+  "dev_mixed_sideways: dev_mixed_sideways_solution.json": {
+   "n": 5487,
+   "wrong": 547,
+   "mean_p": 0.9435642756042726,
+   "precision": 0.9003098232185165,
+   "ece": 0.04780598375402609,
+   "brier": 0.08069655857860374,
+   "log_loss": 0.27404434784068465
+  }
+ }
+}
