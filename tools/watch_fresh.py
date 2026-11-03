@@ -64,7 +64,7 @@ def heap_state(s: str, h: str) -> tuple[str, str, dict | None, float | None]:
     if "Traceback" in log.read_text(errors="replace")[-20000:]:
         return "failed", "FAILED", None, None
     out = FRESH / "model1" / s / h
-    stage = "routing"
+    stage = "route+edges"
     for suffix, name in STAGES:
         if any(out.glob(f"{h}_*_{suffix}")):
             stage = {"edges": "contour", "contour": "rescore", "rescore": "solve", "solve": "score"}[name]
@@ -113,14 +113,14 @@ def draw() -> str:
         out.append(f"{D}ETA about {fmt(left)} (mean {fmt(sum(times) / len(times))} per heap, {par} active now) "
                    f"-> {time.strftime('%a %H:%M', time.localtime(time.time() + left))}{X}")
     out.append("")
-    out.append(f"{B}{'setting':8}" + "".join(f"{h:>11}" for h in HEAPS) + f"   {'precision':>9} {'found':>6} {'rev99.9':>7}{X}")
+    out.append(f"{B}{'setting':8}" + "".join(f"{h:>14}" for h in HEAPS) + f"   {'precision':>9} {'found':>6} {'rev99.9':>7}{X}")
     for s in SETTINGS:
         row, scored = f"{s:8}", []
         for h in HEAPS:
             st, label, res, secs = states[(s, h)]
             col = {"done": G, "running": C, "failed": R}.get(st, D)
             cell = f"{label} {fmt(secs)}" if st == "running" else label
-            row += f"{col}{cell:>11}{X}"
+            row += f"{col}{cell:>14}{X}"
             if res:
                 scored.append(res["combined"])
         if scored:
