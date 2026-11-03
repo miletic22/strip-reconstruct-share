@@ -11,6 +11,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RES = json.loads((HERE.parents[1] / "model1_reassembly/results/fresh_docs_model1.json").read_text())
 S = RES["settings"]
+RES_DIR = HERE.parents[1] / "model1_reassembly/results"
+REV = json.loads((RES_DIR / "fresh_docs_review.json").read_text())          # fresh_docs/review_analyses.py
+R = REV["settings"]
+H2H = json.loads((RES_DIR / "h2h_final.json").read_text())                  # single_page/h2h_final.py
+DUP = json.loads((RES_DIR / "fresh_docs_near_dups.json").read_text())       # fresh_docs/near_dups.py
+CTL_PATH = RES_DIR / "fresh_docs_heap1_controls.json"                       # fresh_docs/heap1_controls.py
+CTL = json.loads(CTL_PATH.read_text()) if CTL_PATH.exists() else None
 ORDER = ["tuned", "n1", "n2", "n3", "m0", "m1", "m2", "low", "high"]
 MAC = {"low": "Low", "tuned": "Tuned", "high": "High", "n1": "NOne", "n2": "NTwo", "n3": "NThree",
        "m0": "MZero", "m1": "MOne", "m2": "MTwo"}
@@ -106,27 +113,129 @@ def macros(lang: str) -> str:
         m(f"b{k}CwConf", num(cw["min_conf"], 4, lang))
     sc = [abs(S[s]["script"]["cyrillic"]["precision"] - S[s]["script"]["latin"]["precision"]) for s in S]
     m("bScriptGap", pct(max(sc), lang))
-    # heap1 diagnostic (fresh_docs_results.md): m1/heap1 without its long strips, the other pages
-    m("bDiagPrecFrom", num(95.2, 1, lang)), m("bDiagPrecTo", num(97.6, 1, lang))
-    m("bDiagFoundFrom", num(87.9, 1, lang)), m("bDiagFoundTo", num(95.3, 1, lang))
+    # review analyses: two-level intervals, calibration of the heap probabilities, inked vs blank edges
+    o = REV["overall"]
+    m("bPrecTwoLo", pct(o["precision_ci_two_level"][0], lang)), m("bPrecTwoHi", pct(o["precision_ci_two_level"][1], lang))
+    m("bFoundTwoLo", pct(o["found_ci_two_level"][0], lang)), m("bFoundTwoHi", pct(o["found_ci_two_level"][1], lang))
+    prec = [r["precision"] for r in R.values()]
+    m("bSetPrecLo", pct(min(prec), lang)), m("bSetPrecHi", pct(max(prec), lang))
+    m("bRandPrec", pct(o["random_profiles_mean_precision"], lang))
+    m("bRandPrecLo", pct(o["random_profiles_ci"][0], lang)), m("bRandPrecHi", pct(o["random_profiles_ci"][1], lang))
+    ci, cb, ca = o["calibration_inked"], o["calibration_blank_edge"], o["calibration"]
+    m("bInkPrec", pct(ci["precision"], lang)), m("bInkEce", pct(ci["ece"], lang))
+    m("bBlankPrec", pct(cb["precision"], lang)), m("bBlankEce", pct(cb["ece"], lang))
+    m("bAllEce", pct(ca["ece"], lang)), m("bBlankShare", pct(cb["n"] / ca["n"], lang, 0))
+    ink = [r["calibration_inked"]["precision"] for k, r in R.items() if k != "high"]
+    m("bInkPrecLo", pct(min(ink), lang)), m("bInkPrecHi", pct(max(ink), lang))
+    m("bHighInkPrec", pct(R["high"]["calibration_inked"]["precision"], lang))
+    eces = [R[k]["calibration"]["ece"] for k in R if k not in ("high", "m0")]
+    m("bEceLo", pct(min(eces), lang)), m("bEceHi", pct(max(eces), lang))
+    m("bMZeroEce", pct(R["m0"]["calibration"]["ece"], lang)), m("bHighEce", pct(R["high"]["calibration"]["ece"], lang))
+    m("bWrongNinetyNine", pct(ca["wrong_at_p99"], lang, 0))
+    six = [k for k in R if k not in ("low", "high", "m0")]
+    r99 = [x for k in six for x in R[k]["review_99_per_heap"]]
+    m("bRevHeapLo", pct(min(r99), lang)), m("bRevHeapHi", pct(max(r99), lang))
+    r99 = sorted(r99)
+    m("bRevHeapMed", pct((r99[len(r99) // 2 - 1] + r99[len(r99) // 2]) / 2, lang))
+    strict = max(abs(r["strict_precision"] - r["precision"]) for r in R.values())
+    m("bStrictGap", pct(strict, lang, 2))
+    na = o["national_assembly_by_script"]
+    for k, n in (("cyrillic", "Cyr"), ("latin", "Lat")):
+        m(f"bNa{n}", pct(na[k]["precision"], lang))
+        m(f"bNa{n}Lo", pct(na[k]["precision_ci"][0], lang)), m(f"bNa{n}Hi", pct(na[k]["precision_ci"][1], lang))
+    # paired single-page comparisons, final model seed 0 (single_page/h2h_final.py)
+    for name, k in (("s_marques", "One"), ("s_isri_ocr", "Two")):
+        for which, w in (("s0_vs_published", "Pub"), ("s0_vs_rerun", "Re")):
+            c = H2H[name][which]
+            m(f"pair{w}{k}", ("+" if c["mean_diff"] >= 0 else "$-$") + num(abs(c["mean_diff"]), 1, lang))
+            lo, hi = c["boot95_ci"]
+            m(f"pair{w}{k}CI", f"{'$-$' if lo < 0 else ''}{num(abs(lo), 1, lang)}, {num(hi, 1, lang)}")
+            m(f"pair{w}{k}P", num(c["wilcoxon_p"], 3, lang))
+    # near-duplicates of earlier corpora (fresh_docs/near_dups.py)
+    m("bDupPages", str(DUP["pages_at_or_over"]))
+    m("bDupPrecWithout", pct(DUP["precision_without"], lang, 2)), m("bDupPrecAll", pct(DUP["precision_all"], lang, 2))
+    # heap 1: lowest of the four heaps in precision / found (settings), and the control runs
+    low_p = sum(min(S[s]["per_heap"], key=lambda h: S[s]["per_heap"][h]["join_precision"]) == "heap1" for s in S)
+    low_f = sum(min(S[s]["per_heap"], key=lambda h: S[s]["per_heap"][h]["true_joins_recovered"]) == "heap1" for s in S)
+    m("bHeapOneLowPrec", str(low_p)), m("bHeapOneLowFound", str(low_f))
+    m("HeapOneControls", heap1_sentence(lang))
+    if CTL:
+        for key, c in CTL.items():
+            for f in ("base_precision", "precision", "base_found", "found"):
+                m("ctl" + key + f.replace("_", "").title().replace("Base", "Base"), pct(c[f], lang))
     return "\n".join(out) + "\n"
 
 
+def heap1_sentence(lang: str) -> str:
+    """The heap-1 diagnostic and its controls, as one sentence of the main text (empty until they ran)."""
+    if not CTL or not all(k in CTL for k in ("MOneNoTall", "MOneRand", "HighNoTall", "HighRand")):
+        return ""
+    c = lambda k, f: pct(CTL[k][f], lang)
+    if lang == "en":
+        return (f"Run again after the test without the large sheet's strips, chosen by length alone, the rest of heap~1 rises "
+                f"from {c('MOneNoTall', 'base_precision')}\\% to {c('MOneNoTall', 'precision')}\\% precision in \\texttt{{m1}} and from "
+                f"{c('HighNoTall', 'base_precision')}\\% to {c('HighNoTall', 'precision')}\\% in \\texttt{{high}}, on the same strips; "
+                f"removing as many random strips of normal length instead gives {c('MOneRand', 'precision')}\\% and "
+                f"{c('HighRand', 'precision')}\\% (Appendix, Section~G).")
+    return (f"Kada se gomila~1 posle testa ponovo složi bez traka velikog lista, izdvojenih samo po dužini, preciznost ostatka raste "
+            f"sa {c('MOneNoTall', 'base_precision')}\\% na {c('MOneNoTall', 'precision')}\\% u \\texttt{{m1}} i sa "
+            f"{c('HighNoTall', 'base_precision')}\\% na {c('HighNoTall', 'precision')}\\% u \\texttt{{high}}, na istim trakama; "
+            f"ako se umesto njih izbaci isto toliko nasumičnih traka uobičajene dužine, ona je {c('MOneRand', 'precision')}\\% i "
+            f"{c('HighRand', 'precision')}\\% (Dodatak, odeljak G).")
+
+
+def controls_table(lang: str) -> str:
+    """Heap-1 diagnostic runs (fresh_docs/heap1_controls.py): blind run vs run with strips removed."""
+    names = {"en": {"MOneNoTall": "\\texttt{m1} heap 1, large sheet removed", "HighNoTall": "\\texttt{high} heap 1, large sheet removed",
+                    "MOneRand": "\\texttt{m1} heap 1, 303 random strips removed", "HighRand": "\\texttt{high} heap 1, 303 random strips removed",
+                    "MOneRandZero": "\\texttt{m1} heap 0, 303 random strips removed"},
+             "sr": {"MOneNoTall": "\\texttt{m1} gomila 1, bez velikog lista", "HighNoTall": "\\texttt{high} gomila 1, bez velikog lista",
+                    "MOneRand": "\\texttt{m1} gomila 1, bez 303 nasumične trake", "HighRand": "\\texttt{high} gomila 1, bez 303 nasumične trake",
+                    "MOneRandZero": "\\texttt{m1} gomila 0, bez 303 nasumične trake"}}[lang]
+    head = {"en": "Run & Blind run & Diagnostic run", "sr": "Pokretanje & Slepo & Dijagnostičko"}[lang]
+    rows = [f"{names[k]} & {pct(c['base_precision'], lang)} / {pct(c['base_found'], lang)} & {pct(c['precision'], lang)} / {pct(c['found'], lang)} \\\\"
+            for k, c in (CTL or {}).items()]
+    return ("\\begin{tabular}{@{}lcc@{}}\n\\toprule\n" + head + " \\\\\n\\midrule\n" + "\n".join(rows)
+            + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def main_table(lang: str) -> str:
-    """Per setting: precision [CI], found [CI], review 99 / 99.9, routed sideways."""
+    """Per setting: precision [two-level CI], found, precision on inked / blank-edge joins, ECE of the
+    join probabilities, 99% review per heap (median, range)."""
     rows = []
     for s in ORDER:
-        r, c = S[s]["all"], S[s]["ci"]
-        side = sum(S[s]["sideways_share"]) / len(S[s]["sideways_share"])
-        rows.append(f"\\texttt{{{s}}} & {pct(r['precision'], lang)} & {pct(c['precision_ci'][0], lang)}--{pct(c['precision_ci'][1], lang)}"
-                    f" & {pct(r['found'], lang)} & {pct(r['review_99'], lang)} & {pct(r['review_999'], lang)} & {pct(side, lang)} \\\\")
-    a = RES["all_settings"]
-    head = {"en": "Setting & Prec. & 95\\% CI & Found & 99\\% & 99.9\\% & Side \\\\",
-            "sr": "Podešavanje & Tačni & 95\\% IP & Nađeno & 99\\% & 99{,}9\\% & Bočno \\\\"}[lang]
+        r, q = S[s]["all"], R[s]
+        lo, hi = q["precision_ci_two_level"]
+        rv = sorted(q["review_99_per_heap"])
+        rows.append(f"\\texttt{{{s}}} & {pct(q['precision'], lang)} & {pct(lo, lang)}--{pct(hi, lang)} & {pct(q['found'], lang)}"
+                    f" & {pct(q['calibration_inked']['precision'], lang)} & {pct(q['calibration_blank_edge']['precision'], lang)}"
+                    f" & {pct(q['calibration']['ece'], lang)}"
+                    f" & {pct((rv[1] + rv[2]) / 2, lang)} ({pct(rv[0], lang)}--{pct(rv[-1], lang)}) \\\\")
+    o = REV["overall"]
+    head = {"en": "Setting & Prec. & 95\\% CI & Found & Inked & Blank & ECE & Review for 99\\%, per heap \\\\",
+            "sr": "Podešavanje & Prec. & 95\\% IP & Nađeno & S mastilom & Prazna & ECE & Provera za 99\\%, po gomili \\\\"}[lang]
     last = {"en": "All", "sr": "Sve"}[lang]
     rows.append("\\midrule")
-    rows.append(f"{last} & {pct(a['precision'], lang)} & {pct(a['precision_ci'][0], lang)}--{pct(a['precision_ci'][1], lang)}"
-                f" & {pct(a['found'], lang)} & & & \\\\")
+    rows.append(f"{last} & {pct(o['precision'], lang)} & {pct(o['precision_ci_two_level'][0], lang)}--{pct(o['precision_ci_two_level'][1], lang)}"
+                f" & {pct(o['found'], lang)} & {pct(o['calibration_inked']['precision'], lang)}"
+                f" & {pct(o['calibration_blank_edge']['precision'], lang)} & {pct(o['calibration']['ece'], lang)} & \\\\")
+    return ("\\begin{tabular}{@{}lccccccc@{}}\n\\toprule\n" + head + "\n\\midrule\n" + "\n".join(rows)
+            + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def calib_table(lang: str) -> str:
+    """Calibration of the heap join probabilities per setting: ECE over all joins, inked and blank-edge
+    joins; share of wrong joins given probability >= 0.99; 99.9% review per heap."""
+    rows = []
+    for s in ORDER:
+        q = R[s]
+        rv = sorted(q["review_999_per_heap"])
+        rows.append(f"\\texttt{{{s}}} & {pct(q['blank_edge_share_of_joins'], lang, 0)} & {pct(q['calibration']['ece'], lang)}"
+                    f" & {pct(q['calibration_inked']['ece'], lang)} & {pct(q['calibration_blank_edge']['ece'], lang)}"
+                    f" & {pct(q['calibration']['wrong_at_p99'], lang, 0)}"
+                    f" & {pct((rv[1] + rv[2]) / 2, lang)} ({pct(rv[0], lang)}--{pct(rv[-1], lang)}) \\\\")
+    head = {"en": "Setting & Blank & ECE & ECE inked & ECE blank & Wrong $\\ge$0.99 & Review for 99.9\\%, per heap \\\\",
+            "sr": "Podešavanje & Prazna & ECE & ECE s mast. & ECE prazna & Pogr. $\\ge$0{,}99 & Provera za 99{,}9\\%, po gomili \\\\"}[lang]
     return ("\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n" + head + "\n\\midrule\n" + "\n".join(rows)
             + "\n\\bottomrule\n\\end{tabular}\n")
 
@@ -163,8 +272,8 @@ def breakdown_table(lang: str) -> str:
 
 def wrong_table(lang: str) -> str:
     """The 50 most confident wrong joins of each setting."""
-    head = {"en": "Setting & Lowest probability & Blank edge & Within one page",
-            "sr": "Podešavanje & \\begin{tabular}{@{}c@{}}Najmanja\\\\verovatnoća\\end{tabular} & \\begin{tabular}{@{}c@{}}Prazna\\\\ivica\\end{tabular} & \\begin{tabular}{@{}c@{}}Ista\\\\stranica\\end{tabular}"}[lang]
+    head = {"en": "Setting & Lowest probability & Edge without text & Within one page",
+            "sr": "Podešavanje & \\begin{tabular}{@{}c@{}}Najmanja\\\\verovatnoća\\end{tabular} & \\begin{tabular}{@{}c@{}}Ivica bez\\\\teksta\\end{tabular} & \\begin{tabular}{@{}c@{}}Ista\\\\stranica\\end{tabular}"}[lang]
     rows = [f"\\texttt{{{s}}} & {num(S[s]['confident_wrong']['min_conf'], 4, lang)} & {S[s]['confident_wrong']['a_blank_edge']}"
             f" & {S[s]['confident_wrong']['same_page_neighbour_skipped']} \\\\" for s in ORDER]
     return "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n" + head + " \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n"
@@ -194,7 +303,7 @@ def main():
     (HERE / "fresh_numbers.tex").write_text(macros("en"))
     (HERE / "fresh_numbers_sr.tex").write_text(macros("sr"))
     for name, f in (("main", main_table), ("heaps", heap_table), ("breakdown", breakdown_table),
-                    ("settings", settings_table), ("wrong", wrong_table)):
+                    ("settings", settings_table), ("wrong", wrong_table), ("calib", calib_table), ("controls", controls_table)):
         for lang in ("en", "sr"):
             (HERE / f"fresh_{name}_{lang}.tex").write_text(f(lang))
     print("written:", sorted(p.name for p in HERE.glob("fresh_*.tex")))

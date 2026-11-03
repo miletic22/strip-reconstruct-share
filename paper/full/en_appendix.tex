@@ -21,7 +21,7 @@
 \title{Reassembling Strip-Shredded Documents\\ with Calibrated Confidence: Appendix}
 
 \author{\IEEEauthorblockN{Goran Mileti\'c}
-\IEEEauthorblockA{\textcolor{draftgray}{Draft, 3 November 2026. Not peer reviewed. Supporting experiments and details for the main text.}}}
+\IEEEauthorblockA{\textcolor{draftgray}{Draft, 3 November 2026, revised. Not peer reviewed. Supporting experiments and details for the main text.}}}
 
 \maketitle
 
@@ -30,7 +30,9 @@ This document holds the experiments and details left out of the main text to kee
 \end{abstract}
 
 \section{Deviations from the Protocol}
-Roles were fixed in a written protocol before the final measurements. The protocol was not followed strictly in two respects on the real benchmarks. First, the review rule was amended after a first evaluation of every candidate rule on every set, held-out ones included: the amendment moved the choice from rank average (chosen on D3 at 99\% precision) to the score margin (chosen at 99.9\% on a pool of D3 and a Serbian development set), which is also the best rule on the held-out sets; we report both (Section~E). Second, retrained edge models were also scored on the held-out sets during development. On the blind test, the design (settings, heaps, measures) was written before any page was shredded and the pipeline was frozen with checksums before the corpus was collected. Two changes were made to the code while the heaps ran, both to memory use only: one heap per setting holds strips four times the usual length, and the edge stage padded every strip to the longest; these strips are now embedded at their own length, which gives the same candidate lists and scores equal to float rounding. A diagnostic run after the test (Section~G) is reported apart from the results.
+\textbf{Real benchmarks.} Roles were fixed in a written protocol before the final measurements, but D1 and D2 are not untouched. The simulator's central setting, from which every training shredder is drawn, has its tear line tuned to the cuts of real strips from D2 and D3. The review rule was amended after a first evaluation of every candidate rule on every set, held-out ones included: the amendment moved the choice from rank average (chosen on D3 at 99\% precision) to the score margin (chosen at 99.9\% on a pool of D3 and a Serbian development set), which is also the best rule on the held-out sets; we report both (Section~E). Edge models retrained during development, including the earlier model whose calibration and likelihood ratios the main text reports, were also scored on D1 and D2. D1 is the only real set that played no part in building the system.
+
+\textbf{Blind test.} The design (settings, heaps, measures: precision, found, review shares, routing) was written before any page was shredded, and the pipeline was frozen with checksums before the corpus was collected. The six random profiles are those of the development piles, on which the heap stages were fitted. Two changes were made to the code while the heaps ran, both to memory use: one heap per setting holds strips four times the usual length, and the edge stage padded every strip to the longest. Those strips are now embedded at their own length, and pairs with a long strip are scored in smaller batches. On 300 strips of such a heap the new code gives the same candidate lists as the frozen code and raw scores equal to float rounding; on heaps without long strips it runs the frozen code path. All nine heap-1 results come from the changed code; the 27 other heaps ran the frozen code path. Analyses not in the written design: the intervals over heaps and documents, the split by blank edges and the calibration of the heap probabilities, review shares per heap, the script comparison within one publisher, the near-duplicate check, and the heap-1 diagnostic and its controls (Section~G).
 
 \section{Further Parts of the System}
 \textbf{Training and simulation.} Fig.~\ref{fig:training} shows EdgeNet training on simulated Serbian shreds. Training also uses Serbian text re-laid out with system fonts in both scripts. Every training page draws its own shredder: each of the 30 simulator parameters (Section~F) is the central setting times a factor drawn log-uniformly in $[\tfrac12, 2]$, and each page varies by a further 10\% around it. Three seeds are trained; seed 0 is used in the pipeline. The calibration's logistic model uses $S_{ij}$, its margins over the best other successor of $i$ and predecessor of $j$, and its row z-score, fitted on a document-disjoint split.
@@ -63,7 +65,7 @@ Table~\ref{tab:solver} compares solvers on the same scores. The TSP gives the be
 
 \begin{table}[t]
 \centering
-\caption{Solvers on the same learned scores. Top-1: compatibility top-1 before any solver (\%). Solvers: single-page accuracy (\%, mean) and, in brackets, pages reconstructed perfectly (\%).}
+\caption{Solvers on the same learned scores of the earlier model (one fixed shredder setting). Top-1: compatibility top-1 before any solver (\%). Solvers: single-page accuracy (\%, mean) and, in brackets, pages reconstructed perfectly (\%).}
 \label{tab:solver}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -78,10 +80,10 @@ D3 (dev) & 85.1 & 88.2 (42) & 89.1 (16) & \textbf{91.9} (62) \\
 \end{table}
 
 \section{Statistics of the Comparison}
-The single-page numbers use seed 0 of the final model with mirror test-time augmentation: \finOne\% on D1 (sd \finOneSd{} over 60 pages, \finPerfOne\% perfect pages), \finTwo\% on D2 (sd \finTwoSd{} over 20 pages, \finPerfTwo\% perfect) and \finThree\% on the development set D3 (sd \finThreeSd, \finPerfThree\% perfect). Across three training seeds the means are \finOneSeeds{} (D1), \finTwoSeeds{} (D2) and \finThreeSeeds{} (D3). With 60 and 20 pages, a 95\% interval of a mean spans about $\pm$0.8 and $\pm$2.0 points, so the margins over the best published results (96.8\% and 95.4\%) support parity, not superiority. Re-running the released CVPR~2020 model~\cite{paixao2020cvpr} under our protocol gives \hhReOne\% on D1 and \hhReTwo\% on D2. The same group also reports whole-collection accuracy, with all strips of a set solved as one mixed pile: 94.8--97.1\% on D1 and 95.2--97.2\% on D2~\cite{paixao2020cvpr,paixao2023}; measured the same way, ours are \finMixOne\% and \finMixTwo\%.
+The single-page numbers use seed 0 of the final model with mirror test-time augmentation: \finOne\% on D1 (sd \finOneSd{} over 60 pages, \finPerfOne\% perfect pages), \finTwo\% on D2 (sd \finTwoSd{} over 20 pages, \finPerfTwo\% perfect) and \finThree\% on the development set D3 (sd \finThreeSd, \finPerfThree\% perfect). Across three training seeds the means are \finOneSeeds{} (D1), \finTwoSeeds{} (D2) and \finThreeSeeds{} (D3). With 60 and 20 pages, a 95\% interval of a mean spans about $\pm$0.8 and $\pm$2.0 points, so the margins over the best published results (96.8\% and 95.4\%) support parity, not superiority. Paired page by page (percentile bootstrap over pages, Wilcoxon signed-rank test), seed 0 differs from the best published result by \pairPubOne{} points on D1 ([\pairPubOneCI], $p=\pairPubOneP$) and \pairPubTwo{} on D2 ([\pairPubTwoCI], $p=\pairPubTwoP$). Re-running the released CVPR~2020 model~\cite{paixao2020cvpr} under our protocol gives \hhReOne\% on D1 and \hhReTwo\% on D2, 1.9 points above its published D2 figure; against this re-run the differences are \pairReOne{} ([\pairReOneCI], $p=\pairReOneP$) and \pairReTwo{} ([\pairReTwoCI], $p=\pairReTwoP$). The D2 margin over the published figure is thus within the protocol's own effect on the published model. The same group also reports whole-collection accuracy, with all strips of a set solved as one mixed pile: 94.8--97.1\% on D1 and 95.2--97.2\% on D2~\cite{paixao2020cvpr,paixao2023}; measured the same way, ours are \finMixOne\% and \finMixTwo\%.
 
 \section{Calibration and Review Details}
-The protocol's first choice of review rule, rank average, needs \raTripleOne\% and \raTripleTwo\% review for 99.9\% (D1, D2), against \revTripleOne\% and \revTripleTwo\% for the margin. At these set sizes the 99.9\% target leaves at most 1 (D1) and 0 (D2) wrong joins unchecked, so each share is set by the rank of one of the last few wrong joins and is imprecise; on D2 it equals the effort to find every error. Ranking by posterior probability alone performs poorly, because most posteriors saturate near one and tie. With a fixed budget instead, checking the least confident quarter of joins finds \hitlOne\% of the errors on D1 and \hitlTwo\% on D2. On D3, where the recommender of~\cite{paixao2022prl} removed about 40\% of the errors of its own solution with the same budget, it finds \hitlCaught\% and raises accuracy from \hitlFrom\% to \hitlTo\%; the settings differ, since ours reviews pages solved one at a time and theirs one solution of the whole collection. On the forensic side, on D2 most of the small pile-wide $C_{\mathrm{llr}}$ is calibration loss ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin). For the same-page proposition without recalibration, $C_{\mathrm{llr}}$ is \fPageOne{} and \fPageTwo{} on D1 and D2 (D3: \fPageThree, worse than reporting nothing); after the D3-fitted recalibration, on D1 \fRecMisHOne\% of true joins get LR $<1$ and \fRecMisLOne\% of false pairs LR $>1$.
+All results in this section are of the earlier model (one fixed shredder setting). The protocol's first choice of review rule, rank average, needs \raTripleOne\% and \raTripleTwo\% review for 99.9\% (D1, D2), against \revTripleOne\% and \revTripleTwo\% for the margin. At these set sizes the 99.9\% target leaves at most 1 (D1) and 0 (D2) wrong joins unchecked, so each share is set by the rank of one of the last few wrong joins and is imprecise; on D2 it equals the effort to find every error. Ranking by posterior probability alone performs poorly, because most posteriors saturate near one and tie. With a fixed budget instead, checking the least confident quarter of joins finds \hitlOne\% of the errors on D1 and \hitlTwo\% on D2. On D3, where the recommender of~\cite{paixao2022prl} removed about 40\% of the errors of its own solution with the same budget, it finds \hitlCaught\% and raises accuracy from \hitlFrom\% to \hitlTo\%; the settings differ, since ours reviews pages solved one at a time and theirs one solution of the whole collection. On the forensic side, on D2 most of the small pile-wide $C_{\mathrm{llr}}$ is calibration loss ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin). For the same-page proposition without recalibration, $C_{\mathrm{llr}}$ is \fPageOne{} and \fPageTwo{} on D1 and D2 (D3: \fPageThree, worse than reporting nothing); after the D3-fitted recalibration, on D1 \fRecMisHOne\% of true joins get LR $<1$ and \fRecMisLOne\% of false pairs LR $>1$.
 
 \section{Shredder Settings of the Blind Test}
 The simulator has 30 shredder and scanner parameters (Table~\ref{tab:settings}). The \emph{central} setting is the one the edge model was built around: 4\,mm strips at 300\,dpi, with the tear line tuned to the cuts of real strips from D2 and D3. A shredder profile multiplies every parameter by its own factor. The nine settings of the blind test are:
@@ -113,7 +115,7 @@ The six random profiles were drawn, with fixed seeds, for the development piles,
 Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The random profiles differ in which parameters they push. \texttt{n3} has the roughest tear (torn-fibre roughness, jaggedness and notches about $\times$1.9, ink-loss band $\times$2.0, stretch $\times$1.9), yet the model holds \bNThreePrec\% join precision on it. \texttt{m0}, the hardest random profile in the test (\bMZeroPrec\%), combines a weak shared tear line ($\times$0.67), which leaves two neighbouring strips less outline in common, with dark crushed fibres, smeared ink, blur and sensor noise ($\times$1.6--1.8). \texttt{low} is not easy either: with half the usual tear and fibre loss the cuts are smooth, and two strips match each other less distinctively (\bLowFound\% found, against \bTunedFound\% for \texttt{tuned}).
 
 \section{Blind Test Details}
-\textbf{Per heap.} Table~\ref{tab:heaps} gives join precision and found per heap. Heaps hold whole documents, dealt by a hash of the document; the same pages fall in the same heap in every setting.
+\textbf{Per heap.} Table~\ref{tab:heaps} gives join precision and found per heap. Heaps hold whole documents, dealt by a hash of the document; the same pages fall in the same heap in every setting. Heaps of one setting differ by up to ten points, more than the document-level sampling error, so the intervals of the main text resample heaps first and documents within them.
 
 \begin{table}[t]
 \centering
@@ -124,7 +126,18 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \input{fresh_heaps_en}
 \end{table}
 
-\textbf{Per script and publisher.} Table~\ref{tab:breakdown} splits join precision by the script and publisher of the document of a join's upper strip. The scripts are within \bScriptGap{} points of each other in every setting. The two cities are the easiest; the Energy Agency's 46 pages are a few points below the rest under most settings.
+\textbf{Calibration and review per heap.} Table~\ref{tab:calib} gives the calibration of the heap join probabilities per setting, split by the edges a join connects, and the 99.9\% review share per heap. A join is a \emph{blank-edge} join when either edge it connects has no text in the answer key (blank, page edge or sparse). Joins between inked edges are well calibrated in every setting but \texttt{high}; blank-edge joins are overconfident everywhere. The 99.9\% shares vary strongly between heaps, since each is set by the rank of a few wrong joins.
+
+\begin{table*}[t]
+\centering
+\caption{Heap join probabilities per setting. Blank: share of joins with a blank edge (\%). ECE: expected calibration error (\%) over all joins, joins between inked edges and blank-edge joins. Wrong $\ge$0.99: share of wrong joins given probability 0.99 or more (\%). Review for 99.9\%: share of a heap's joins to check; median of four heaps (range).}
+\label{tab:calib}
+\small
+\setlength{\tabcolsep}{5pt}
+\input{fresh_calib_en}
+\end{table*}
+
+\textbf{Per script and publisher.} Table~\ref{tab:breakdown} splits join precision by the script and publisher of the document of a join's upper strip. Script and publisher are confounded: 440 of the 453 Latin pages are the National Assembly's. Within the National Assembly (144 Cyrillic and 243 Latin documents, pooled over settings, intervals resampling documents), Cyrillic pages reach \bNaCyr\% [\bNaCyrLo, \bNaCyrHi] and Latin pages \bNaLat\% [\bNaLatLo, \bNaLatHi]: a small difference, though the documents differ in more than script. The two cities are the easiest publishers; the Energy Agency's 46 pages are a few points below the rest under most settings.
 
 \begin{table}[t]
 \centering
@@ -135,18 +148,29 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \input{fresh_breakdown_en}
 \end{table}
 
-\textbf{Confident wrong joins.} The share of joins to review for 99.9\% precision is near 100\% in \texttt{low}, \texttt{high} and \texttt{m0}. Reaching 99.9\% leaves room for one wrong join in a thousand among those not checked; in these settings more than that are wrong among the most confident joins. Table~\ref{tab:wrong} describes the 50 most confident wrong joins of each setting: most have a blank edge on one side, and in \texttt{low}, \texttt{high} and \texttt{m0} all 50 have a probability above 0.998. A blank margin strip offers no evidence against any other blank strip, and the margin-based probability of such a join can be high when no alternative scores better.
+\textbf{Confident wrong joins.} Table~\ref{tab:wrong} describes the 50 most confident wrong joins of each setting: most connect an edge without text, and in \texttt{low}, \texttt{high} and \texttt{m0} all 50 have a probability above 0.998. The probability rests on how far a join beats its alternatives, and a blank edge has no alternative that beats it either.
 
 \begin{table}[t]
 \centering
-\caption{The 50 most confident wrong joins of each setting: the lowest probability among them, how many have a blank edge on one side, and how many join two strips of one page out of order.}
+\caption{The 50 most confident wrong joins of each setting: the lowest probability among them, how many connect an edge without text (blank, page edge or sparse), and how many join two strips of one page out of order.}
 \label{tab:wrong}
 \small
 \setlength{\tabcolsep}{4pt}
 \input{fresh_wrong_en}
 \end{table}
 
-\textbf{The tall page.} Heap 1 of every setting holds one tall page, a report page of about 13{,}000\,px cut into about 300 strips four times the usual length; it is otherwise like the other heaps in publishers, scripts, text per page and blank edges, and its misses are spread over its pages rather than concentrated in a few documents. After the test, the \texttt{m1} heap 1 was solved again without the strips longer than 1.5 times the median length (303 of 11{,}388, chosen from image size alone, without the answer key). On its other pages, precision rose from \bDiagPrecFrom\% to \bDiagPrecTo\% and found from \bDiagFoundFrom\% to \bDiagFoundTo\%, the level of the other heaps. Which stage the long strips act through is not yet known. The results in the main text are the blind run, tall page included.
+\textbf{Scoring.} A join counts as correct when its two strips are neighbours on the page. Requiring also that the solver turned both strips the right way and ordered them correctly changes precision by at most \bStrictGap{} points in any setting. Only \bDupPages{} of the \bPages{} pages have a near-duplicate in an earlier corpus (character 5-gram Jaccard $\ge$0.5, the measure used for the earlier test set); without their documents precision is \bDupPrecWithout\% instead of \bDupPrecAll\%. The feed detector processed every heap as normal feed, so no strip went to the sideways model; since all heaps were normal feed, this checks the detector on one class only.
+
+\textbf{The large sheet in heap 1.} Heap~1 of every setting holds one very large sheet, about $14{,}300\times12{,}900$\,px ($1.2\times1.1$\,m at 300\,dpi), cut into about 300 strips four times the usual length. Heap~1 has the lowest precision of the four heaps in \bHeapOneLowPrec{} settings of nine and the lowest share found in \bHeapOneLowFound; it is otherwise like the other heaps in publishers, scripts, text per page and blank edges, and its misses are spread over its pages. After the test we solved some heaps again, each compared with the blind run on exactly the same strips (those kept, minus the large sheet's), as a diagnostic, not part of the test (Table~\ref{tab:controls}): heap~1 of \texttt{m1} and \texttt{high} without the strips longer than 1.5 times the median (chosen from image size alone, without the answer key), and, as size controls, the same heaps and heap~0 of \texttt{m1} without as many random strips of normal length.
+
+\begin{table}[t]
+\centering
+\caption{Diagnostic runs after the test: join precision / found (\%) on the same strips in the blind run and in the run with strips removed.}
+\label{tab:controls}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{fresh_controls_en}
+\end{table}
 
 \textbf{Running time.} A heap took 15--27 minutes on the laptop, one or two at a time; the 36 heaps took about seven hours.
 
@@ -157,7 +181,7 @@ Without grouping, mixed piles chain pages through their blank margins. Fingerpri
 On clean lines from Serbian government PDFs the Serbian LM preferred the intact line over one with a strip-width chunk from another line in \lmPair\% of 400 cases, and picked the true next line among 20 in \lmNext\% (Qwen3-0.6B: \lmQwen\%). On real strips, re-reading the six least confident joins per page with Qwen3 (weight fixed on D3) improves the first 50 D3 pages from \txtFrom\% to \txtTo\% (sign test $p{=}0.008$) but changes neither held-out set significantly. Text evidence helps where edges are weak; where they are strong it has little left to fix. It is not part of the heap pipeline.
 
 \section{Simulated Data and Realism}
-Feature classifiers separate the two \emph{real} benchmarks D2 and D3 perfectly (ROC AUC 1.0, from scanner and session differences), so they also separate simulated from real strips. A CNN on edge patches, not used during simulator tuning, separates simulated from real D3 strips with AUC \aucSim{} [\aucSimLo, \aucSimHi], against \aucReal{} for real D2 versus D3. Fig.~\ref{fig:appendix} follows one page, a law published by the National Assembly, through the simulator.
+Feature classifiers separate the two \emph{real} benchmarks D2 and D3 perfectly (ROC AUC 1.0, from scanner and session differences), so they also separate simulated from real strips. A CNN on edge patches, not used during simulator tuning, separates simulated from real D3 strips with AUC \aucSim{} [\aucSimLo, \aucSimHi] (0.5 is random guessing), against \aucReal{} for real D2 versus D3. Fig.~\ref{fig:appendix} follows one page, a law published by the National Assembly, through the simulator.
 
 \begin{figure*}[t]
 \centering

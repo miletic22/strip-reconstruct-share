@@ -142,3 +142,34 @@ to them (the edge stage asked for over 40 GB), and pairs with a long strip are s
 Results on piles without long strips are bit-identical to the frozen code; with long strips, the
 raw scores agree to float rounding (2e-7 relative) and the candidate lists are the same. A heap
 took about 15 to 27 minutes, one or two at a time on the 48 GB Mac (about 7 hours for the 36).
+
+## Review analyses (3 Nov 2026, after an internal review; not in the written design)
+
+From the existing solutions and answer keys (`fresh_docs/review_analyses.py` ->
+`results/fresh_docs_review.json`, `single_page/h2h_final.py` -> `results/h2h_final.json`,
+`fresh_docs/near_dups.py` -> `results/fresh_docs_near_dups.json`).
+
+- **Blind to documents, not shredders.** The six random profiles are those of the dev piles the heap
+  stages were fitted on; only `low` and `high` were never used for fitting.
+- **Two-level intervals** (heaps, then documents within them): all settings 94.0% [93.4, 94.5]
+  precision, 90.9% [90.1, 91.6] found. Mean over the six random profiles 95.4% [92.8, 97.2]
+  (resampling profiles).
+- **Inked vs blank edges.** Joins between two inked edges: 98.4% precision, ECE 0.7% (98.5–99.7% in
+  every setting but `high`, 91.7%). Joins with a blank edge (26% of joins): 81.0%, ECE 9.8%. 12% of
+  all wrong joins have probability >= 0.99.
+- **Heap calibration.** ECE 1.3–2.6% in six settings, `m0` 7.1%, `high` 13.2%.
+- **Review per heap** (the unit a person reviews): 99% precision after a median of 4.0% of a heap's
+  joins (0.9–17.3%) in the six settings other than `low`, `m0`, `high`. 99.9% is near 100% in every
+  heap of those three; elsewhere 4–27% except one `m2` heap.
+- **Direction and orientation.** Requiring them changes precision by at most 0.06 points.
+- **Script within the National Assembly:** Cyrillic 92.9% [92.2, 93.6], Latin 94.1% [93.9, 94.3].
+- **Near-duplicates:** 7 of 895 pages have 5-gram Jaccard >= 0.5 with an earlier page; without their
+  documents precision is 93.95% instead of 93.96%.
+- **Feed detector:** every heap processed as normal feed; no strip reached the sideways model (the
+  0.2–2% "sideways share" is the detector's per-strip vote, below its routing threshold).
+- **Final model vs published, paired per page (seed 0):** D1 +0.9 [-0.1, 2.1] vs SIB18; D2 +3.1
+  [1.5, 5.5] (p = 0.002) vs CVPR20 published, +1.3 [-0.5, 3.4] vs CVPR20 re-run under our protocol.
+- **Heap 1** is lowest of the four heaps in precision in 6 settings of 9 and in found in 7 (not 8).
+  The sheet is one page of 14,317 x 12,863 px (1.2 x 1.1 m), 304 strips. Controls (random removal of
+  as many normal strips, `fresh_docs/heap1_controls.py`) are in `results/fresh_docs_heap1_controls.json`
+  once run.
