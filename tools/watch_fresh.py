@@ -2,7 +2,7 @@
 
     python3 tools/watch_fresh.py [--every 5] [--once]
 
-Read-only: it reads runs/robust/jobs/13_fresh_m1.txt.log, the per-heap logs and the folders
+Read-only: it reads runs/robust/jobs/14_fresh_m1.txt.log, the per-heap logs and the folders
 data/sr_fresh/model1 and data/sr_fresh/scores, and redraws every --every seconds (Ctrl-C quits).
 Run it from the repository root. Standard library only."""
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FRESH = ROOT / "data/sr_fresh"
-LOGS, POOL_LOG = ROOT / "runs/robust/logs", ROOT / "runs/robust/jobs/13_fresh_m1.txt.log"
+LOGS, POOL_LOG = ROOT / "runs/robust/logs", ROOT / "runs/robust/jobs/14_fresh_m1.txt.log"
 SETTINGS = ["low", "tuned", "high", "n1", "n2", "n3", "m0", "m1", "m2"]
 HEAPS = [f"heap{k}" for k in range(4)]
 CAP = 80
@@ -71,14 +71,22 @@ def heap_state(s: str, h: str) -> tuple[str, str, dict | None, float | None]:
     return "running", stage, None, time.time() - birth(log)
 
 
-def pool_lines() -> tuple[list[str], int, bool]:
+def pool_lines() -> tuple[list[str], dict, bool]:
     try:
         lines = POOL_LOG.read_text().splitlines()
     except OSError:
-        return [], 0, False
+        return [], {}, False
     events = [l for l in lines if re.match(r"\d\d:\d\d:\d\d ", l)]
-    backoffs = sum("BACK OFF" in l for l in events)
-    return events[-5:], backoffs, any("POOL DONE" in l for l in events)
+    paused = 0
+    for l in events:
+        m = re.search(r"(\d+) paused\)", l)
+        if m:
+            paused = int(m.group(1))
+        if "POOL start" in l:
+            paused = 0
+    counts = {"pauses": sum(" PAUSE " in l for l in events), "back-offs": sum("BACK OFF" in l for l in events),
+              "paused now": paused}
+    return events[-6:], counts, any("POOL DONE" in l for l in events)
 
 
 def fmt(secs: float | None) -> str:
@@ -99,9 +107,10 @@ def draw() -> str:
                f"{sum(v[0] == 'running' for v in states.values())} running, "
                f"{sum(v[0] == 'failed' for v in states.values())} failed")
     times = [v[3] for v in done if v[3]]
+    par = max(1, sum(v[0] == "running" for v in states.values()) - pool_lines()[1].get("paused now", 0))
     if times and len(done) < n:
-        left = (n - len(done)) * (sum(times) / len(times)) / 2      # two chains
-        out.append(f"{D}ETA about {fmt(left)} (mean {fmt(sum(times) / len(times))} per heap, 2 at a time) "
+        left = (n - len(done)) * (sum(times) / len(times)) / par
+        out.append(f"{D}ETA about {fmt(left)} (mean {fmt(sum(times) / len(times))} per heap, {par} active now) "
                    f"-> {time.strftime('%a %H:%M', time.localtime(time.time() + left))}{X}")
     out.append("")
     out.append(f"{B}{'setting':8}" + "".join(f"{h:>11}" for h in HEAPS) + f"   {'precision':>9} {'found':>6} {'rev99.9':>7}{X}")
@@ -124,8 +133,9 @@ def draw() -> str:
         out.append(row)
     out.append(f"{D}precision = right joins / joins made; found = true joins recovered; "
                f"rev99.9 = share to review for 99.9% precision (pooled over finished heaps){X}")
-    events, backoffs, finished = pool_lines()
-    out += ["", f"{B}Pool{X} {G + 'DONE' + X if finished else ''}  {D}back-offs so far: {backoffs}{X}"]
+    events, counts, finished = pool_lines()
+    out += ["", f"{B}Pool{X} {G + 'DONE' + X if finished else ''}  {D}pause over {CAP}% CPU, stop over {CAP}% RAM; "
+            + ", ".join(f"{k}: {v}" for k, v in counts.items()) + X]
     out += [f"{D}{e[:min(w, 100)]}{X}" for e in events]
     free = shutil.disk_usage(ROOT).free / 1e9
     out.append(f"{D}disk free {free:.0f} GB{X}")
