@@ -22,6 +22,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from strip.global_solve import review_budget, review_order  # noqa: E402
+from strip.shredder import SPREAD_KEYS  # noqa: E402
 
 SETTINGS = ["low", "tuned", "high", "n1", "n2", "n3", "m0", "m1", "m2"]
 PUBLISHER = {"www.parlament.gov.rs": "National Assembly", "www.ni.rs": "City of Niš",
@@ -97,7 +98,11 @@ def main():
         dc = doc_counts(J, T)
         for d, v in dc.items():
             every[d] = [a + b for a, b in zip(every[d], v)]
+        gp = json.loads((root / "answers" / s / heaps[0] / "generator_params.json").read_text())
         res = {"heaps": heaps, "all": measures(J, T), "ci": doc_ci(dc),
+               "per_heap": {h: json.loads((root / "scores" / s / f"{h}.json").read_text())["combined"] for h in heaps},
+               "strips": {h: len(x["piece"]) for h, x in zip(heaps, H)},
+               "profile_factors": gp["profile"]["factors"],
                "sideways_share": [h["route"].get("sideways_share") for h in H if h["route"]],
                "feed": [h["route"].get("feed") for h in H if h["route"]]}
         for key in ("script", "publisher"):
@@ -117,7 +122,10 @@ def main():
     overall = doc_ci(every)
     if "--json" in sys.argv:
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(
-            json.dumps({"settings": out, "all_settings": overall}, indent=1, ensure_ascii=False))
+            json.dumps({"settings": out, "all_settings": overall, "knobs": SPREAD_KEYS,
+                        # the tuned setting is the base (every factor 1); the others are base x factor
+                        "base_params": {k: json.loads((root / "answers/tuned/heap0/generator_params.json").read_text())[k]
+                                        for k in SPREAD_KEYS}}, indent=1, ensure_ascii=False))
     pct = lambda x: "-" if x is None or x != x else f"{100 * x:.1f}%"
     print("| Setting | Heaps | Joins | Precision | Found | Review 99% | Review 99.9% | Routed sideways |")
     print("|---|---|---|---|---|---|---|---|")
