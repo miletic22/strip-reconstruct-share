@@ -24,6 +24,7 @@ FRESH = ROOT / "data/sr_fresh"
 LOGS, POOL_LOG = ROOT / "runs/robust/logs", ROOT / "runs/robust/jobs/14_fresh_m1.txt.log"
 SETTINGS = ["low", "tuned", "high", "n1", "n2", "n3", "m0", "m1", "m2"]
 HEAPS = [f"heap{k}" for k in range(4)]
+RUNNING = ""                # ps output, refreshed every frame: a heap runs only while its solve_pile does
 CAP = 80
 B, D, G, Y, R, C, X = "\033[1m", "\033[2m", "\033[32m", "\033[33m", "\033[31m", "\033[36m", "\033[0m"
 STAGES = [("sparse.npz", "edges"), ("contour.npz", "contour"), ("rerank.npz", "rescore"), ("solution.json", "solve")]
@@ -52,7 +53,7 @@ def heap_state(s: str, h: str) -> tuple[str, str, dict | None, float | None]:
         res = json.loads(score.read_text())
         secs = score.stat().st_mtime - birth(log) if log.exists() else None
         return "done", "done", res, secs
-    if not log.exists():
+    if not log.exists() or f"input/{s}/{h} " not in RUNNING:
         return "queued", "queued", None, None
     if "Traceback" in log.read_text(errors="replace")[-20000:]:
         return "failed", "FAILED", None, None
@@ -90,6 +91,8 @@ def fmt(secs: float | None) -> str:
 
 
 def draw() -> str:
+    global RUNNING
+    RUNNING = subprocess.run(["ps", "-axo", "command="], capture_output=True, text=True).stdout
     w = shutil.get_terminal_size((100, 40)).columns
     out = [f"{B}Model 1 (r2) on fresh blind heaps{X}   {D}{time.strftime('%a %H:%M:%S')}{X}", "─" * min(w, 100)]
     out += [gauge("RAM", ram_used()), gauge("CPU", cpu_used()), ""]
@@ -99,7 +102,11 @@ def draw() -> str:
     out.append(f"{B}Heaps{X} {bar(len(done) / n, 40, G)} {len(done)}/{n} done, "
                f"{sum(v[0] == 'running' for v in states.values())} running, "
                f"{sum(v[0] == 'failed' for v in states.values())} failed")
-    times = [v[3] for v in done if v[3]]
+    try:                             # finished solves, from the pool's own END lines (rc 0, not a skip)
+        ends = re.findall(r"END rc=0 after (\d+)s", POOL_LOG.read_text())
+    except OSError:
+        ends = []
+    times = [float(x) for x in ends if float(x) > 60]
     par = max(1, sum(v[0] == "running" for v in states.values()) - pool_lines()[1].get("paused now", 0))
     if times and len(done) < n:
         left = (n - len(done)) * (sum(times) / len(times)) / par
