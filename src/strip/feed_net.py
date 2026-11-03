@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -63,12 +62,12 @@ def dataset_windows(ds: str, cache_dir: Path | None = None):
         return [str(i) for i in z["ids"]], z["X"], z["owner"]
     from .contract import load_manifest
     from .pieces import load_dataset
-    pieces = load_dataset(Path(ds), load_manifest(Path(ds)), workers=4)
-    with ProcessPoolExecutor(8) as ex:
-        ws = list(ex.map(windows, pieces, chunksize=32))
+    man = load_manifest(Path(ds))
+    # windows cut in the loading workers: a large pile never holds every strip's image at once
+    ws = load_dataset(Path(ds), man, workers=4, then=windows)
     X = np.concatenate([w for w in ws if len(w)] or [np.zeros((0, H, W), np.uint8)])
     owner = np.concatenate([np.full(len(w), k) for k, w in enumerate(ws)]).astype(np.int64)
-    ids = [p.id for p in pieces]
+    ids = [e["id"] for e in man["pieces"]]
     c.parent.mkdir(parents=True, exist_ok=True)
     savez_atomic(c, ids=np.array(ids), X=X, owner=owner)
     return ids, X, owner
