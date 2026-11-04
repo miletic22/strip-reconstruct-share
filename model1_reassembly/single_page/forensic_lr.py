@@ -34,12 +34,13 @@ from sklearn.isotonic import IsotonicRegression
 from strip.contract import GroundTruth
 from strip.deep.compat import recalibrate
 
-CAL = Path("runs/deep/s0tta/calibration.json")
+RAW = os.environ.get("RAW_DIR", "runs/deep/s0tta")       # r2: runs/robust/edgenet/r2_s0
+CAL = Path(f"{RAW}/calibration.json")
 SETS = [  # name, dataset, compat file, needs recalibration
-    ("D3 (dev)", "data/s_cdip", "runs/deep/s0tta/s_cdip_raw.npz", True),
-    ("D1", "data/s_marques", "runs/deep/s0tta/s_marques_raw.npz", True),
-    ("D2", "data/s_isri_ocr", "runs/deep/s0tta/s_isri_ocr_raw.npz", True),
-    ("SR 4 mm", "runs/deep/sr_test_4mm", "runs/deep/s0tta/sr_test_4mm_raw.npz", True),
+    ("D3 (dev)", "data/s_cdip", f"{RAW}/s_cdip_raw.npz", True),
+    ("D1", "data/s_marques", f"{RAW}/s_marques_raw.npz", True),
+    ("D2", "data/s_isri_ocr", f"{RAW}/s_isri_ocr_raw.npz", True),
+    ("SR 4 mm", "runs/deep/sr_test_4mm", f"{RAW}/sr_test_4mm_raw.npz", True),
     ("SR duplex, front", "runs/duplex/sr_full_4mm_duplex", "runs/duplex/full_front.npz", False),
     ("SR duplex, both", "runs/duplex/sr_full_4mm_duplex", "runs/duplex/full_duplex.npz", False),
 ]
@@ -90,6 +91,9 @@ def main():
     res, curves, page = {"calibration": str(CAL), "note": __doc__.split("\n\n")[1]}, {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         for name, ds, npz, recal in SETS:
+            if not Path(npz).exists() or (RAW != "runs/deep/s0tta" and not recal):
+                print(f"skip {name}: no scores for this model", flush=True)
+                continue
             if recal:
                 cal = Path(tmp) / Path(npz).name
                 recalibrate(Path(npz), cal, CAL)
@@ -132,6 +136,8 @@ def tippett(curves: dict, figdir: Path):
     fig, ax = plt.subplots(figsize=(3.45, 2.1))
     x = np.linspace(-8, 8, 401)
     for name, color in [("D1", BLUE), ("D2", ORANGE), ("SR duplex, both", AQUA)]:
+        if name not in curves:
+            continue
         l1, l2 = (v / np.log(10) for v in curves[name])
         label = {"SR duplex, both": "SR obe strane" if sr else "SR both sides"}.get(name, name)
         ax.plot(x, [(l1 >= t).mean() for t in x], color=color, label=f"{label}, H1")

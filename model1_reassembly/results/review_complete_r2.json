@@ -1,0 +1,23 @@
+{
+ "s_cdip": {
+  "joins": 2192,
+  "wrong": 94,
+  "left_unchecked_at_999": 2,
+  "review_999": 0.8349,
+  "review_100": 0.8536
+ },
+ "s_marques": {
+  "joins": 1310,
+  "wrong": 29,
+  "left_unchecked_at_999": 1,
+  "review_999": 0.4924,
+  "review_100": 0.6221
+ },
+ "s_isri_ocr": {
+  "joins": 485,
+  "wrong": 7,
+  "left_unchecked_at_999": 0,
+  "review_999": 0.1608,
+  "review_100": 0.1608
+ }
+}

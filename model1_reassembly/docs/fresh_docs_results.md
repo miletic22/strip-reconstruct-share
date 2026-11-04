@@ -119,7 +119,7 @@ tuned on this test.
 
 ## Heap1
 
-Heap1 is below the other heaps in 8 of 9 settings (high: 72.2% against about 82%; m1 found 88.0%
+Heap1 has the lowest precision of the four heaps in 6 of 9 settings and the lowest share found in 7 of 9 (high: 72.2% against about 82%; m1 found 88.0%
 against about 95%). It holds one tall page (an Assembly report page of about 13,000 px, cut into
 about 300 strips four times the usual length) and is otherwise like the other heaps: the same mix
 of publishers, scripts, characters per page and blank edges. The tall page's own joins are as good
@@ -157,7 +157,7 @@ From the existing solutions and answer keys (`fresh_docs/review_analyses.py` ->
 - **Inked vs blank edges.** Joins between two inked edges: 98.4% precision, ECE 0.7% (98.5–99.7% in
   every setting but `high`, 91.7%). Joins with a blank edge (26% of joins): 81.0%, ECE 9.8%. 12% of
   all wrong joins have probability >= 0.99.
-- **Heap calibration.** ECE 1.3–2.6% in six settings, `m0` 7.1%, `high` 13.2%.
+- **Heap calibration.** ECE 1.3–2.6% in seven settings, `m0` 7.1%, `high` 13.2%.
 - **Review per heap** (the unit a person reviews): 99% precision after a median of 3.9% of a heap's
   joins (0.9–17.3%) in the six settings other than `low`, `m0`, `high`. 99.9% is near 100% in every
   heap of those three; elsewhere 4–27% except one `m2` heap.

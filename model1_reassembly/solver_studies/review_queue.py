@@ -4,20 +4,22 @@ posterior_learned.py) and margin confidences. Ranking variants are compared on
 D3 (development); the chosen one is reported on D1, D2 and the Serbian test
 sets (simulated shreds): share of joins reviewed to reach 99% and 99.9% join
 precision, ECE of the marginals."""
-import json, time
+import json, os, time
 import numpy as np
 from strip.benchmark import page_instances
 from strip.contract import GroundTruth
 from strip.global_solve import (Compat, join_confidence, mcmc_marginals, review_budget, review_order,
                                 tsp_paths)
 
-T = json.load(open("runs/global_solve/posterior_learned.json"))["T_star"]   # fitted on D3
+COMPAT = os.environ.get("COMPAT_DIR", "runs/compat")      # r2: runs/compat_r2
+TAG = os.environ.get("RESULT_TAG", "")                  # r2: "_r2" on every output name
+T = json.load(open(f"runs/global_solve/posterior_{os.environ.get('POSTERIOR_TAG', 'learned')}.json"))["T_star"]   # fitted on D3
 SETS = {"s_cdip": "data/s_cdip", "s_marques": "data/s_marques", "s_isri_ocr": "data/s_isri_ocr",
         "sr_test_4mm": "runs/deep/sr_test_4mm", "sr_test_5.8mm": "runs/deep/sr_test_5.8mm",
         "sr_dev_4mm": "runs/deep/sr_dev_4mm"}
 
 def collect(name, steps=20000):
-    z = np.load(f"runs/compat/{name}.npz"); ids = [str(x) for x in z["ids"]]; L = z["L"]
+    z = np.load(f"{COMPAT}/{name}.npz"); ids = [str(x) for x in z["ids"]]; L = z["L"]
     pos = {p: k for k, p in enumerate(ids)}
     gt = GroundTruth.load(f"{SETS[name]}/ground_truth.json")
     mc, mg, ok, page = [], [], [], []
@@ -53,16 +55,19 @@ if __name__ == "__main__":
     # development joins (D3 + Serbian dev, each join weighted equally), 99% breaks ties.
     out, data = {}, {}
     for name in ["s_cdip", "sr_dev_4mm", "s_marques", "s_isri_ocr", "sr_test_4mm", "sr_test_5.8mm"]:
+        if not os.path.exists(f"{COMPAT}/{name}.npz"):
+            print("skip", name, "(no scores)", flush=True)
+            continue
         mc, mg, ok, sec = collect(name)
-        np.savez_compressed(f"runs/global_solve/review_{name}.npz", mcmc=mc, margin=mg, ok=ok)
+        np.savez_compressed(f"runs/global_solve/review{TAG}_{name}.npz", mcmc=mc, margin=mg, ok=ok)
         data[name] = (mc, mg, ok)
         out[name] = {"joins": int(len(ok)), "join_acc": float(ok.mean()), "seconds": sec, **budgets(mc, mg, ok)}
         print(name, json.dumps(out[name]), flush=True)
-    pool = [np.concatenate([data[n][i] for n in ("s_cdip", "sr_dev_4mm")]) for i in range(3)]
+    pool = [np.concatenate([data[n][i] for n in ("s_cdip", "sr_dev_4mm") if n in data]) for i in range(3)]
     out["dev_pool"] = {"joins": int(len(pool[2])), **budgets(*pool)}
     rules = [k for k in out["dev_pool"] if k != "joins"]
     chosen = min(rules, key=lambda k: (out["dev_pool"][k]["review_999"], out["dev_pool"][k]["review_99"]))
     out["chosen_on_dev_pool"] = chosen
     out["T"] = T
     print("dev pool", json.dumps(out["dev_pool"]), "chosen:", chosen, flush=True)
-    json.dump(out, open("runs/global_solve/review_queue.json", "w"), indent=1)
+    json.dump(out, open(f"runs/global_solve/review_queue{TAG}.json", "w"), indent=1)

@@ -32,7 +32,8 @@ W1 = 3.45   # IEEE column width, inches
 
 def training():
     steps, loss, vs, vt = [], [], [], []
-    for line in Path("runs/deep/train_a.log").read_text().splitlines():
+    log = os.environ.get("TRAIN_LOG", "runs/robust/logs/train_edgenet_r2_s0.log")   # the current model (r2, seed 0)
+    for line in Path(log).read_text().splitlines():
         m = re.search(r"step (\d+) loss ([\d.]+)", line)
         if m:
             steps.append(int(m[1])); loss.append(float(m[2]))
@@ -77,7 +78,7 @@ def solver_curve():
 
 
 def reliability():
-    p = json.load(open("runs/global_solve/posterior_learned.json"))
+    p = json.load(open(os.environ.get("POSTERIOR", "runs/global_solve/posterior_r2.json")))   # r2: posterior_learned.py ... r2
     T = p.get("T_star", 0.5)
     fig, ax = plt.subplots(figsize=(W1 * 0.62, 1.95))
     ax.plot([0, 100], [0, 100], color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)))

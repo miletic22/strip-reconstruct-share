@@ -8,6 +8,10 @@ data/*
 !data/train_pdfs/
 !data/sample_pdfs/
 !data/sr_probe/
+# blind-test corpus: the URL list with checksums only (some sources do not permit redistribution)
+!data/sr_fresh_pdfs/
+data/sr_fresh_pdfs/*
+!data/sr_fresh_pdfs/sources.json
 runs/
 .pytest_cache/
 .DS_Store
