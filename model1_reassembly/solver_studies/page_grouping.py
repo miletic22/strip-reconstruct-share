@@ -4,7 +4,7 @@ fragments grouped into pages by the ink-profile signature, each page ordered by
 one TSP. min_sim is chosen on D3 (development) and applied unchanged to D1, D2
 and the Serbian test sets (simulated shreds). Page width: Serbian A4 = 2480 px
 at 300 dpi; D1-D3: the median page extent of the set."""
-import json, sys
+import json, os, sys
 import numpy as np
 from strip.contract import GroundTruth
 from strip.evaluate import evaluate
@@ -14,7 +14,7 @@ SETS = {"s_cdip": "data/s_cdip", "s_marques": "data/s_marques", "s_isri_ocr": "d
         "sr_test_4mm": "runs/deep/sr_test_4mm", "sr_test_5.8mm": "runs/deep/sr_test_5.8mm"}
 
 def run(name, min_sims):
-    z = np.load(f"runs/compat/{name}.npz"); ids = [str(x) for x in z["ids"]]; L = z["L"]
+    z = np.load(f"{os.environ.get('COMPAT_DIR', 'runs/compat')}/{name}.npz"); ids = [str(x) for x in z["ids"]]; L = z["L"]
     sg = np.load(f"runs/global_solve/sig_{name}.npz"); pos = {str(p): k for k, p in enumerate(sg["ids"])}
     o = np.array([pos[p] for p in ids]); S, W = sg["S"][o], sg["width"][o]
     gt = GroundTruth.load(f"{SETS[name]}/ground_truth.json")
@@ -39,5 +39,6 @@ if __name__ == "__main__":
     rows = run("s_cdip", [0.1, 0.2, 0.3, 0.4])
     best = max([r for r in rows if r["min_sim"] is not None], key=lambda r: r["page_ari"])["min_sim"]
     for name in ["s_marques", "s_isri_ocr", "sr_test_4mm", "sr_test_5.8mm"]:
-        rows += run(name, [best])
-    json.dump(rows, open("runs/global_solve/page_grouping.json", "w"), indent=1)
+        if os.path.exists(f"{os.environ.get('COMPAT_DIR', 'runs/compat')}/{name}.npz"):   # r2: COMPAT_DIR=runs/compat_r2
+            rows += run(name, [best])
+    json.dump(rows, open(f"runs/global_solve/page_grouping{os.environ.get('RESULT_TAG', '')}.json", "w"), indent=1)

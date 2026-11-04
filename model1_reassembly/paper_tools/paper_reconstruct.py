@@ -1,7 +1,7 @@
 """Appendix figure: pages reassembled by the trained model and the solver.
 
 For each chosen page, the page's strips are shuffled, scored by the frozen edge
-model (runs/compat/<set>.npz) and ordered by the TSP solver (GTSP when strips may
+model (runs/compat_r2/<set>.npz, r2; COMPAT_DIR overrides) and ordered by the TSP solver (GTSP when strips may
 be upside down). The result is drawn in the solver's order and orientation, and
 every seam is marked against ground truth: green correct, red wrong. The joins a
 reviewer would check first (smallest score margin) are marked with triangles.
@@ -34,7 +34,7 @@ _cache = {}
 
 def compat(name: str):
     if name not in _cache:
-        z = np.load(f"runs/compat/{name}.npz")
+        z = np.load(f"{os.environ.get('COMPAT_DIR', 'runs/compat_r2')}/{name}.npz")   # r2 scores
         _cache[name] = ([str(x) for x in z["ids"]], z["L"], bool(z["flips"]))
     return _cache[name]
 

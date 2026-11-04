@@ -179,14 +179,14 @@ def heap1_sentence(lang: str) -> str:
                + (f" (\\texttt{{high}}: from {c('HighNoTall', 'base_found')}\\% to {c('HighNoTall', 'found')}\\%)" if high else "")
                + f", while removing as many random strips of normal length instead leaves it at {c('MOneRand', 'found')}\\%"
                + (f" ({c('HighRand', 'found')}\\%)" if high_rand else "")
-               + "; the loss comes from the large sheet, not from the size of the heap (Appendix, Section~G).")
+               + "; in \\texttt{m1} the loss comes from the large sheet, not from the size of the heap (Appendix, Section~G).")
         return out
     return (f"Kada se gomila~1 podešavanja \\texttt{{m1}} posle testa ponovo složi bez traka velikog lista, izdvojenih samo po dužini, "
             f"nađeno u ostatku raste sa {c('MOneNoTall', 'base_found')}\\% na {c('MOneNoTall', 'found')}\\% na istim trakama"
             + (f" (\\texttt{{high}}: sa {c('HighNoTall', 'base_found')}\\% na {c('HighNoTall', 'found')}\\%)" if high else "")
             + f", a ako se umesto njih izbaci isto toliko nasumičnih traka uobičajene dužine, ostaje {c('MOneRand', 'found')}\\%"
             + (f" ({c('HighRand', 'found')}\\%)" if high_rand else "")
-            + "; gubitak dolazi od velikog lista, a ne od veličine gomile (Dodatak, odeljak G).")
+            + "; u \\texttt{m1} gubitak dolazi od velikog lista, a ne od veličine gomile (Dodatak, odeljak G).")
 
 
 def controls_table(lang: str) -> str:

@@ -1,0 +1,104 @@
+[
+ {
+  "name": "s_cdip",
+  "variant": "no grouping",
+  "min_sim": null,
+  "page_ari": 0.8084038515808273,
+  "nb": 0.8503649635036497,
+  "perfect": 0.39,
+  "lit": 0.8245307725883894,
+  "chains_per_page": 3.77
+ },
+ {
+  "name": "s_cdip",
+  "variant": "signature grouping",
+  "min_sim": 0.1,
+  "page_ari": 0.8145797500550254,
+  "nb": 0.9124087591240876,
+  "perfect": 0.47,
+  "lit": 0.8991706678306416,
+  "chains_per_page": 1.65,
+  "chains": 92,
+  "pages": 100
+ },
+ {
+  "name": "s_cdip",
+  "variant": "signature grouping",
+  "min_sim": 0.2,
+  "page_ari": 0.8220324982485803,
+  "nb": 0.9124087591240876,
+  "perfect": 0.47,
+  "lit": 0.8991706678306416,
+  "chains_per_page": 1.65,
+  "chains": 94,
+  "pages": 100
+ },
+ {
+  "name": "s_cdip",
+  "variant": "signature grouping",
+  "min_sim": 0.3,
+  "page_ari": 0.839170207974018,
+  "nb": 0.9119525547445255,
+  "perfect": 0.46,
+  "lit": 0.8982976865997381,
+  "chains_per_page": 1.67,
+  "chains": 107,
+  "pages": 100
+ },
+ {
+  "name": "s_cdip",
+  "variant": "signature grouping",
+  "min_sim": 0.4,
+  "page_ari": 0.8498009962233536,
+  "nb": 0.9105839416058394,
+  "perfect": 0.45,
+  "lit": 0.896551724137931,
+  "chains_per_page": 1.72,
+  "chains": 118,
+  "pages": 100
+ },
+ {
+  "name": "s_marques",
+  "variant": "no grouping",
+  "min_sim": null,
+  "page_ari": 0.7768157022708665,
+  "nb": 0.8816793893129771,
+  "perfect": 0.06666666666666667,
+  "lit": 0.8590211833455077,
+  "chains_per_page": 3.466666666666667
+ },
+ {
+  "name": "s_marques",
+  "variant": "signature grouping",
+  "min_sim": 0.4,
+  "page_ari": 0.9399378111499115,
+  "nb": 0.9625954198473282,
+  "perfect": 0.35,
+  "lit": 0.9474068663257852,
+  "chains_per_page": 1.55,
+  "chains": 74,
+  "pages": 60
+ },
+ {
+  "name": "s_isri_ocr",
+  "variant": "no grouping",
+  "min_sim": null,
+  "page_ari": 0.7616717735921971,
+  "nb": 0.8783505154639175,
+  "perfect": 0.15,
+  "lit": 0.8571428571428571,
+  "chains_per_page": 3.85
+ },
+ {
+  "name": "s_isri_ocr",
+  "variant": "signature grouping",
+  "min_sim": 0.4,
+  "page_ari": 0.9580922220187464,
+  "nb": 0.9670103092783505,
+  "perfect": 0.6,
+  "lit": 0.9563492063492064,
+  "chains_per_page": 1.4,
+  "chains": 25,
+  "pages": 20
+ }
+]
