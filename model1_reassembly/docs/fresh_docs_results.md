@@ -183,9 +183,11 @@ removed (such a strip has no true partner on that side; counting it made random 
 | Run | Blind precision / found | Control precision / found |
 |---|---|---|
 | m1 heap 1, large sheet removed (strips > 1.5× median length) | 95.2 / 87.9 | 97.6 / 95.3 |
-| m1 heap 0, 303 random normal strips removed (size only) | 97.8 / 95.3 | 97.7 / 95.5 |
+| high heap 1, large sheet removed | 73.1 / 69.6 | 81.6 / 78.5 |
+| m1 heap 1, 303 random normal strips removed, sheet kept (size, same heap) | 95.4 / 87.9 | 95.6 / 87.5 |
+| m1 heap 0, 303 random normal strips removed (size, no sheet) | 97.8 / 95.3 | 97.7 / 95.5 |
 
-Removing the large sheet recovers 7.4 points of found on heap 1; making heap 0 smaller by as many strips changes
-almost nothing. This points to the sheet rather than heap size. The high-setting run and the size control on heap 1
-itself were stopped by the pool's 93% RAM hard stop each time (a heap-1 solve peaks near 20 GB on top of the apps
-in use) and are not part of the result.
+Removing the large sheet recovers 7–9 points of found; removing as many random strips, on heap 1 itself or on
+heap 0, changes found by under half a point. The heap-1 loss comes from the sheet, not from heap size. The size
+control for high heap 1 was stopped by the pool's 93% RAM hard stop each time (a heap-1 solve peaks near 20 GB on
+top of what macOS keeps in use) and is not part of the result.

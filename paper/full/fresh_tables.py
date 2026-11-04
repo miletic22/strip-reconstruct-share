@@ -167,21 +167,25 @@ def macros(lang: str) -> str:
 
 
 def heap1_sentence(lang: str) -> str:
-    """The heap-1 diagnostic and its size control, as one sentence of the main text (empty until they ran)."""
-    if not CTL or not all(k in CTL for k in ("MOneNoTall", "MOneRandZero")):
+    """The heap-1 diagnostic and its size control on the same heap, as main-text sentences (empty until they ran)."""
+    if not CTL or not all(k in CTL for k in ("MOneNoTall", "MOneRand")):
         return ""
     c = lambda k, f: pct(CTL[k][f], lang)
+    high, high_rand = "HighNoTall" in CTL, "HighRand" in CTL
     if lang == "en":
-        return (f"Solved again after the test without the large sheet's strips, chosen by length alone, the rest of heap~1 in \\texttt{{m1}} "
-                f"rises from {c('MOneNoTall', 'base_found')}\\% to {c('MOneNoTall', 'found')}\\% found and from "
-                f"{c('MOneNoTall', 'base_precision')}\\% to {c('MOneNoTall', 'precision')}\\% precision on the same strips, while removing "
-                f"as many random strips from heap~0 changes found only from {c('MOneRandZero', 'base_found')}\\% to "
-                f"{c('MOneRandZero', 'found')}\\%; this points to the large sheet rather than heap size (one setting, size control on another heap; Appendix, Section~G).")
+        out = (f"Solved again after the test without the large sheet's strips, chosen by length alone, the rest of heap~1 in \\texttt{{m1}} "
+               f"rises from {c('MOneNoTall', 'base_found')}\\% to {c('MOneNoTall', 'found')}\\% found on the same strips"
+               + (f" (\\texttt{{high}}: from {c('HighNoTall', 'base_found')}\\% to {c('HighNoTall', 'found')}\\%)" if high else "")
+               + f", while removing as many random strips of normal length instead leaves it at {c('MOneRand', 'found')}\\%"
+               + (f" ({c('HighRand', 'found')}\\%)" if high_rand else "")
+               + "; the loss comes from the large sheet, not from the size of the heap (Appendix, Section~G).")
+        return out
     return (f"Kada se gomila~1 podešavanja \\texttt{{m1}} posle testa ponovo složi bez traka velikog lista, izdvojenih samo po dužini, "
-            f"nađeno u ostatku raste sa {c('MOneNoTall', 'base_found')}\\% na {c('MOneNoTall', 'found')}\\%, a preciznost sa "
-            f"{c('MOneNoTall', 'base_precision')}\\% na {c('MOneNoTall', 'precision')}\\% na istim trakama, dok izbacivanje isto toliko "
-            f"nasumičnih traka iz gomile~0 menja nađeno samo sa {c('MOneRandZero', 'base_found')}\\% na {c('MOneRandZero', 'found')}\\%; "
-            f"to ukazuje na veliki list, a ne na veličinu gomile (jedno podešavanje, kontrola veličine na drugoj gomili; Dodatak, odeljak G).")
+            f"nađeno u ostatku raste sa {c('MOneNoTall', 'base_found')}\\% na {c('MOneNoTall', 'found')}\\% na istim trakama"
+            + (f" (\\texttt{{high}}: sa {c('HighNoTall', 'base_found')}\\% na {c('HighNoTall', 'found')}\\%)" if high else "")
+            + f", a ako se umesto njih izbaci isto toliko nasumičnih traka uobičajene dužine, ostaje {c('MOneRand', 'found')}\\%"
+            + (f" ({c('HighRand', 'found')}\\%)" if high_rand else "")
+            + "; gubitak dolazi od velikog lista, a ne od veličine gomile (Dodatak, odeljak G).")
 
 
 def controls_table(lang: str) -> str:
