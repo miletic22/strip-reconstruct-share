@@ -5,5 +5,6 @@ authors:
   - family-names: "Miletić"
     given-names: "Goran"
 license: CC-BY-NC-4.0
-repository-code: "https://github.com/miletic22/strip-reconstruct"
-date-released: 2026-10-29
+repository-code: "https://github.com/miletic22/strip-reconstruct-share"
+version: "2.0"
+date-released: 2026-11-03
