@@ -1,7 +1,11 @@
 # Robustness round: frozen settings
 
-Status: **frozen 2 Nov 2026 (Phase 3 of `robustness_plan.md`), for Goran's review before Phase 4.**
-Phases 1 and 2 are done. No Phase 4 test set has been built or run. Everything below was chosen
+Status: **frozen 2 Nov 2026 (Phase 3 of `robustness_plan.md`).** Phases 1 and 2 are done.
+
+**Phase 4 will not be run (decided 3 Nov 2026).** The blind test on 500 new documents
+(`fresh_docs_test.md`, results in `fresh_docs_results.md`) replaces it: it tests the same frozen
+system on documents never used before, scored blind, at 9 shredder settings. The Phase 4 sets
+below were never built, so the 193 old test pages have not been scored again. Everything below was chosen
 on dev data only.
 
 ## EdgeNet choice rule (written 2 Nov 2026, before any r2 EdgeNet was trained or scored)
@@ -141,7 +145,7 @@ In-sample reliability per pile is stored in each file (`dev_reliability`): ECE 0
 the normal piles, 0.037–0.079 on the sideways piles. dev_s3 (the harshest sideways profile)
 is the weak case: precision 86.4%.
 
-## Phase 4 test sets (seeds fixed here; not built)
+## Phase 4 test sets (seeds fixed here; never built, replaced by the blind test)
 
 The 193 held-out test pages of `data/sr_pile10k_pdfs`, shredded anew
 (`make_profile_sets.TEST`, `TEST_C`). Profile factors for every set:

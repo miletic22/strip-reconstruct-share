@@ -1,6 +1,7 @@
 # Plan: Model 1 across shredders (draft for review)
 
-Status: **agreed plan, not frozen.** Phase 0 is done (#39). Decisions taken on 2 Nov 2026:
+Status: **Phases 0–3 done; Phase 4 replaced by the blind test on new documents** (decided
+3 Nov 2026; see `fresh_docs_test.md` and `robustness_frozen.md`). Phase 0 is done (#39). Decisions taken on 2 Nov 2026:
 R = 2, EdgeNet retrained with three seeds, the same 193 test pages shredded anew, and report-only
 (no pass/fail thresholds). The final values of everything marked "to freeze" go into
 `robustness_frozen.md` (Phase 3) before any test set is built.
@@ -119,7 +120,7 @@ It records:
 - the exact commands;
 - the stated expectations.
 
-### Phase 4: test, once
+### Phase 4: test, once (not run; replaced by the blind test on 500 new documents)
 
 - **Pages.** The test piles reuse the 193 held-out test pages, newly shredded with new
   seeds. Profiles are drawn from the frozen range with seeds fixed in the freeze.
