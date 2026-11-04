@@ -11,8 +11,17 @@ simulator imitates a real shredder.
 
 ## Weight files
 
+**Current pipeline: `models/scale/pipeline_r2.json`** (frozen in `docs/robustness_frozen.md`, every file
+with its SHA256). It names the r2 files below; the v1 files after them stay for the earlier results.
+
 | File | What it is | Used by |
 |---|---|---|
+| `models/deep/edgenet_r2_s0.pt` | EdgeNet r2: same architecture as v1, trained with a different simulated shredder for every page (one profile per page, R = 2). Seed 0. | current pipeline (normal feed), single page |
+| `models/deep/edgenet_r2_s1.pt`, `edgenet_r2_s2.pt` | EdgeNet r2, seeds 1 and 2 | seed comparisons |
+| `models/deep/calibration_r2_s0.json` | Its join calibration | current pipeline |
+| `models/deep/edgenet_r2_s0_sidewaysonly.pt`, `calibration_r2_s0_sidewaysonly.json` | r2 fine-tuned for sideways feed, and its calibration (`edgenet_r2_s0_sideways.pt` is the intermediate step) | current pipeline (sideways feed) |
+| `models/scale/pile_contour_cal_r2_{normal,sideways}.json` | Contour calibrations refitted with flips on | current pipeline |
+| `models/scale/pile_join_cal_r2_{normal,sideways}.json`, re-scorers in `models/scale/oof/` | Join calibrations fitted on out-of-fold dev solves, and the cross-fitted re-scorers | current pipeline |
 | `models/deep/edgenet_s0.pt` | EdgeNet v1: embeds the ink just inside each cut edge; two edges that belong together score high. Two small CNNs, one per cut side (plain conv blocks, no residual connections, 951,489 parameters), 64-dim, self-supervised. Seed 0. | single page, normal-feed piles, Model 2 (`--order stage1`) |
 | `models/deep/calibration_s0tta.json` | Turns EdgeNet scores (with mirror test-time augmentation) into calibrated join log-odds. The paper's calibration. | single-page benchmarks |
 | `models/deep/calibration_s0.json` | Same procedure, the default of `strip.scale` | normal-feed piles |
@@ -89,7 +98,37 @@ flips on 0.2–0.3% of strips.
 
 ## Results
 
-### Single page (one page's strips at a time)
+### Blind test on new documents (current pipeline)
+
+500 Serbian government documents (250 Cyrillic, 250 Latin; 895 pages) collected after the
+freeze, shredded in simulation under nine settings (the tuned simulator, all parameters
+halved, all doubled, and the six random profiles of the dev piles) into 36 heaps of
+10,600–14,400 strips, half upside down, blank strips kept. Blind to the documents, not to
+the shredders. Design: `docs/fresh_docs_test.md`; results: `docs/fresh_docs_results.md`.
+
+| | Value | File (`results/`) |
+|---|---|---|
+| Joins right, all heaps (heaps and documents resampled) | 94.0% (93.4–94.5) | `fresh_docs_review.json` → `overall` |
+| True joins found | 90.9% (90.1–91.6) | same |
+| Joins right per setting | 79.7% (all parameters doubled) to 98.1% | `fresh_docs_model1.json` |
+| Mean of the six random profiles | 95.4% (92.8–97.2) | `fresh_docs_review.json` |
+| Joins between two inked edges / with a blank edge (26% of joins) | 98.4% (ECE 0.7%) / 81.0% (ECE 9.8%) | same |
+| Review for 99% per heap, least confident first | median 3.9% (0.9–17.3%, six settings of nine) | same |
+| Heap 1 (one 1.2 × 1.1 m sheet in 300 long strips): found without the sheet / without 303 random strips | 87.9 → 95.3% / 87.9 → 87.5% (`m1`) | `fresh_docs_heap1_controls.json` |
+
+Joins with a blank edge carry no evidence and are over-confident; harsh shredders and very
+long strips mixed with normal ones are the other weak points.
+
+### Single page, current edge model (r2, seed 0)
+
+| Set | Accuracy | Paired difference vs best published (95% CI) | Source |
+|---|---|---|---|
+| S-MARQUES (real) | 97.7% (published best 96.8%) | +0.9 (−0.1, 2.1) | `results/h2h_final.json` |
+| S-ISRI-OCR (real) | 98.5% (published best 95.4%) | +3.1 (1.5, 5.5); +1.3 (−0.5, 3.4) vs the published model re-run | same |
+
+Calibration and review shares below are for v1 and have not been re-measured with r2.
+
+### Single page, previous edge model (v1) (one page's strips at a time)
 
 | Set | Accuracy | Source |
 |---|---|---|
@@ -102,7 +141,7 @@ flips on 0.2–0.3% of strips.
 The single-page edge model never saw the benchmarks in training. The review rule was chosen
 on a pool that includes D3 (S-CDIP), as the paper states.
 
-### Large piles (whole heap at once, one command)
+### Large piles, previous edge model (v1)
 
 Held-out test piles, 193 pages each, edge-calibrated simulator. The reported runs used settings
 frozen on separate dev piles and committed before the run. The first two sideways test runs

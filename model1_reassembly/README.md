@@ -15,9 +15,10 @@ strips (scans) ─► feed detector: normal or sideways? (src/strip/feed_net.py)
 ```
 
 Results on simulated Serbian shreds and real third-party benchmarks, with 95% intervals:
-[MODEL_CARD.md](MODEL_CARD.md). In short: 97.6–97.8% single-page accuracy on real English
-and Portuguese shreds; on 10,000–14,000-strip simulated Serbian piles, 91–96% of true joins
-found and 96.6–98.5% of joins right.
+[MODEL_CARD.md](MODEL_CARD.md). In short, with the current pipeline (`models/scale/pipeline_r2.json`):
+97.7% and 98.5% single-page accuracy on real Portuguese and English shreds; on a blind test of
+500 new Serbian documents in 36 simulated heaps of 10,600–14,400 strips, 94.0% of joins right
+(93.4–94.5) and 90.9% of true joins found, 79.7–98.1% per shredder setting.
 
 ![From shuffled strips to Model 1's page](../docs/img/pipeline.jpg)
 
@@ -44,6 +45,8 @@ not count (`docs/feed_routing.md`). At commit `9a2ff1f`, which produced the mode
 pile numbers, the last line reproduces its sideways row: joins found 92.6%, joins right
 98.3%, review 11.5%. Later fixes change the pipeline slightly (turned-strip signatures #26,
 coloured-ink handling #27, feed routing #39), so on current `main` expect small differences.
+That command runs the v1 models (the default). To run the current pipeline, the one behind the
+blind test, add `--pipeline models/scale/pipeline_r2.json`.
 The shipped solutions reproduce the reported intervals exactly, without re-solving:
 
 ```bash
