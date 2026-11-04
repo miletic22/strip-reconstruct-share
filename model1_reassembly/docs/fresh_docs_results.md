@@ -173,3 +173,19 @@ From the existing solutions and answer keys (`fresh_docs/review_analyses.py` ->
   The sheet is one page of 14,317 x 12,863 px (1.2 x 1.1 m), 304 strips. Controls (random removal of
   as many normal strips, `fresh_docs/heap1_controls.py`) are in `results/fresh_docs_heap1_controls.json`
   once run.
+
+## Heap-1 controls (after the test, diagnostic only)
+
+`fresh_docs/heap1_controls.py` → `results/fresh_docs_heap1_controls.json`. Each run is compared with the blind run on
+exactly the same strips: those kept, minus the large sheet's, and minus any kept strip whose page neighbour was
+removed (such a strip has no true partner on that side; counting it made random removal look like a precision loss).
+
+| Run | Blind precision / found | Control precision / found |
+|---|---|---|
+| m1 heap 1, large sheet removed (strips > 1.5× median length) | 95.2 / 87.9 | 97.6 / 95.3 |
+| m1 heap 0, 303 random normal strips removed (size only) | 97.8 / 95.3 | 97.7 / 95.5 |
+
+Removing the large sheet recovers 7.4 points of found on heap 1; making heap 0 smaller by as many strips changes
+almost nothing. This points to the sheet rather than heap size. The high-setting run and the size control on heap 1
+itself were stopped by the pool's 93% RAM hard stop each time (a heap-1 solve peaks near 20 GB on top of the apps
+in use) and are not part of the result.
