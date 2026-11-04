@@ -12,6 +12,7 @@
 \usepackage{cite}
 \graphicspath{{../figs/sr/}{../figs/}}
 \input{numbers_sr}
+\input{fresh_numbers_sr}
 \definecolor{draftgray}{HTML}{6B7684}
 \renewcommand{\figurename}{Slika}
 \renewcommand{\tablename}{Tabela}
@@ -20,22 +21,24 @@
 \renewcommand{\thesection}{\Alph{section}}
 \begin{document}
 
-\title{Ponovno sastavljanje isečenih dokumenata:\\ dodatak}
+\title{Ponovno sastavljanje dokumenata isečenih na trake:\\ dodatak}
 
 \author{\IEEEauthorblockN{Goran Miletić}
-\IEEEauthorblockA{\textcolor{draftgray}{Radna verzija, 30. oktobar 2026. Nije recenzirana. Dodatni eksperimenti i detalji uz glavni tekst.}}}
+\IEEEauthorblockA{\textcolor{draftgray}{Radna verzija, 3. novembar 2026, dopunjena. Nije recenzirana. Dodatni eksperimenti i detalji uz glavni tekst.}}}
 
 \maketitle
 
 \begin{abstract}
-Ovaj dokument sadrži eksperimente i detalje koji su izostavljeni iz glavnog teksta da bi on ostao kratak: odstupanja od protokola merenja, dodatne delove sistema, poređenje načina slaganja, statistiku poređenja sa objavljenim sistemima, detalje kalibracije i provere, teži i oštećeni skup, obostrano štampane listove, razvrstavanje po stranicama, velike gomile, ocenu tekstom i primere simuliranih traka. Odeljci su označeni slovima, kao u pozivima iz glavnog teksta.
+Ovaj dokument sadrži eksperimente i detalje koji su izostavljeni iz glavnog teksta da bi on ostao kratak: odstupanja od protokola merenja, dodatne delove sistema, poređenje načina slaganja, statistiku poređenja sa objavljenim sistemima, detalje kalibracije i provere, devet podešavanja šredera u slepom testu i njegove detaljne rezultate, razvrstavanje po stranicama, ocenu tekstom i primere simuliranih traka. Odeljci su označeni slovima, kao u pozivima iz glavnog teksta.
 \end{abstract}
 
 \section{Odstupanja od protokola merenja}
-Uloge skupova zapisali smo pre konačnih merenja. Kasnije dodati delovi podešeni su na simuliranim skupovima za podešavanje, napravljenim od stranica za obučavanje (težine i prag za poleđine, pravilo za strane komade). Protokol nije doslovno ispoštovan u tri stvari. Prvo, pravilo za redosled ljudske provere izmenjeno je pošto su sva pravila već bila isprobana na svim skupovima, uključujući i test skupove: izmena je zamenila prosek rangova (izabran na D3 za 99\% tačnosti) razlikom u oceni (izabranom za 99,9\% na D3 i na srpskom skupu simuliranom od stranica za obučavanje), koja je najbolja i na test skupovima; navodimo oba (odeljak E). Drugo, pravilo za prazne poleđine dodato je pošto su rezultati na test skupu pokazali da prazne poleđine unose šum; njegovi pragovi i težine strana zatim su određeni na skupu za podešavanje. Treće, ponovo obučene mreže ocenjivane su tokom razvoja i na test skupovima. Ocena sa procenjenom orijentacijom na D1--D3, navedena u protokolu, nije urađena.
+\textbf{Stvarno isečeni skupovi.} Uloge skupova zapisali smo pre konačnih merenja, ali D1 i D2 nisu netaknuti. Linija cepanja centralnog podešavanja simulatora, iz koga se izvlači svaki šreder u obučavanju, podešena je prema rezovima stvarnih traka iz D2 i D3. Pravilo za redosled ljudske provere izmenjeno je pošto su sva pravila već bila isprobana na svim skupovima, uključujući i test skupove: izmena je zamenila prosek rangova (izabran na D3 za 99\% tačnosti) razlikom u oceni (izabranom za 99,9\% na D3 i na srpskom skupu za podešavanje), koja je najbolja i na test skupovima; navodimo oba (odeljak E). Mreže ponovo obučavane tokom razvoja, uključujući i raniji model čiju kalibraciju i količnike verodostojnosti navodi glavni tekst, ocenjivane su i na D1 i D2. D1 je jedini stvarni skup koji ni u čemu nije učestvovao u izgradnji sistema.
+
+\textbf{Slepi test.} Plan (podešavanja, gomile, mere: preciznost, nađeno, obim provere, usmeravanje) zapisan je pre nego što je ijedna stranica isečena, a sistem je zamrznut, sa kontrolnim zbirovima, pre nego što je zbirka prikupljena. Šest nasumičnih profila su profili gomila za podešavanje, na kojima su podešeni koraci za gomile. Dok su gomile obrađivane, kod je izmenjen dva puta, oba puta zbog memorije: u jednoj gomili svakog podešavanja ima traka četiri puta dužih od uobičajenih, a korak sa ivicama je sve trake dopunjavao do dužine najduže. Te trake se sada obrađuju u svojoj dužini, a parovi sa dugom trakom ocenjuju se u manjim grupama. Na 300 traka takve gomile novi kod daje iste liste kandidata kao zamrznuti i ocene jednake do na zaokruživanje; na gomilama bez dugih traka radi isti deo koda kao zamrznuti. Svih devet rezultata za gomilu~1 potiče od izmenjenog koda; ostalih 27 gomila obrađeno je istim delom koda kao u zamrznutom sistemu. Analize van zapisanog plana: intervali preko gomila i dokumenata, podela po praznim ivicama i kalibracija verovatnoća u gomilama, obim provere po gomili, poređenje pisama unutar jednog izdavača, provera gotovo istovetnih stranica i ispitivanje gomile~1 sa kontrolama (odeljak G).
 
 \section{Ostali delovi sistema}
-\textbf{Obučavanje.} Slika~\ref{fig:training} prikazuje obučavanje mreže na simuliranim srpskim trakama. Za obučavanje koristimo i isti srpski tekst prelomljen drugim fontovima, u oba pisma. Glavni test skup seče se sa uobičajenim podešavanjima; drugi, teži test skup koristi podešavanja koja se od njih razlikuju i do 1,6 puta.
+\textbf{Obučavanje.} Slika~\ref{fig:training} prikazuje obučavanje mreže na simuliranim srpskim trakama. Za obučavanje koristimo i isti srpski tekst prelomljen drugim fontovima, u oba pisma. Svaka stranica u obučavanju dobija svoj šreder: svaki od 30 parametara simulatora (odeljak F) je centralna vrednost pomnožena faktorom izvučenim log-ravnomerno iz $[\tfrac12, 2]$, a svaka stranica još varira do 10\% oko toga. Obučavamo tri puta, sa različitim semenom; u sistemu se koristi prvo obučavanje. Logistička regresija za kalibraciju koristi $S_{ij}$, razliku do najbolje druge mogućnosti za $i$ i za $j$ i z-vrednost u redu, a određuje se na podeli po dokumentima.
 
 \begin{figure}[t]
 \centering
@@ -44,26 +47,28 @@ Uloge skupova zapisali smo pre konačnih merenja. Kasnije dodati delovi podešen
 \label{fig:training}
 \end{figure}
 
-\textbf{Velike gomile.} Poređenje svih parova raste sa kvadratom broja traka: za 10.000 traka nepoznate orijentacije to je 400 miliona parova. Zato radimo u dva koraka. Najpre grubo, brzo poređenje bira 48 najverovatnijih suseda za svaku traku (kratka lista). Zatim se tačna ocena računa samo za te parove.
+\textbf{Detalji slaganja.} Put kroz trake ima pomoćni čvor za otvorene krajeve, a cena svakog spoja ograničena je odozgo, pa jedan obilazak daje najbolje razbijanje na više stranica. Velike gomile se seku na delove u kojima je svaka traka najbolji izbor svog suseda i obrnuto, delovi se grupišu i svaka grupa rešava posebno; uopšteni problem trgovačkog putnika za nepoznatu orijentaciju svodi se na običan Noon--Bean transformacijom.
+
+\textbf{Gomile.} Poređenje svih parova raste sa kvadratom broja traka: za 10.000 traka nepoznate orijentacije to je 400 miliona parova. Rad na gomili ima šest koraka. (1) Mala konvolutivna mreža na prozorima svake trake odlučuje da li je papir ubačen normalno ili bočno i šalje trake mreži za taj način. (2) EdgeNet pravi kratku listu: grube reprezentacije na po 16\,px porede se sa svim trakama, u blokovima, i za svaku traku se zadržava 48 najboljih kandidata, uz njihove preslikane parove; tačna ocena računa se samo za njih, a statistike reda iz 48 nasumičnih parova po redu. Linearno preslikavanje po $L$ i $\log(m-1)$, određeno na gomilama za podešavanje, ispravlja verovatnoće prema veličini gomile. (3) Oblici rezova, filtrirani i usrednjeni na 4\,px, porede se za sve parove na grafičkom procesoru; njihov odnos verodostojnosti se dodaje, a njihovih 16 najboljih kandidata ulazi u listu. (4) Model sa pojačanim stablima odlučivanja, obučen na gomilama za podešavanje, ponovo ocenjuje listu: poređenje oblika reza u punoj rezoluciji, razlike u redu i koloni i hrapavost obe ivice, da se ravna ivica stranice ne bi zamenila za rez. (5) Program slaže gomilu. (6) Verovatnoća svakog spoja je logistička funkcija toga koliko je spoj bolji od drugih mogućnosti, određena na rešenjima gomila za podešavanje dobijenim unakrsno.
 
 \textbf{Obostrano štampani listovi.} Kada se traka okrene kao list knjige, poleđina se čita normalno, ali leva i desna ivica zamene mesta. Zato poleđine iste stranice idu obrnutim redom: ako na licu traka $j$ dolazi odmah posle trake $i$, na poleđini $i$ dolazi odmah posle $j$. Ocene dve strane se sabiraju, svaka sa svojom težinom:
 \begin{equation}
-L^{\mathrm{obe}}_{ij} = w_l\,\lambda^{\mathrm{lice}}_{ij} + w_p\,\lambda^{\mathrm{poleđina}}_{ji} + \log\tfrac{\pi}{1-\pi},
+L^{\mathrm{obe}}_{ij} = w_l\,\lambda^{\mathrm{lice}}_{ij} + w_p\,\lambda^{\mathrm{poleđina}}_{ji} + \log\tfrac{\pi}{1-\pi}.
 \end{equation}
-gde je $\pi = 1/(m-1)$ početna verovatnoća spoja za $m$ traka. Dve strane nisu nezavisni tragovi, jer su obe ivice trake nastale istim rezom i skenirane su zajedno, pa bi običan zbir otprilike dvostruko precenio trag. Logistička regresija na posebnom skupu za podešavanje daje $w_l = \dxWf$ i $w_p = \dxWb$ (samo lice: \dxWalone). Prazna poleđina ne nosi trag, samo šum, pa ako je na bilo kojoj od dve poleđine manje od 0,1\% mastila, za par se koristi samo ocena lica, bez težine; mastilo se meri 16\,px dalje od ivica, jer zgnječena vlakna na rezu izgledaju kao mastilo. Pretpostavljamo da je svaka poleđina uparena sa svojim licem, kao što to radi skener koji skenira obe strane.
+Dve strane nisu nezavisni tragovi, jer su obe ivice trake nastale istim rezom, pa se težine određuju na posebnom skupu obostrano štampanih listova za podešavanje. Ako je na bilo kojoj od dve poleđine manje od 0,1\% mastila, za par se koristi samo ocena lica.
 
-\textbf{Razvrstavanje po stranicama.} Svaka traka jedne stranice preseca iste redove teksta, pa raspored mastila duž trake predstavlja otisak te stranice. Trake sa sličnim otiscima program razvrstava u stranice hijerarhijskim grupisanjem: spajaju se grupe čiji su prosečni otisci (ponderisani širinom) dovoljno slični, i to samo dok spojena grupa staje na jednu stranicu. Širina stranice je A4 za srpske skupove, a za D1--D3 srednja širina stranice iz stvarne podele. Tek zatim se svaka stranica slaže posebno.
+\textbf{Razvrstavanje po stranicama.} Svaka traka jedne stranice preseca iste redove teksta, pa raspored mastila duž trake predstavlja otisak te stranice. Trake sa sličnim otiscima, posle uklanjanja sporih promena (filtriranja), program razvrstava u stranice hijerarhijskim grupisanjem: spajaju se grupe čiji su prosečni otisci (ponderisani širinom) dovoljno slični, po pragu određenom na D3, i to samo dok spojena grupa staje na jednu stranicu.
 
-\textbf{Ocena tekstom.} Tekst pročitan optičkim prepoznavanjem znakova~\cite{smith2007} preko kandidata za spoj ocenjujemo jezičkim modelom. Srpski tekst ocenjuje mali srpski model (JeRTeh Vrabac~\cite{vrabac}) koji radi lokalno; na skupovima D1--D3 koristimo model Qwen3-0.6B-Base i prepoznavanje znakova za engleski.
+\textbf{Ocena tekstom.} Tekst pročitan optičkim prepoznavanjem znakova~\cite{smith2007} preko kandidata za spoj ocenjujemo jezičkim modelom. Srpski tekst ocenjuje mali srpski model (JeRTeh Vrabac~\cite{vrabac}) koji radi lokalno, po uzajamnoj informaciji, posle preslovljavanja na latinicu; na skupovima D1--D3 koristimo model Qwen3-0.6B-Base i prepoznavanje znakova za engleski.
 
-\textbf{Redosled provere.} Spojevi jedne stranice ređaju se po tome koliko je ocena spoja bolja od najbolje druge mogućnosti (pravilo izabrano na skupovima za podešavanje); isto pravilo koristi se i za veliku gomilu, a u poređenju obostrano štampanih gomila spojevi se ređaju po kalibrisanoj verovatnoći.
+\textbf{Redosled provere.} Na pojedinačnim stranicama spojevi se ređaju po tome koliko je ocena spoja bolja od najbolje druge mogućnosti (pravilo izabrano na skupovima za podešavanje); u gomilama, po kalibrisanoj verovatnoći spoja, za celu gomilu.
 
 \section{Način slaganja}
-Tabela~\ref{tab:solver} poredi načine slaganja na istim ocenama. Traženje najboljeg ukupnog redosleda (TSP) svuda je najbolje, a najviše pomaže tamo gde su ocene najslabije (na D3, 3,7 poena više od pohlepnog slaganja, traku po traku). Slika~\ref{fig:curve} pokazuje koliko dobre moraju biti ocene: na simuliranim ocenama, da bi u izmešanoj gomili 95\% spojeva bilo tačno, pravi sused mora biti prvi izbor u oko 97\% slučajeva, a naše naučene ocene su bolje od te krive (D2: prvi izbor \topTwoLearned\%, tačni susedi \nbTwoLearned\%); linija pohlepnog algoritma je na tim simuliranim ocenama iznad TSP-a, ali ih ne koristimo za poređenje algoritama.
+Tabela~\ref{tab:solver} poredi načine slaganja na istim ocenama. Traženje najboljeg ukupnog redosleda (TSP) najbolje je na svakom skupu, a najviše pomaže tamo gde su ocene najslabije (na D3, 3,7 poena više od pohlepnog slaganja, traku po traku).
 
 \begin{table}[t]
 \centering
-\caption{Načini slaganja na istim ocenama. Prvi izbor: tačnost prvog izbora pre slaganja (\%). Ostale kolone: tačnost stranice (\%) i, u zagradi, udeo savršeno složenih stranica (\%). SR: simulirane srpske testne stranice.}
+\caption{Načini slaganja na istim ocenama ranijeg modela (jedno stalno podešavanje šredera). Prvi izbor: tačnost prvog izbora pre slaganja (\%). Ostale kolone: tačnost stranice (\%) i, u zagradi, udeo savršeno složenih stranica (\%).}
 \label{tab:solver}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -73,93 +78,118 @@ Skup & prvi izbor & pohlepno & Sinkhorn & TSP \\
 D1 (test) & 97,7 & 97,3 (53) & 96,5 (30) & \textbf{97,4} (53) \\
 D2 (test) & 94,4 & 95,0 (60) & 94,6 (40) & \textbf{96,7} (75) \\
 D3 (podešavanje) & 85,1 & 88,2 (42) & 89,1 (16) & \textbf{91,9} (62) \\
-SR 4\,mm & 91,5 & 92,8 (54) & 92,9 (42) & \textbf{93,5} (56) \\
-SR 5,8\,mm & 91,9 & 93,2 (53) & 92,8 (41) & \textbf{93,3} (53) \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{solver_curve.pdf}
-\caption{Tačnost spojeva u izmešanoj gomili u zavisnosti od kvaliteta ocena. Linije: sintetičke ocene; tačke: naši skupovi.}
-\label{fig:curve}
-\end{figure}
 
 \section{Statistika poređenja sa objavljenim sistemima}
-Upoređivanje stranicu po stranicu, sa preslikavanjem traka pri testiranju (\hhOne\% i \hhTwo\%), ne pokazuje značajnu razliku od najboljih objavljenih rezultata po percentilnom bootstrap intervalu: \hhPubOne{} poena na D1 (interval poverenja od 95\%: [\hhPubOneCI]) i \hhPubTwo{} na D2 ([\hhPubTwoCI]). Na D2 je rezultat granični, u našu korist (BCa interval, [\hhBcaTwo], ne sadrži nulu). Testovi su sa verovatnoćom od 80\% mogli da otkriju samo razlike od oko 2 (D1) i 4 (D2) poena. Objavljeni model iz rada CVPR~2020~\cite{paixao2020cvpr}, pokrenut po našem protokolu, postiže \hhReOne\% na D1 i \hhReTwo\% na D2. Glavni brojevi su za jedno obučavanje, bez preslikavanja traka pri testiranju. Preko tri nezavisna obučavanja, uz preslikavanje i kalibraciju podešenu za svako obučavanje, proseci su \dOneSeeds{} i \dTwoSeeds{} (D3: \dThreeSeeds; srpski skup: \srFourSeeds). Ista grupa objavila je i tačnost kada se sve trake jednog skupa slažu kao jedna izmešana gomila: 94,8--97,1\% na D1 i 95,2--97,2\% na D2~\cite{paixao2020cvpr,paixao2023}; mereno na isti način, naši rezultati su \cmpMixOneNo\% i \cmpMixTwoNo\% (sa preslikavanjem traka \cmpMixOne\% i \cmpMixTwo\%). Bez sedam srpskih testnih stranica koje su gotovo istovetne obrascima iz skupa za obučavanje, tačnost na 4\,mm je \srFourNoDup\%.
+Brojevi za pojedinačne stranice su za prvo obučavanje konačne mreže, uz preslikavanje traka pri testiranju: \finOne\% na D1 (sd \finOneSd{} na 60 stranica, \finPerfOne\% savršenih stranica), \finTwo\% na D2 (sd \finTwoSd{} na 20 stranica, \finPerfTwo\% savršenih) i \finThree\% na skupu za podešavanje D3 (sd \finThreeSd, \finPerfThree\% savršenih). Preko tri nezavisna obučavanja proseci su \finOneSeeds{} (D1), \finTwoSeeds{} (D2) i \finThreeSeeds{} (D3). Sa 60 i 20 stranica, interval poverenja od 95\% za prosek obuhvata oko $\pm$0,8 i $\pm$2,0 poena, pa razlike u odnosu na najbolje objavljene rezultate (96,8\% i 95,4\%) govore o jednakosti, a ne o prednosti. Upoređeno stranicu po stranicu (bootstrap preko stranica, Vilkoksonov test), prvo obučavanje se od najboljeg objavljenog rezultata razlikuje za \pairPubOne{} poena na D1 ([\pairPubOneCI], $p=\pairPubOneP$) i \pairPubTwo{} na D2 ([\pairPubTwoCI], $p=\pairPubTwoP$). Objavljeni model iz rada CVPR~2020~\cite{paixao2020cvpr}, pokrenut po našem protokolu, postiže \hhReOne\% na D1 i \hhReTwo\% na D2, 1,9 poena više od svog objavljenog rezultata na D2; u odnosu na to pokretanje razlike su \pairReOne{} ([\pairReOneCI], $p=\pairReOneP$) i \pairReTwo{} ([\pairReTwoCI], $p=\pairReTwoP$). Prednost na D2 u odnosu na objavljeni rezultat je, dakle, u granicama uticaja samog protokola na objavljeni model. Ista grupa objavila je i tačnost kada se sve trake jednog skupa slažu kao jedna izmešana gomila: 94,8--97,1\% na D1 i 95,2--97,2\% na D2~\cite{paixao2020cvpr,paixao2023}; mereno na isti način, naši rezultati su \finMixOne\% i \finMixTwo\%.
 
 \section{Kalibracija i provera: detalji}
-Prvo izabrano pravilo, prosek rangova, za 99,9\% traži \raTripleOne\%, \raTripleTwo\% i \raTripleSr\% provere (D1, D2, srpski skup), prema \revTripleOne\%, \revTripleTwo\% i \revTripleSr\% za razliku u oceni. Na ovim skupovima cilj od 99,9\% ostavlja neproverena najviše 1 (D1), 0 (D2) i 2 (SR) pogrešna spoja, pa svaki udeo zavisi od mesta jednog od poslednjih pogrešnih spojeva i nije precizan; na D2 jednak je trudu da se nađu sve greške. Redosled samo po verovatnoći je loš, jer je većina verovatnoća blizu jedan. Ako se umesto toga unapred odredi koliko se proverava, provera četvrtine najnesigurnijih spojeva pronalazi \hitlOne\% grešaka na D1 i \hitlTwo\% na D2. Na D3, gde je sistem iz~\cite{paixao2022prl} uz istu količinu provere uklonio oko 40\% grešaka svog rešenja, pronalazi \hitlCaught\% i podiže tačnost sa \hitlFrom\% na \hitlTo\%; uslovi se razlikuju, jer mi proveravamo stranice složene jednu po jednu, a oni jedno rešenje cele zbirke, a D3 je i deo skupa na kome je naše pravilo izabrano. Na D2 veći deo male cene $C_{\mathrm{llr}}$ za celu gomilu otpada na kalibraciju ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin); za tvrdnju „ista stranica“, bez nove kalibracije, $C_{\mathrm{llr}}$ je \fPageOne{} i \fPageTwo{} (D3: \fPageThree, gore nego da se ne kaže ništa), a posle kalibracije sa D3 na D1 \fRecMisHOne\% pravih spojeva dobija LR $<1$, a \fRecMisLOne\% pogrešnih parova LR $>1$. Na srpskim trakama ta kalibracija uklanja većinu pogrešnih parova sa LR $>1$ (sa \fSrHTwoRaw\% na \fSrHTwoRec\%).
+Svi rezultati u ovom odeljku su ranijeg modela (jedno stalno podešavanje šredera). Prvo izabrano pravilo, prosek rangova, za 99,9\% traži \raTripleOne\% i \raTripleTwo\% provere (D1, D2), prema \revTripleOne\% i \revTripleTwo\% za razliku u oceni. Na ovim skupovima cilj od 99,9\% ostavlja neproverena najviše 1 (D1) i 0 (D2) pogrešnih spojeva, pa svaki udeo zavisi od mesta jednog od poslednjih pogrešnih spojeva i nije precizan; na D2 jednak je trudu da se nađu sve greške. Redosled samo po verovatnoći je loš, jer je većina verovatnoća blizu jedan. Ako se umesto toga unapred odredi koliko se proverava, provera četvrtine najnesigurnijih spojeva pronalazi \hitlOne\% grešaka na D1 i \hitlTwo\% na D2. Na D3, gde je sistem iz~\cite{paixao2022prl} uz istu količinu provere uklonio oko 40\% grešaka svog rešenja, pronalazi \hitlCaught\% i podiže tačnost sa \hitlFrom\% na \hitlTo\%; uslovi se razlikuju, jer mi proveravamo stranice složene jednu po jednu, a oni jedno rešenje cele zbirke. Na D2 veći deo male cene $C_{\mathrm{llr}}$ za celu gomilu otpada na kalibraciju ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin); za tvrdnju „ista stranica“, bez nove kalibracije, $C_{\mathrm{llr}}$ je \fPageOne{} i \fPageTwo{} (D3: \fPageThree, gore nego da se ne kaže ništa), a posle kalibracije sa D3 na D1 \fRecMisHOne\% pravih spojeva dobija LR $<1$, a \fRecMisLOne\% pogrešnih parova LR $>1$.
 
-\section{Teži skup i oštećenja}
-Drugi srpski test skup isečen je sa podešavanjima koja se razlikuju od onih iz obučavanja, sa zadržanim praznim trakama sa margina i sa polovinom traka okrenutih naopako (Tabela~\ref{tab:robust}). Pravi sused je tada prvi izbor u \offTop\% slučajeva umesto \cenTop\%. Najveći deo pada potiče od praznih traka koje ovaj skup zadržava (\offBlank{} od \offStrips, od toga \offBlankMargin{} sa margina): bez spojeva praznih traka sa margina pravi sused je prvi izbor u \offTopNoMargin\% slučajeva, a među trakama sa mastilom u \offTopInk\%, prema \cenTopInk\% na glavnom skupu. Kada je poznato koja strana trake je gornja, tačnost stranice je \offGiven\% na svim trakama, a na trakama sa mastilom \offGivenInk\% prema \cenGivenInk\% na glavnom skupu (susedima se smatraju samo trake sa mastilom koje se na stranici dodiruju), a kada nije, \offUnknown\% (smer čitanja cele stranice određuje se tek ocenom tekstom); pohlepno slaganje tada pada na \offGreedy\%. Pri tome verovatnoće više nisu pouzdane (ECE \offEce\%), pa za 99,9\% treba proveriti \offRevTriple\% spojeva.
+\section{Podešavanja šredera u slepom testu}
+Simulator ima 30 parametara šredera i skenera (Tabela~\ref{tab:settings}). \emph{Centralno} podešavanje je ono oko koga je mreža pravljena: trake od 4\,mm u rezoluciji 300\,dpi, sa linijom cepanja podešenom prema rezovima stvarnih traka iz D2 i D3. Profil šredera množi svaki parametar svojim faktorom. Devet podešavanja slepog testa su:
+\begin{itemize}
+\item \texttt{tuned}: centralno podešavanje, svi faktori 1;
+\item \texttt{low}: svi faktori $\tfrac12$, najblaži ugao opsega iz obučavanja, glatki rezovi sa malo cepanja, gubitka mastila i šuma;
+\item \texttt{high}: svi faktori 2, najgrublji ugao, grubo cepanje, širok gubitak mastila, jako zamućenje i šum;
+\item \texttt{n1}, \texttt{n2}, \texttt{n3}: tri nasumična šredera, svaki faktor izvučen log-ravnomerno iz $[\tfrac12, 2]$, profili tri gomile za podešavanje sa po jednim šrederom;
+\item \texttt{m0}, \texttt{m1}, \texttt{m2}: još tri nasumična šredera, tri profila gomile za podešavanje sa više šredera.
+\end{itemize}
+Šest nasumičnih profila izvučeno je, sa zadatim semenom, za gomile za podešavanje, pre nego što je zbirka za slepi test postojala; slepi test ih primenjuje na nove dokumente. Njihovi faktori su u Tabeli~\ref{tab:settings}. Svako podešavanje seče trake od 4\,mm, svaku traku okreće naopako sa verovatnoćom $\tfrac12$, zadržava prazne trake i pušta da svaka stranica varira još do 10\% oko profila. Oštećenja (cepanje, presavijanje, pečati, nedostajuće trake) nisu dodata. Iste \bPages{} stranice isečene su sa svakim podešavanjem, pa se podešavanja razlikuju samo po šrederu.
+
+\begin{table*}[t]
+\centering
+\caption{30 parametara simulatora: centralna vrednost (dužine u px na 300\,dpi) i faktor svakog nasumičnog profila. \texttt{tuned}, \texttt{low} i \texttt{high} množe svaki parametar sa 1, $\tfrac12$ i 2.}
+\label{tab:settings}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{fresh_settings_sr}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fresh_settings.pdf}
+\caption{Devet podešavanja slepog testa na istom mestu jedne test stranice (odluka Grada Niša, ćirilica): tri susedne trake, onako kako su skenirane na plavoj podlozi, položene, redom kao na stranici. Svaki prikaz je isti prozor od 520\,px duž traka (oko 4,4\,cm); zajednička linija cepanja, gubitak vlakana, mastilo uz rez, boja, zamućenje i šum menjaju se sa podešavanjem. Sliku pravi \texttt{paper\_tools/fresh\_settings\_figure.py}.}
+\label{fig:settings}
+\end{figure*}
+
+Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice. Nasumični profili razlikuju se po tome koje parametre pojačavaju. \texttt{n3} ima najgrublje cepanje (hrapavost vlakana, nazubljenost i izgrizine oko $\times$1,9, pojas gubitka mastila $\times$2,0, istezanje $\times$1,9), a ipak mreža na njemu postiže \bNThreePrec\% tačnih spojeva. \texttt{m0}, najteži nasumični profil u testu (\bMZeroPrec\%), spaja slabu zajedničku liniju cepanja ($\times$0,67), zbog koje dve susedne trake imaju manje zajedničkog oblika reza, sa tamnim zgnječenim vlaknima, razmazanim mastilom, zamućenjem i šumom ($\times$1,6--1,8). Ni \texttt{low} nije lak: sa upola manje cepanja i gubitka vlakana rezovi su glatki, pa se dve trake manje karakteristično poklapaju (nađeno \bLowFound\%, prema \bTunedFound\% za \texttt{tuned}).
+
+\section{Slepi test: detalji}
+\textbf{Po gomili.} Tabela~\ref{tab:heaps} daje preciznost spojeva i nađeno po gomili. Gomile sadrže cele dokumente, raspoređene po heš-vrednosti dokumenta; iste stranice su u istoj gomili u svakom podešavanju. Gomile istog podešavanja razlikuju se i do deset poena, više od greške uzorkovanja dokumenata, pa intervali u glavnom tekstu najpre uzorkuju gomile, a zatim dokumente u njima.
 
 \begin{table}[t]
 \centering
-\caption{Teži srpski skup (59 stranica). Gore: tačnost stranice. Dole: tačni spojevi u izmešanoj gomili po vrsti oštećenja (\%).}
-\label{tab:robust}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lc@{}}
-\toprule
-Pravi sused prvi izbor, \% (uobičajeno: \cenTop) & \offTop \\
-\quad među trakama sa mastilom (glavni skup: \cenTopInk) & \offTopInk \\
-Stranica, orijentacija poznata / nepoznata & \offGiven{} / \offUnknown \\
-\quad poznata, samo trake sa mastilom (glavni skup: \cenGivenInk) & \offGivenInk \\
-Pohlepno slaganje, orijentacija nepoznata & \offGreedy \\
-\midrule
-Oštećena gomila, svi spojevi & \dmgNb \\
-\quad neoštećeni parovi & \dmgClean \\
-\quad pečat / potpis & \dmgStamp{} / \dmgSign \\
-\quad gužvanje / nabor & \dmgWrinkle{} / \dmgCrease \\
-\quad presavijena / pocepana / preko nedostajuće & \dmgFold{} / \dmgTorn{} / \dmgMissing \\
-\bottomrule
-\end{tabular}
+\caption{Slepi test, po gomili: preciznost spojeva / nađeno (\%). Traka: prosek preko podešavanja.}
+\label{tab:heaps}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{fresh_heaps_sr}
 \end{table}
 
-\textbf{Oštećenja.} Na oštećenoj verziji tog skupa tačno je \dmgNb\% spojeva, a među neoštećenim parovima \dmgClean\%. Spojevi ispod pečata i potpisa tačni su češće od neoštećenih (\dmgStamp\% i \dmgSign\% prema \dmgClean\%), verovatno zato što padaju na delove sa mastilom; gužvanje i nabori malo smanjuju tačnost. Presavijene (\dmgFold\%) i pocepane trake (\dmgTorn\%), kao i spojevi preko nedostajuće trake (\dmgMissing\%), za sada ostaju uglavnom nerešeni, a \dmgJunk\% stranih komada spojeno je sa pravim trakama. Mreža ponovo obučena na raznovrsnijim i oštećenim simulacijama nije poboljšala skup za podešavanje (\vTwoDev\% obučena iznova, \vTwoFtDev\% doobučena, prema \vOneDev\% za prvobitnu), mada doobučena mreža malo popravlja ovu oštećenu gomilu (\vTwoFtDmg\% prema \lrNb\%, uz traženje položaja duž cele trake).
+\textbf{Kalibracija i provera po gomili.} Tabela~\ref{tab:calib} daje kalibraciju verovatnoća spojeva u gomilama po podešavanju, odvojeno po ivicama koje spoj spaja, i obim provere za 99,9\% po gomili. Spoj je spoj \emph{s praznom ivicom} kada bilo koja od dve ivice prema odgovorima nema teksta (prazna, ivica stranice ili redak tekst). Spojevi dve ivice s mastilom dobro su kalibrisani na svim podešavanjima osim \texttt{high}; spojevi s praznom ivicom svuda su previše sigurni. Udeli za 99,9\% jako se razlikuju od gomile do gomile, jer svaki zavisi od mesta nekoliko pogrešnih spojeva.
 
-\textbf{Traženje duž cele trake i strani komadi.} Pocepani komadi mogu biti pomereni više od 160\,px, pa za kratke komade tražimo položaj duž cele druge trake: pocepane trake tada su tačne u \lrTorn\%, presavijene u \lrFold\% slučajeva, a cela gomila u \lrNb\%; pocepani komadi i dalje su daleko od rešenih. Pravilo za strane komade, podešeno na posebnom oštećenom skupu (jako obojen papir, ili kratak komad bez sigurnog spoja), izdvaja \jrCaught{} od \jrJunkN{} stranih komada pre slaganja, a pogrešno izdvoji \jrReal\% pravih traka; strani komadi su tada spojeni sa pravim trakama u \jrJunk\% slučajeva umesto \dmgJunk\%.
-
-\section{Obostrano štampani listovi}
-Simulirali smo obostranu štampu \nTestDocs{} testnih dokumenata, tako da su na licu i poleđini lista dve stranice istog dokumenta, i isekli ih po objavljenom protokolu (ukupno listova: \dxSheets; sa odštampanom poleđinom: \dxPrinted; Tabela~\ref{tab:duplex}). To su sve stranice testnih dokumenata, izostavljene iz obučavanja. Kada se dodaju poleđine, tačnost raste sa \dxFront\% na \dxBoth\% (95\% interval dobitka [\dxDocLo, \dxDocHi] kada se uzorkuju celi dokumenti, jer listovi istog dokumenta imaju sličan prelom; Wilcoxon po dokumentima $p<0{,}001$, bolje složenih dokumenata \dxDocBetter, lošije \dxDocWorse): broj bolje složenih listova je \dxBetter, lošije složenih \dxWorse, a savršeno složenih \dxPerfBoth{} umesto \dxPerfFront. Listovi sa praznom poleđinom ne menjaju se, kako je i zamišljeno. Na prvobitnih \nTestPages{} testnih stranica, gde samo 19 od 40 listova ima odštampanu poleđinu, tačnost tih listova raste sa \dxSmallFront\% na \dxSmallBoth\% ($p{=}0{,}055$; 6 bolje, 2 lošije). Za 99,9\% tačnosti treba proveriti \dxRevBoth\% spojeva umesto \dxRevFront\%, a cena $C_{\mathrm{llr}}$ pada sa \dxCllrFront{} na \dxCllrBoth{} bita (posle kalibracije za tvrdnju „ista stranica“: \fRecDxF{} i \fRecDxB). Sa običnim zbirom umesto težina tačnost je ista, ali \fDxStrongSum\% pogrešnih parova dobija snažno zavaravajući LR veći od 100, prema \fDxStrongW\% sa težinama (samo lice: \fDxStrongF\%). Svaka rekonstrukcija daje i stranicu sa poleđine, gde god je odštampana, sa istom tačnošću. Uparivanje stvarnih skenova poleđine i lica po obliku trake još nije urađeno.
-
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Obostrano štampani listovi, simulirano: celi testni dokumenti (ukupno listova: \dxSheets), ista mreža, samo lice prema obe strane. Provera: udeo spojeva koje treba proveriti za 99,9\% tačnosti u izmešanoj gomili, po kalibrisanoj verovatnoći.}
-\label{tab:duplex}
+\caption{Verovatnoće spojeva u gomilama po podešavanju. Prazna: udeo spojeva s praznom ivicom (\%). ECE: prosečno odstupanje verovatnoće od preciznosti (\%) za sve spojeve, spojeve dve ivice s mastilom i spojeve s praznom ivicom. Pogr. $\ge$0,99: udeo pogrešnih spojeva sa verovatnoćom 0,99 ili većom (\%). Provera za 99,9\%: udeo spojeva gomile koje treba proveriti; medijana četiri gomile (raspon).}
+\label{tab:calib}
+\small
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcc@{}}
-\toprule
- & Samo lice & Obe strane \\
-\midrule
-Tačnost stranice (\%) & \dxFront & \dxBoth \\
-\quad listovi sa odštampanom poleđinom (\dxPrinted) & \dxPrFront & \dxPrBoth \\
-Savršeno složeni listovi (od \dxSheets) & \dxPerfFront & \dxPerfBoth \\
-Tačan prvi izbor (\%) & \dxTopFront & \dxTopBoth \\
-Tačni spojevi u gomili (\%) & \dxNbFront & \dxNbBoth \\
-$C_{\mathrm{llr}}$ (biti) & \dxCllrFront & \dxCllrBoth \\
-Provera za 99,9\% (\%) & \dxRevFront & \dxRevBoth \\
-\bottomrule
-\end{tabular}
+\input{fresh_calib_sr}
+\end{table*}
+
+\textbf{Po pismu i izdavaču.} Tabela~\ref{tab:breakdown} deli preciznost spojeva po pismu i izdavaču dokumenta gornje trake spoja. Pismo i izdavač se preklapaju: 440 od 453 latinične stranice su Narodne skupštine. Unutar Narodne skupštine (144 ćirilična i 243 latinična dokumenta, zbirno za sva podešavanja, intervali uz ponovno uzorkovanje dokumenata) ćirilične stranice dostižu \bNaCyr\% [\bNaCyrLo; \bNaCyrHi], a latinične \bNaLat\% [\bNaLatLo; \bNaLatHi]: mala razlika, iako se dokumenti razlikuju i po još ponečemu osim pisma. Dva grada su najlakši izdavači; 46 stranica Agencije za energetiku je na većini podešavanja nekoliko poena ispod ostalih.
+
+\begin{table}[t]
+\centering
+\caption{Slepi test, preciznost spojeva (\%) po pismu i po izdavaču.}
+\label{tab:breakdown}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{fresh_breakdown_sr}
 \end{table}
+
+\textbf{Sigurni pogrešni spojevi.} Tabela~\ref{tab:wrong} opisuje 50 najsigurnijih pogrešnih spojeva svakog podešavanja: većina spaja ivicu bez teksta, a na \texttt{low}, \texttt{high} i \texttt{m0} svih 50 imaju verovatnoću iznad 0,998. Verovatnoća zavisi od toga koliko je spoj bolji od drugih mogućnosti, a praznu ivicu nijedna druga mogućnost ne nadmašuje.
+
+\begin{table}[t]
+\centering
+\caption{50 najsigurnijih pogrešnih spojeva svakog podešavanja: najmanja verovatnoća među njima, koliko ih spaja ivicu bez teksta (prazna, ivica stranice ili redak tekst) i koliko spaja dve trake iste stranice pogrešnim redom.}
+\label{tab:wrong}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{fresh_wrong_sr}
+\end{table}
+
+\textbf{Ocenjivanje.} Spoj se računa kao tačan kada su njegove dve trake susedi na stranici. Ako se traži i da je program obe trake okrenuo kako treba i poređao ih pravim redom, preciznost se menja najviše za \bStrictGap{} poena na bilo kom podešavanju. Samo \bDupPages{} od \bPages{} stranica ima gotovo istovetnu stranicu u nekoj ranijoj zbirci (Žakarov indeks nizova od pet znakova $\ge$0,5, mera korišćena i za raniji test skup); bez njihovih dokumenata preciznost je \bDupPrecWithout\% umesto \bDupPrecAll\%. Sistem je svaku gomilu obradio kao normalno ubačen papir, pa nijedna traka nije poslata mreži za bočno ubačen papir; pošto su sve gomile bile normalno ubačene, ovo proverava samo jedan slučaj.
+
+\textbf{Veliki list u gomili 1.} Gomila~1 svakog podešavanja sadrži jedan veoma veliki list, oko $14.300\times12.900$\,px ($1{,}2\times1{,}1$\,m na 300\,dpi), isečen na oko 300 traka četiri puta dužih od uobičajenih. Gomila~1 ima najmanju preciznost od četiri gomile na \bHeapOneLowPrec{} od devet podešavanja, a najmanje nađenih na \bHeapOneLowFound; inače je kao ostale gomile po izdavačima, pismima, količini teksta i praznim ivicama, a njeni promašaji su raspoređeni po svim stranicama. Posle testa smo neke gomile ponovo složili kao dijagnostiku, ne kao deo testa, svaku upoređenu sa slepim pokretanjem na potpuno istim trakama (Tabela~\ref{tab:controls}). Gomila~1 podešavanja \texttt{m1} i \texttt{high} bez traka dužih od 1,5 srednje dužine, izdvojenih samo po veličini slike, bez odgovora, proverava uticaj velikog lista. Gomila~1 podešavanja \texttt{m1} sa zadržanim velikim listom, ali bez 303 nasumične trake uobičajene dužine, otprilike koliko ih ima veliki list, proverava uticaj veličine na istoj gomili; gomila~0 podešavanja \texttt{m1} bez 303 nasumične trake proverava ga na gomili bez velikog lista. Posle nasumičnog izbacivanja zadržana traka čiji je sused na stranici izbačen nema pravog para s te strane, pa se takve trake ne računaju u poređenju. Izbacivanje lista povećava nađeno za oko 7--9 poena; izbacivanje isto toliko nasumičnih traka menja ga za manje od pola poena. Kontrola veličine za gomilu~1 podešavanja \texttt{high} zahtevala je više memorije nego što je laptop imao slobodno i nije završena.
+
+\begin{table}[t]
+\centering
+\caption{Dijagnostička pokretanja posle testa: preciznost spojeva / nađeno (\%) na istim trakama u slepom pokretanju i u pokretanju bez izbačenih traka.}
+\label{tab:controls}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{fresh_controls_sr}
+\end{table}
+
+\textbf{Trajanje.} Jedna gomila obrađivala se 15--27 minuta na laptopu, jedna ili dve istovremeno; 36 gomila trajalo je oko sedam sati.
 
 \section{Razvrstavanje po stranicama}
-Bez razvrstavanja, izmešane gomile spajaju različite stranice preko praznih margina. Grupisanje po otiscima redova, sa pragom izabranim na D3, podiže slaganje sa stvarnom podelom na stranice (prilagođeni Randov indeks, ARI) sa \ariOneFrom{} na \ariOneTo{} na D1, sa \ariTwoFrom{} na \ariTwoTo{} na D2 i sa \ariSrFrom{} na \ariSrTo{} na srpskom skupu, a tačnost spojeva za 4--8 poena. Na težem skupu otisci su slabiji (ARI 0,60).
-
-\section{Velike gomile}
-Na 3.212 traka težeg skupa dvokoračno poređenje daje iste ocene kao poređenje svih parova (korelacija 1,000) i istu tačnost prvog izbora (\slTopSparse\% prema \slTopDense\%), a računa \slPairs{} miliona parova umesto \slDense{} miliona; kratka lista od 48 kandidata sadrži pravog suseda za \slRecall\% spojeva, prema \slCeil\% za 48 najboljih po tačnoj oceni. Gomila od \pileStrips{} traka iz \pileDocs{} testnih dokumenata (ukupno stranica: \pilePages), sa praznim trakama i polovinom traka okrenutih naopako, obrađuje se za \pileMinutes{} minuta na laptopu. Od toga je \pileBlank{} praznih traka (\pileBlankMargin{} sa margina), koje se izdvajaju. Među trakama sa tekstom, kratka lista sadrži pravog suseda u \pileRecall\% slučajeva, pravi sused je prvi izbor u \pileTopInk\%, a pronađeno je \pileNbInk\% pravih spojeva (\pileNb\% ako se računaju i prazne trake). Spojevi koje program napravi tačni su u \pilePrec\% slučajeva, a za 99,9\% tačnosti čovek treba da proveri \pileRevTriple\% njih, po razlici u oceni (za 99\%: \pileRevNine\%). Prazne trake ostaju kao zasebni komadi, pa je razvrstavanje po stranicama slabije (ARI \pileAri) i nijedna stranica ne izlazi kao jedan komad.
+Bez razvrstavanja, izmešane gomile spajaju različite stranice preko praznih margina. Grupisanje po otiscima redova, sa pragom izabranim na D3, podiže slaganje sa stvarnom podelom na stranice (prilagođeni Randov indeks, ARI) sa \ariOneFrom{} na \ariOneTo{} na D1 i sa \ariTwoFrom{} na \ariTwoTo{} na D2, a tačnost spojeva u izmešanoj gomili za 4--8 poena.
 
 \section{Ocena tekstom}
-Na čistim redovima iz PDF dokumenata srpskih organa jezički model u \lmPair\% od 400 slučajeva razlikuje pravi red od reda u koji je umetnut komad drugog reda širine trake, a pravi sledeći red među 20 kandidata pogodi u \lmNext\% slučajeva (Qwen3-0.6B: \lmQwen\%). Na stvarnim trakama, ponovno čitanje šest najnesigurnijih spojeva po stranici modelom Qwen3 (težina određena na D3) podiže tačnost na prvih 50 stranica D3 sa \txtFrom\% na \txtTo\% (test znakova, $p{=}0{,}008$), ali ne menja značajno nijedan od skupova koji nisu korišćeni za podešavanje i ne pomaže na simuliranim srpskim trakama. Tekst pomaže tamo gde su ivice slabe; gde su jake, nema mnogo šta da popravi.
+Na čistim redovima iz PDF dokumenata srpskih organa jezički model u \lmPair\% od 400 slučajeva razlikuje pravi red od reda u koji je umetnut komad drugog reda širine trake, a pravi sledeći red među 20 kandidata pogodi u \lmNext\% slučajeva (Qwen3-0.6B: \lmQwen\%). Na stvarnim trakama, ponovno čitanje šest najnesigurnijih spojeva po stranici modelom Qwen3 (težina određena na D3) podiže tačnost na prvih 50 stranica D3 sa \txtFrom\% na \txtTo\% (test znakova, $p{=}0{,}008$), ali ne menja značajno nijedan od skupova koji nisu korišćeni za podešavanje. Tekst pomaže tamo gde su ivice slabe; gde su jake, nema mnogo šta da popravi. Ocena tekstom nije deo rada na gomilama.
 
 \section{Simulirani podaci i sličnost sa pravim trakama}
-Konvolutivna mreža na isečcima ivica razlikuje simulirane od stvarnih traka iz D3 sa AUC \aucSim{} [\aucSimLo; \aucSimHi] (gde je 0,5 nasumično pogađanje), a stvarne D2 od D3 sa \aucReal. Slika~\ref{fig:appendix} prati jednu test stranicu kroz simulirani šreder: zakon koji je objavila Narodna skupština.
+Jednostavni klasifikatori savršeno razlikuju i dva \emph{stvarna} skupa, D2 i D3 (AUC 1,0, zbog razlika u skeneru i sesiji skeniranja), pa razlikuju i simulirane od stvarnih traka. Konvolutivna mreža na isečcima ivica, nekorišćena pri podešavanju simulatora, razlikuje simulirane od stvarnih traka iz D3 sa AUC \aucSim{} [\aucSimLo; \aucSimHi] (gde je 0,5 nasumično pogađanje), a stvarne D2 od D3 sa \aucReal. Slika~\ref{fig:appendix} prati jednu stranicu kroz simulirani šreder: zakon koji je objavila Narodna skupština.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{appendix_sim.pdf}
-\caption{Simulirani podaci za jednu srpsku test stranicu (zakon, ćirilica): (a) izvorna stranica; (b) simulirane trake od 4\,mm u pravom redosledu; (c) sa realističnim oštećenjima (nedostajuća traka crvenom); (d) stvarni rez iz D3 i (e) simulirani rez u istoj razmeri; (f) pečat preko traka; (g) presavijen kraj trake; (h) pocepana traka; (i) uzorak skenirane gomile.}
+\caption{Simulirani podaci za jednu srpsku stranicu (zakon, ćirilica): (a) izvorna stranica; (b) simulirane trake od 4\,mm u pravom redosledu; (c) sa oštećenjima (nedostajuća traka crvenom); (d) stvarni rez iz D3 i (e) simulirani rez u istoj razmeri; (f) pečat preko traka; (g) presavijen kraj trake; (h) pocepana traka; (i) uzorak skenirane gomile.}
 \label{fig:appendix}
 \end{figure*}
 

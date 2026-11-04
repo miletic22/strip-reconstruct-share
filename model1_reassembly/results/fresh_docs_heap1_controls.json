@@ -1,0 +1,50 @@
+{
+ "MOneNoTall": {
+  "setting": "m1",
+  "heap": "heap1",
+  "strips_evaluated": 11084,
+  "true_joins": 10877,
+  "base_precision": 0.9522197889707347,
+  "precision": 0.976448422044277,
+  "base_found": 0.8794704422175232,
+  "found": 0.9529281971131746,
+  "base_joins": 10046,
+  "joins": 10615
+ },
+ "HighNoTall": {
+  "setting": "high",
+  "heap": "heap1",
+  "strips_evaluated": 11095,
+  "true_joins": 10888,
+  "base_precision": 0.731318787410697,
+  "precision": 0.8162544169611308,
+  "base_found": 0.6957200587803086,
+  "found": 0.7849926524614255,
+  "base_joins": 10358,
+  "joins": 10471
+ },
+ "MOneRand": {
+  "setting": "m1",
+  "heap": "heap1",
+  "strips_evaluated": 10222,
+  "true_joins": 9771,
+  "base_precision": 0.9536821059646784,
+  "precision": 0.9563709587202148,
+  "base_found": 0.8787227509978508,
+  "found": 0.8749360352062225,
+  "base_joins": 9003,
+  "joins": 8939
+ },
+ "MOneRandZero": {
+  "setting": "m1",
+  "heap": "heap0",
+  "strips_evaluated": 13466,
+  "true_joins": 12936,
+  "base_precision": 0.9775485918286394,
+  "precision": 0.9766872135293188,
+  "base_found": 0.9525355596784169,
+  "found": 0.9553957946815089,
+  "base_joins": 12605,
+  "joins": 12654
+ }
+}

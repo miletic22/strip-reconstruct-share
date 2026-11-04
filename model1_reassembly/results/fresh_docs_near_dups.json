@@ -1,0 +1,47 @@
+{
+ "pages": 895,
+ "earlier_pages": 822,
+ "threshold": 0.5,
+ "pages_at_or_over": 7,
+ "documents_with_one": 7,
+ "jaccard_quantiles": {
+  "0.5": 0.102,
+  "0.9": 0.159,
+  "0.99": 0.37317999999999985,
+  "1.0": 0.936
+ },
+ "precision_all": 0.9396479990711355,
+ "found_all": 0.9086949402325201,
+ "precision_without": 0.9395221886370134,
+ "found_without": 0.9084918210193776,
+ "near_duplicates": {
+  "fr_63ee7869_p1": {
+   "jaccard": 0.936,
+   "closest": "data/sr_gov_pdfs/train/parl_afbbd2fd_p1.pdf"
+  },
+  "fr_78c34a23_p1": {
+   "jaccard": 0.813,
+   "closest": "data/sr_gov_pdfs/train/parl_4586f347_p1.pdf"
+  },
+  "fr_87f6a539_p1": {
+   "jaccard": 0.789,
+   "closest": "data/sr_pile10k_pdfs/parl_40f5b538_p1.pdf"
+  },
+  "fr_8f3c9fc8_p30": {
+   "jaccard": 0.649,
+   "closest": "data/sr_gov_pdfs/train/kv_1f40eb09_p20.pdf"
+  },
+  "fr_977a0bc4_p3": {
+   "jaccard": 0.514,
+   "closest": "data/sr_gov_pdfs/train/bor_22d3597c_p2.pdf"
+  },
+  "fr_a7543a7d_p1": {
+   "jaccard": 0.803,
+   "closest": "data/sr_gov_pdfs/train/parl_528ee9ea_p1.pdf"
+  },
+  "fr_d4e2d60e_p1": {
+   "jaccard": 0.86,
+   "closest": "data/sr_gov_pdfs/train/parl_b139cf4a_p1.pdf"
+  }
+ }
+}

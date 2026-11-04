@@ -7,11 +7,21 @@ column-wise ink sum (along the strip), high-passed and downsampled, plus tint.
 usage: page_signatures.py <dataset_dir> [...]   -> runs/global_solve/sig_<name>.npz"""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np
 from strip.contract import load_manifest
 from strip.pieces import load_dataset
 
 BIN = 8          # px per signature bin (300 dpi: ~0.7 mm)
+
+
+def light(p):
+    """What signature(), bins() and the blank test need of a strip, without its image: the
+    column-wise ink sum (1 x length), the strip's extent and its dark-pixel share. For
+    load_dataset(then=light), so a large pile never holds every strip's image at once."""
+    return SimpleNamespace(id=p.id, ink_any=p.ink_any.sum(axis=0, keepdims=True),
+                           ink=np.empty((0, p.ink.shape[1]), bool), height=p.height,
+                           dark=float((p.ink_any > 0.5).mean()))
 
 
 def bins(p):

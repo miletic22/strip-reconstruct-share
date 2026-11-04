@@ -11,38 +11,38 @@
 \usepackage{cite}
 \graphicspath{{../figs/}}
 \input{numbers}
+\input{fresh_numbers}
 \definecolor{draftgray}{HTML}{6B7684}
-
 
 \begin{document}
 
 \title{Reassembling Strip-Shredded Documents\\ with Calibrated Confidence}
 
 \author{\IEEEauthorblockN{Goran Mileti\'c}
-\IEEEauthorblockA{\textcolor{draftgray}{Draft, 30 October 2026. Not peer reviewed. Supporting experiments are in a separate document (Appendix).}}}
+\IEEEauthorblockA{\textcolor{draftgray}{Draft, 3 November 2026, revised. Not peer reviewed. Supporting experiments are in a separate document (Appendix).}}}
 
 \maketitle
 
 \begin{abstract}
-Strip-cut shredders turn a page into about 45 vertical strips whose cuts cross every line of text. We study their reconstruction for Serbian government documents, written in Cyrillic and Latin script, with an eye to evidentiary use, where a reconstruction is only as useful as the trust one can place in each join.
+Strip-cut shredders turn a page into about 50 vertical strips whose cuts cross every line of text, so half-letters show along every cut. We study their reconstruction for Serbian government documents, written in Cyrillic and Latin script, with an eye to evidentiary use, where a reconstruction is only as useful as the trust one can place in each join.
 
-We collected \nPages{} real Serbian government pages and trained an edge-embedding network on their simulated shreds only, without a single real shredded page. On public benchmarks of real shredded Portuguese and English documents it reaches \dOne\% and \dTwo\% single-page accuracy, on par with the best published results (96.8\% and 95.4\%). Every join comes with a probability that is calibrated on benchmarks the system never tuned on (expected calibration error \eceTwo--\eceOne\%). Reviewing joins least confident first, a person reaches 99.9\% join precision after checking \revTripleSr--\revTripleOne\% of them. As forensic likelihood ratios the join scores are informative, but they overstate when the alternative is another strip of the same page, so in casework they must be recalibrated on reference shreds from the same shredder. All Serbian shreds are simulated; blank, torn and folded strips remain the main unsolved problem.
+We trained an edge-embedding network on simulated shreds of real Serbian government pages only, without a single real shredded page, drawing a different shredder for every training page. On public benchmarks of real shredded Portuguese and English documents it reaches \finOne\% and \finTwo\% single-page accuracy, on par with the best published results (96.8\% and 95.4\%; the D2 margin is within that of the published model re-run under our protocol). For Serbian, we ran one test blind to the documents: \bPages{} pages from \bDocs{} documents collected after the system was frozen, shredded in simulation under nine shredder settings, six of them the profiles of our development piles, into 36 heaps of \bStripsLo--\bStripsHi{} strips, half of them upside down and blank strips kept. Of the \bJoins{} joins the system makes, \bPrec\% are correct (95\% interval \bPrecTwoLo--\bPrecTwoHi, resampling heaps and documents) and it recovers \bFound\% of the true joins; per setting, precision ranges from \bSetPrecLo\% to \bSetPrecHi\%. Joins between two inked edges are \bInkPrec\% correct and their probabilities are calibrated (expected calibration error \bInkEce\%); joins with a blank edge, \bBlankShare\% of all, are \bBlankPrec\% correct and overconfident (\bBlankEce\%). Checking the least confident joins of a heap, a person reaches 99\% join precision after a median of \bRevHeapMed\% of them in six settings of nine. Harsh shredders, blank margin strips and heaps that mix strips of very different lengths remain weak points, and all Serbian shreds are simulated.
 \end{abstract}
 
 \section{Introduction}
-Shredding remains how institutions destroy paper records. When the destruction itself is contested, for instance when records that should be kept are destroyed outside the lawful procedure, reconstructing them is of public interest. Strip-cut shredders produce vertical strips a few millimetres wide. Each strip carries a fragment of every line on the page, so every join carries evidence.
+Shredding remains how institutions destroy paper records. When the destruction itself is contested, for instance when records that should be kept are destroyed outside the lawful procedure, reconstructing them is of public interest. Strip-cut shredders produce vertical strips a few millimetres wide. Each strip carries a fragment of every line on the page, so every join between inked edges carries evidence.
 
-The state of the art on the public benchmarks learns an edge compatibility score from simulated shreds and orders strips with an exact travelling-salesman solver~\cite{paixao2020cvpr,paixao2018sib}. Three gaps matter for practical use. No published work covers Cyrillic. No published system reports per-join confidence validated on held-out real shreds, which decides whether a reconstruction can be used as evidence and how much a person must check. And most evaluations solve one known page at a time with clean strips, while real recoveries face a bag of strips from many pages, some upside down, some damaged.
+The state of the art on the public benchmarks learns an edge compatibility score from simulated shreds and orders strips with an exact travelling-salesman solver~\cite{paixao2020cvpr,paixao2018sib}. Three gaps matter for practical use. No published work covers Cyrillic. No published system reports per-join confidence validated on held-out real shreds, which decides whether a reconstruction can be used as evidence and how much a person must check. And most evaluations solve one known page at a time with clean strips, while real recoveries face a heap of strips from many pages, some upside down, many blank, cut by a shredder whose condition is unknown.
 
 We contribute:
 \begin{enumerate}
-\item a corpus of \nPages{} real Serbian government pages from \nDocs{} documents and \nPublishers{} publishers, with a strip-shredding and scanning simulator that includes a damage model;
+\item a corpus of real Serbian government pages and a strip-shredding and scanning simulator whose shredder is drawn anew for every training page;
 \item evidence that an edge-embedding network trained \emph{only} on simulated Serbian shreds is on par with the state of the art on real English and Portuguese shreds;
-\item calibrated per-join probabilities, and the human review effort, under a margin ranking, needed for 99\% and 99.9\% join precision;
-\item an evaluation of join likelihood ratios with the tools of forensic evaluative reporting, which shows when they can be trusted and when they must be recalibrated;
-\item a written evaluation protocol, with its deviations disclosed, and an account of what does not work yet.
+\item per-join probabilities, their calibration on real single pages and on the blind heaps, and the human review effort needed for 99\% and 99.9\% join precision;
+\item an evaluation of join likelihood ratios with the tools of forensic evaluative reporting;
+\item a test blind to the documents, on \bPages{} unseen Serbian pages under nine simulated shredder settings, in heaps of thousands of strips, reported per setting, heap, script and publisher, with what still fails.
 \end{enumerate}
-The system also sorts mixed piles into pages, scales to piles of thousands of strips and uses the back of double-sided sheets; these parts are described in the Appendix.
+The system also detects how the paper was fed, scores piles of tens of thousands of strip ends, sorts strips into pages and uses the back of double-sided sheets; these parts are described in the Appendix.
 
 \section{Related Work}
 Early systems matched colour and pixel profiles across cuts and ordered strips greedily~\cite{marques2009}; combinatorial formulations followed~\cite{prandtstetter2008}. Paix\~ao et al.\ matched character shapes~\cite{paixao2018tifs}, then trained a CNN on windows straddling the cut~\cite{paixao2018sib} and an asymmetric metric-learning model whose per-edge embeddings make all-pairs scoring cheap~\cite{paixao2020cvpr}; mixed multi-page piles were handled by one global tour~\cite{paixao2020pr}. Ranca and Murray found edge-match probabilities reliable only for small puzzles~\cite{ranca2013}, and a human-in-the-loop framework recommends which parts of a solution a person should check~\cite{paixao2022prl}. Neither recalibrates or tests its scores on held-out real shreds. A recent pipeline reaches 94.8\% on D2 under a different metric~\cite{wu2026}. We found no work on Cyrillic, in English or in the regional literature.
@@ -50,61 +50,65 @@ Early systems matched colour and pixel profiles across cuts and ordered strips g
 The largest effort in practice is the virtual reassembly of the files the Stasi tore by hand in 1989, about 600 million fragments~\cite{nickolay2015}; it too reports no per-join confidence. Evaluative reporting in forensic science expresses findings as a likelihood ratio for stated propositions~\cite{enfsi2015,iso21043}, and LR systems are judged by the log-likelihood-ratio cost and Tippett plots~\cite{brummer2006,morrison2011}; we apply this framework to joins. Ordering strips is an asymmetric travelling-salesman problem~\cite{noon1993}, solved here with LKH~\cite{helsgaun2000}. Multimodal LLMs remain weak at reading shredded pages~\cite{shredbench2026}.
 
 \section{Data and Protocol}
-\textbf{Serbian corpus.} We collected text-layer PDFs published by the National Assembly, the Public Procurement Office, ministries, a state-owned enterprise and eight municipalities (Table~\ref{tab:corpus}). Pages with personal data about private individuals, scans without a text layer, tables, and pages that repeat another page's text were excluded. The split is by source document: \nTrainPages{} training pages and a frozen test set of \nTestPages{} pages from \nTestDocs{} other documents. Seven test pages are near-duplicate templates of training pages (without them accuracy is \srFourNoDup\% instead of \srFour\%), and every test publisher also appears in training.
+\textbf{Training corpus.} We collected text-layer PDFs published by the National Assembly, the Public Procurement Office, ministries, a state-owned enterprise and eight municipalities: \nTrainPages{} training pages (\nTrainCyr{} Cyrillic, \nTrainLat{} Latin). Pages with personal data about private individuals, scans without a text layer, and pages that repeat another page's text were excluded. Development piles for the pile stages (calibration, re-scoring, solver settings) use 193 pages of other, held-out documents.
+
+\textbf{Blind test corpus.} After the system was frozen we collected a new corpus under the same page rules (Table~\ref{tab:corpus}): \bPages{} pages, at most two per document, from \bDocs{} documents of the National Assembly, the City of Ni\v{s}, the City of Kragujevac and the Energy Agency, split about evenly between the two scripts. A document was dropped if its address or file checksum, and a page if its text, occurred in any earlier corpus.
 
 \begin{table}[t]
 \centering
-\caption{Serbian corpus. Split by source document; the test set is frozen.}
+\caption{The blind test corpus: unseen documents, collected after the system was frozen.}
 \label{tab:corpus}
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Split & Pages & Cyrillic & Latin \\
+Publisher & Documents & Pages & Cyrillic & Latin \\
 \midrule
-Train & \nTrainPages & \nTrainCyr & \nTrainLat \\
-Test & \nTestPages & \nTestCyr & \nTestLat \\
+National Assembly & 387 & 686 & 246 & 440 \\
+City of Ni\v{s} & 62 & 115 & 115 & 0 \\
+City of Kragujevac & 26 & 48 & 44 & 4 \\
+Energy Agency & 25 & 46 & 37 & 9 \\
 \midrule
-All (\nDocs{} documents, \nPublishers{} publishers) & \nPages & & \\
+All & \bDocs & \bPages & 442 & 453 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Simulation.} Pages are rendered at 300\,dpi and cut into vertical strips of 4--6\,mm. The simulator models what real strips show (torn fibres along the cut, ink loss, curl, ragged ends) and scanning (skew, lighting, blur, noise, compression). A damage mode adds missing, torn, folded and wrinkled strips, stamps, signatures, stains and junk pieces. Examples are in the Appendix (Section~K).
+\textbf{Simulation.} Pages are rendered at 300\,dpi and cut into vertical strips of 4\,mm. The simulator models what real strips show (torn fibres along the cut, ink loss, curl, ragged ends) and scanning (skew, lighting, blur, noise, compression) with 30 parameters. For training, every page draws its own shredder: each parameter is a central setting times a factor drawn log-uniformly in $[\tfrac12, 2]$. The central setting's tear line was tuned to the cuts of real strips from D2 and D3, so D2 is not independent of the simulator. Examples are in the Appendix (Section~J).
 
-\textbf{Real benchmarks.} D1 (S-MARQUES, 60 Portuguese pages, 1{,}370 strips), D2 (S-ISRI-OCR, 20 English pages, 505 strips) and D3 (S-CDIP, 100 scanned business pages, 2{,}292 strips) are real mechanically shredded documents scanned at 300\,dpi~\cite{paixao2020pr}.
+\textbf{Blind test.} Every page of the blind corpus was shredded in simulation under each of nine settings, or shredder profiles (Appendix, Section~F): the central setting (\texttt{tuned}), every parameter halved (\texttt{low}) or doubled (\texttt{high}), and six random shredders (\texttt{n1}--\texttt{n3}, \texttt{m0}--\texttt{m2}). The six random ones are the profiles of our development piles, on which the heap stages were fitted; only \texttt{low} and \texttt{high} were never used for fitting, and all nine lie inside the training range. The test is therefore blind to the documents, not to the shredders. Half the strips are turned upside down and blank strips are kept. Each setting's strips were dealt by document into four \emph{heaps} of \bStripsLo--\bStripsHi{} strips, renamed at random and written in random order, with the answer keys stored apart. The frozen pipeline ran once per heap, deciding on its own how the paper was fed. Nothing was chosen or tuned on these heaps; analyses beyond the written design (intervals over heaps, the split by blank edges, the heap-1 study) are reported as such (Appendix, Section~A).
 
-\textbf{Protocol.} Roles were fixed in a written protocol before the final measurements: D3 is the real development set, used for calibration, the temperature and the thresholds; D1 and D2 are held-out tests; Serbian results come from the frozen test pages. Checkpoints were chosen on synthetic validation pages only. The protocol was not followed strictly in three respects; the most important is that the review rule was amended after every candidate rule had been evaluated on every set, held-out ones included. All three are listed in the Appendix (Section~A).
+\textbf{Real benchmarks.} D1 (S-MARQUES, 60 Portuguese pages, 1{,}370 strips), D2 (S-ISRI-OCR, 20 English pages, 505 strips) and D3 (S-CDIP, 100 scanned business pages, 2{,}292 strips) are real mechanically shredded documents scanned at 300\,dpi~\cite{paixao2020pr}. D3 is the development set, used for calibration and thresholds; D1 and D2 are held out from fitting, though D2 informed the simulator's central setting and earlier edge models were scored on both during development. D1 is the only real set that played no part in building the system. Deviations from the written protocol are listed in the Appendix (Section~A).
 
-\textbf{Metrics.} Single-page accuracy follows the published protocol: each page is solved alone and the share of correct adjacencies is averaged over pages. Compatibility top-1 is the share of strips whose best-scoring right neighbour is the true one, before any solver. Calibration is measured by expected calibration error (ECE), review effort by the share of joins a person must check to reach a target join precision, and likelihood ratios by the log-likelihood-ratio cost $C_{\mathrm{llr}}$.
+\textbf{Metrics.} Single-page accuracy follows the published protocol: each page is solved alone and the share of correct adjacencies is averaged over pages. In a heap, \emph{join precision} is the share of the joins the system makes that are true, and \emph{found} the share of true joins it makes. A join is counted correct when the two strips are true neighbours; also requiring the right direction and orientation changes precision by at most \bStrictGap{} points. An edge is \emph{blank} when the answer key finds no text along it. Review effort is the share of joins a person must check, least confident first, to reach a target join precision, assuming the person never errs; in a heap it is computed per heap, the unit a person reviews. Calibration is measured by expected calibration error (ECE, the mean gap between stated probability and observed precision over 15 bins), likelihood ratios by the log-likelihood-ratio cost $C_{\mathrm{llr}}$. Intervals on the blind test resample heaps and then documents within them, since joins of one heap or document are not independent; they hold the nine settings fixed.
 
 \section{Method}
 \textbf{Edge embeddings.} Two small CNNs (EdgeNet) map a band 24\,px wide along the right edge of strip $i$ and the left edge of strip $j$ to sequences of 64-dimensional embeddings $b_i[p]$ and $t_j[p]$, one every 4\,px along the strip. The compatibility allows a vertical offset $s$ and a small piecewise slack for stretch:
 \begin{equation}
 S_{ij} = \max_{|s| \le s_{\max}} \sum_{g} \max_{|\delta| \le \sigma} \sum_{p \in g} \langle b_i[p],\, t_j[p+s+\delta] \rangle ,
 \end{equation}
-over segments $g$ of 128 positions ($s_{\max}$ = 160\,px, $\sigma$ = 16\,px). Each strip is embedded once, so all pairs cost matrix products. Training is self-supervised: true neighbours in simulated shreds are positives and every other pairing in the batch is a negative under a symmetric InfoNCE loss~\cite{oord2018}; it takes 56 minutes on one laptop.
+over segments $g$ of 128 positions ($s_{\max}$ = 160\,px, $\sigma$ = 16\,px). Each strip is embedded once, so all pairs cost matrix products. Training is self-supervised: true neighbours in simulated shreds are positives and every other pairing in the batch is a negative, and the network learns to score the true neighbour above all of them (a symmetric InfoNCE loss~\cite{oord2018}).
 
-\textbf{Calibration.} A logistic model, fitted on synthetic validation pages together with D3, turns scores into a log-likelihood ratio $\lambda_{ij}$ for ``$j$ directly follows $i$''; adding the prior for a pile of $m$ strips gives the log-odds $L_{ij} = \lambda_{ij} + \log\tfrac{\pi}{1-\pi}$, $\pi = 1/(m-1)$.
+\textbf{Calibration.} A logistic model turns scores into a log-likelihood ratio $\lambda_{ij}$ for ``$j$ directly follows $i$''; adding the prior for a pile of $m$ strips gives the log-odds $L_{ij} = \lambda_{ij} + \log\tfrac{\pi}{1-\pi}$, $\pi = 1/(m-1)$. For heaps, a linear map in $L_{ij}$ and $\log(m-1)$, fitted on the development piles, corrects for pile size.
 
-\textbf{Ordering.} A page or a mixed pile is ordered by an asymmetric TSP path that maximises $\sum L_{ij}$ over consecutive strips. When strips may be upside down, each strip becomes a cluster of two views and the problem a generalised TSP.
+\textbf{Ordering.} A page or a heap is ordered by an asymmetric TSP path that maximises $\sum L_{ij}$ over consecutive strips. When strips may be upside down, each strip enters in both orientations (two \emph{views}) and the solver picks one of them (a generalised TSP).
 
-\textbf{Posterior joins and review.} We sample orders of each page by Metropolis moves on the energy $-\sum L_{ij}/T$ and report for each join its posterior probability; $T$ is chosen on D3. The review queue orders joins by the margin of their score over the best alternative, smallest first.
+\textbf{Heaps.} A heap of 10{,}000 strips has $4\times10^8$ ordered pairs of views. A feed detector first decides whether the paper went into the shredder normally or sideways, which changes how the cuts cross the text, and routes the strips to the matching edge model. EdgeNet then shortlists 48 candidates per strip end from pooled embeddings and scores those exactly; a correlation of the cut contours adds 16 candidates and its own evidence; a gradient-boosted re-scorer combines both at full resolution; the solver orders the heap; and each join's probability comes from its margin over the alternatives, calibrated on development piles. Details are in the Appendix (Section~B).
 
-\textbf{Other components.} Four further parts are described in the Appendix (Section~B): two-stage scoring for piles of thousands of strips, double-sided reconstruction, grouping strips into pages by text-line fingerprints, and re-scoring uncertain joins with a language model.
+\textbf{Posterior joins and review.} For single pages we sample many orders by random swaps of strips, keeping better orders more often (Metropolis sampling of $-\sum L_{ij}/T$), and report each join's posterior probability; the temperature $T$ is chosen on D3. The heap pipeline instead reports, for each join it makes, a posterior probability that the join is correct. Neither is a likelihood ratio; the likelihood ratios of the single-page scorer are evaluated below. The review queue orders joins by the margin of their score over the best alternative, smallest first.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth,height=0.4\textheight,keepaspectratio]{appendix_recon.pdf}
-\caption{Reassembled pages. Seam marks: green correct, red wrong; triangles: the joins the system is least sure of. (a) inked strips of a Serbian test page (a law), shuffled; (b) reassembled; (c) the same page from the harder set, blank strips kept and orientation unknown; (d) a real D2 page and (e) a real D1 page; (f) close-up of (b) at scan resolution. For display only, strips are straightened and aligned in height.}
+\caption{Reassembled pages. Seam marks: green correct, red wrong; triangles: the joins the system is least sure of. (a) inked strips of a simulated Serbian page (a law), shuffled; (b) reassembled; (c) the same page with blank strips kept and orientation unknown; (d) a real D2 page and (e) a real D1 page; (f) close-up of (b) at scan resolution. For display only, strips are straightened and aligned in height.}
 \label{fig:recon}
 \end{figure*}
 
 \section{Results}
-\textbf{Comparison with the state of the art.} Table~\ref{tab:sota} uses the published single-page protocol. Trained only on simulated Serbian shreds, the model reaches \dOne\% on D1 and \dTwo\% on D2, against the best published 96.8\% and 95.4\%. In paired per-page comparisons the difference is not significant on D1 and borderline in our favour on D2 (\hhPubOne{} and \hhPubTwo{} points; intervals and test power in the Appendix, Section~D). Being on par, not an improvement, is the claim, in another language and script. The released CVPR~2020 model, re-run on the simulated Serbian test pages, reaches \hhReSr\%, against \hhOursSr\% for ours. The result does not depend on a favourable training run: across three seeds the means are \dOneSeeds{} and \dTwoSeeds. On simulated Serbian test shreds accuracy is \srFour\% (4\,mm) and \srFive\% (5.8\,mm). Fig.~\ref{fig:recon} shows examples.
+\textbf{Comparison with the state of the art.} Table~\ref{tab:sota} uses the published single-page protocol. Trained only on simulated Serbian shreds, the model reaches \finOne\% on D1 and \finTwo\% on D2, against the best published 96.8\% and 95.4\%; \finPerfOne\% and \finPerfTwo\% of the pages come out perfect. Paired page by page against the best published result, the difference is \pairPubOne{} points on D1 (95\% interval \pairPubOneCI) and \pairPubTwo{} on D2 (\pairPubTwoCI). Against the released CVPR~2020 model re-run under our protocol, which on D2 itself scores 1.9 points above its published figure, the D2 difference is \pairReTwo{} (\pairReTwoCI). The claim is therefore parity, in another language and script. The result does not depend on a favourable training run: across three seeds the means are \finOneSeeds{} and \finTwoSeeds. On the development set D3 the model reaches \finThreeSeeds\%.
 
 \begin{table}[t]
 \centering
-\caption{Single-page accuracy on real shreds (\%). Re-run: the released CVPR~2020 model under our protocol. Seed 0: mean $\pm$ sd over pages. Three seeds: mean $\pm$ sd across seeds, with mirror test-time augmentation.}
+\caption{Single-page accuracy on real shreds (\%). Re-run: the released CVPR~2020 model under our protocol. Seed 0: mean $\pm$ sd over pages. Three seeds: mean $\pm$ sd across seeds. Ours: each strip is also scored mirrored and the two scores averaged (test-time augmentation).}
 \label{tab:sota}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lcc@{}}
@@ -117,24 +121,43 @@ Paix\~ao et al., CNN~\cite{paixao2018sib} & 96.8 & 94.8 \\
 Paix\~ao et al., metric learning~\cite{paixao2020cvpr} & 93.1 & 95.4 \\
 Paix\~ao et al., metric learning, re-run & \hhReOne & \hhReTwo \\
 \midrule
-Ours, seed 0 (simulated Serbian only) & \dOne{} $\pm$ \dOneSd & \dTwo{} $\pm$ \dTwoSd \\
-Ours, 3 seeds & \dOneSeeds & \dTwoSeeds \\
+Ours, seed 0 (simulated Serbian only) & \finOne{} $\pm$ \finOneSd & \finTwo{} $\pm$ \finTwoSd \\
+Ours, 3 seeds & \finOneSeeds & \finTwoSeeds \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Calibration and review.} With $T{=}0.5$ chosen on D3, posterior join probabilities are calibrated on the held-out sets (Fig.~\ref{fig:rel}, Table~\ref{tab:review}): when the system says 90\%, about 90\% of such joins are correct. On simulated Serbian shreds ECE is \eceSrFour\% (4\,mm) and \eceSrFive\% (5.8\,mm). A person reaches 99.9\% join precision after checking \revTripleOne\% of joins on D1, \revTripleTwo\% on D2 and \revTripleSr\% on the Serbian set, and 99\% after \revNineTwo--\revNineOne\%. At these set sizes the 99.9\% target leaves only one or two wrong joins unchecked, so these shares are approximate; the last column of the table gives the effort to find every error. The comparison of review rules and fixed review budgets is in the Appendix (Section~E).
+\textbf{Blind test on unseen Serbian documents.} Table~\ref{tab:blind} gives the results per setting. Over all nine settings, \bPrec\% of the joins made are correct (\bPrecTwoLo--\bPrecTwoHi) and \bFound\% of the true joins are found (\bFoundTwoLo--\bFoundTwoHi); per setting, precision runs from \bSetPrecLo\% (\texttt{high}) to \bSetPrecHi\% (\texttt{n2}). Over the six random profiles it averages \bRandPrec\% (\bRandPrecLo--\bRandPrecHi, resampling profiles). The errors sit at blank edges: joins between two inked edges are \bInkPrec\% correct, \bInkPrecLo--\bInkPrecHi\% in every setting but \texttt{high} (\bHighInkPrec\%), while joins with a blank edge are \bBlankPrec\% correct. The settings differ in which parameters they push (Appendix, Section~F): \texttt{m0} (\bMZeroPrec\%) combines a weak shared tear line with degraded fibres, ink and scan, \texttt{high} doubles every parameter (\bHighPrec\%), and \texttt{low}, whose smooth cuts match each other less distinctively, finds fewer joins than \texttt{tuned} (\bLowFound\% against \bTunedFound\%). Heaps of one setting differ by up to ten points (Appendix, Section~G). Within the National Assembly's documents, where both scripts are common, Cyrillic pages reach \bNaCyr\% (\bNaCyrLo--\bNaCyrHi) and Latin pages \bNaLat\% (\bNaLatLo--\bNaLatHi); the four publishers are within a few points of each other in most settings (Appendix, Section~G). Only \bDupPages{} of the \bPages{} pages are near-duplicates of an earlier page, and leaving their documents out changes precision by less than 0.1 point. The feed detector processed every heap as normal feed, which all were; since no heap was fed sideways, this tests one class only.
+
+\begin{table*}[t]
+\centering
+\caption{Blind test, per setting (four heaps each). Prec.: join precision (\%), with a 95\% interval resampling heaps, then documents. Found: true joins recovered (\%). Inked, Blank: precision of joins between two inked edges and of joins with a blank edge (\%). ECE: expected calibration error of the join probabilities (\%). Review: share of a heap's joins (\%) to check, least confident first, for 99\% precision; median of the four heaps (range).}
+\label{tab:blind}
+\setlength{\tabcolsep}{3pt}
+\input{fresh_main_en}
+\end{table*}
+
+\textbf{Calibration and review in the heaps.} The join probabilities of the heap pipeline are calibrated in six settings of nine (ECE \bEceLo--\bEceHi\%), less so in \texttt{m0} (\bMZeroEce\%) and \texttt{high} (\bHighEce\%; Fig.~\ref{fig:heaprel}). The miscalibration is at blank edges: over all heaps, ECE is \bInkEce\% for joins between inked edges and \bBlankEce\% for joins with a blank edge, and \bWrongNinetyNine\% of all wrong joins are given a probability of 0.99 or more. A blank edge carries no evidence against another blank edge, yet a join between them can look sure when no alternative scores better. Reviewing one heap least confident first, a person reaches 99\% precision after a median of \bRevHeapMed\% of its joins (\bRevHeapLo--\bRevHeapHi\% across the heaps of the six settings other than \texttt{low}, \texttt{m0} and \texttt{high}; Table~\ref{tab:blind}). 99.9\% is out of reach in \texttt{low}, \texttt{high} and \texttt{m0}, where more than one join in a thousand is wrong among the most confident. These shares are computed with the answer key and assume a reviewer who never errs; they also cover only the joins made, not the true joins missed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{heap_reliability.pdf}
+\caption{Reliability of the heap join probabilities on the 36 blind heaps: observed precision against stated probability, for joins between two inked edges and joins with a blank edge. Points: 15 equal-width bins with at least 50 joins; the diagonal is perfect calibration.}
+\label{fig:heaprel}
+\end{figure}
+
+\textbf{Calibration on real single pages.} The single-page results in this paragraph, Table~\ref{tab:review}, Fig.~\ref{fig:rel}, Table~\ref{tab:forensic} and Fig.~\ref{fig:tippett} were measured with an earlier training of the same network on one fixed shredder setting, not with the final model of Table~\ref{tab:sota}. With $T{=}0.5$ chosen on D3, its posterior join probabilities are calibrated on the held-out sets: when it says 90\%, about 90\% of such joins are correct. A person reaches 99.9\% join precision after checking \revTripleOne\% of joins on D1 and \revTripleTwo\% on D2; at these set sizes the 99.9\% target leaves one wrong join or none unchecked, so these shares are approximate.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.66\columnwidth]{reliability.pdf}
-\caption{Reliability of posterior join probabilities on the held-out benchmarks (temperature fitted on D3).}
+\caption{Reliability of posterior join probabilities on the held-out benchmarks, single pages (temperature fitted on D3; earlier model, one fixed shredder setting). Each point: joins grouped by stated probability against the share correct; the diagonal is perfect calibration.}
 \label{fig:rel}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Calibration and review effort. Join acc.: correct joins pooled over pages (\%). Review: share of joins (\%) a person must check, smallest margin first, to reach the stated join precision.}
+\caption{Calibration and review effort on real shreds, single pages, earlier model trained on one fixed shredder setting (its accuracies differ from Table~\ref{tab:sota}). Join acc.: correct joins pooled over pages (\%). Review: share of joins (\%) a person must check, smallest margin first, to reach the stated join precision.}
 \label{tab:review}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -143,17 +166,16 @@ Set & Join acc. & ECE & 99\% & 99.9\% & 100\% \\
 \midrule
 D1 (test) & 97.6 & \eceOne & \revNineOne & \revTripleOne & \revAllOne \\
 D2 (test) & 96.7 & \eceTwo & \phantom{0}\revNineTwo & \revTripleTwo & \revAllTwo \\
-SR 4\,mm (test) & 93.1 & \eceSrFour & \revNineSr & \revTripleSr & \revAllSr \\
 D3 (dev) & 91.7 & 3.2 & 32.3 & 92.8 & 94.6 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Joins as forensic evidence.} A forensic report states a likelihood ratio for a pair of propositions~\cite{enfsi2015,iso21043}; for a candidate join they are H1 ``$j$ directly follows $i$'' and H2 ``it does not'', and the LR is $e^{\lambda_{ij}}$. We evaluate the LRs as such systems are evaluated~\cite{brummer2006,morrison2011}: by the log-likelihood-ratio cost $C_{\mathrm{llr}}$ (0 bits perfect, 1 bit no better than LR $=1$), its minimum after the best monotone recalibration ($C_{\mathrm{llr}}^{\min}$, which measures discrimination alone), and Tippett plots (Table~\ref{tab:forensic}, Fig.~\ref{fig:tippett}). Against every other strip of the pile the LRs are informative: $C_{\mathrm{llr}}$ is \fCllrOne{} on D1, \fCllrTwo{} on D2 and \fCllrSr{} on the Serbian set. The proposition matters, though. When H2 is restricted to other strips of the same page, the question an examiner faces once a page is assembled, the same LRs overstate: \fPageMisOne\% (D1) and \fPageMisTwo\% (D2) of same-page false pairs get LR $>1$. A linear recalibration for that proposition, fitted on D3 only, transfers to D1 and D2 ($C_{\mathrm{llr}}$ \fRecOne{} and \fRecTwo), but not to Serbian shreds, where it pushes many true joins below LR $=1$ (\fSrHOneRaw\% to \fRecMisHSr\%), the blank and sparse cuts. The lesson is the forensic one: an LR is calibrated for a stated proposition and population, and must be recalibrated when either changes.
+\textbf{Joins as forensic evidence.} A forensic report states a likelihood ratio for a pair of propositions~\cite{enfsi2015,iso21043}; for a candidate join they are H1 ``$j$ directly follows $i$'' and H2 ``it does not'', and the LR is $e^{\lambda_{ij}}$. We evaluate the LRs as such systems are evaluated~\cite{brummer2006,morrison2011}: by the log-likelihood-ratio cost $C_{\mathrm{llr}}$ (0 bits perfect, 1 bit no better than LR $=1$), its minimum after the best monotone recalibration ($C_{\mathrm{llr}}^{\min}$, which measures discrimination alone), and Tippett plots (Table~\ref{tab:forensic}, Fig.~\ref{fig:tippett}). These are the LRs of the single-page scorer of the earlier model; the heap pipeline's outputs are posterior probabilities and are not evaluated as LRs. Against every other strip of the pile the LRs are informative: $C_{\mathrm{llr}}$ is \fCllrOne{} on D1 and \fCllrTwo{} on D2, though on D2 most of it is calibration loss ($C_{\mathrm{llr}}^{\min}$ \fCllrTwoMin). The proposition matters, though. When H2 is restricted to other strips of the same page, the question an examiner faces once a page is assembled, the same LRs overstate: \fPageMisOne\% (D1) and \fPageMisTwo\% (D2) of same-page false pairs get LR $>1$. A linear recalibration for that proposition, fitted on D3 only, transfers to D1 and D2 ($C_{\mathrm{llr}}$ \fRecOne{} and \fRecTwo). The lesson is the forensic one: an LR is calibrated for a stated proposition and population, and must be recalibrated when either changes.
 
 \begin{table}[t]
 \centering
-\caption{Joins as forensic evidence: $C_{\mathrm{llr}}$ (bits) of the join LRs, and $C_{\mathrm{llr}}^{\min}$ after the best monotone recalibration. Pile: H2 is every other strip; same page: H2 is another strip of the same page, with the D3-fitted recalibration.}
+\caption{Joins as forensic evidence, single pages, earlier model: $C_{\mathrm{llr}}$ (bits) of the join LRs, and $C_{\mathrm{llr}}^{\min}$ after the best monotone recalibration. Pile: H2 is every other strip; same page: H2 is another strip of the same page, with the D3-fitted recalibration.}
 \label{tab:forensic}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -163,7 +185,6 @@ Set & $C_{\mathrm{llr}}$ & min & $C_{\mathrm{llr}}$ & min \\
 \midrule
 D1 (test) & \fCllrOne & \fCllrOneMin & \fRecOne & \fRecMinOne \\
 D2 (test) & \fCllrTwo & \fCllrTwoMin & \fRecTwo & \fRecMinTwo \\
-SR 4\,mm & \fCllrSr & \fCllrSrMin & \fRecSr & \fRecMinSr \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -171,37 +192,26 @@ SR 4\,mm & \fCllrSr & \fCllrSrMin & \fRecSr & \fRecMinSr \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{tippett.pdf}
-\caption{Tippett plots of join LRs for the same-page proposition (D3-fitted recalibration): share of true joins (H1, solid) and of false same-page pairs (H2, dashed) with LR at least $x$.}
+\caption{Tippett plots of join LRs for the same-page proposition (D3-fitted recalibration; earlier model): share of true joins (H1, solid) and of false same-page pairs (H2, dashed) with LR at least $x$.}
 \label{fig:tippett}
 \end{figure}
 
-\textbf{Operating range.} Fig.~\ref{fig:usability} varies one condition at a time on the Serbian test material, with no retuning (4\,mm baseline \uBase\%). Accuracy holds from 8\,pt text upward (\uFontEight\% at 8\,pt, at least \uFontHi\% from 9\,pt; \uFontSeven\% at 7\,pt) and from 3\,mm strips upward (\uWidthThree\% at 3\,mm, \uWidthEight\% at 8\,mm), and collapses at 2\,mm (\uWidthTwo\%), where an edge cuts too little of each letter. JPEG quality down to 15 changes accuracy by less than one point. Re-saving the pieces once as JPEG costs about three points (\uResaved\%), and lowering the resolution to 100\,dpi costs nothing further (\uDpiLo\%).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{usability.pdf}
-\caption{Single-page accuracy as one condition varies, others at the Serbian 4\,mm settings. Font size: 10 pages of test text per size in Times New Roman; strip width: the \nTestPages{} test pages; resolution and JPEG quality: their 4\,mm pieces degraded after scanning. The 2\,mm point (\uWidthTwo\%) lies below the axis and is marked $\blacktriangledown$.}
-\label{fig:usability}
-\end{figure}
-
-\textbf{What does not work yet.} A second, harder Serbian test set was simulated with physical settings away from the training centre, blank margin strips kept, and half of the strips upside down. Compatibility top-1 falls from \cenTop\% to \offTop\%, mostly because of the blank strips, which carry no evidence. Between inked strips the shift in strip appearance costs \offTopInkGap{} points of top-1 and \offGivenInkGap{} of single-page accuracy, and unknown orientation is cheap (\offUnknown\% single-page accuracy, against \offGiven\% with orientation given). On this set the probabilities are no longer calibrated (ECE \offEce\%), so 99.9\% precision needs \offRevTriple\% review. On a damaged version, \dmgNb\% of joins are correct; folded (\dmgFold\%) and torn strips (\dmgTorn\%) and joins across a missing strip (\dmgMissing\%) remain largely unsolved. Details are in the Appendix (Section~F).
-
-\textbf{Everything else, briefly.} The system sorts a mixed pile into pages by itself, raising agreement with the true page split (ARI) from \ariSrFrom{} to \ariSrTo{} on the Serbian set (Appendix, Section~H). A pile of \pileStrips{} strips from \pileDocs{} documents is solved in \pileMinutes{} minutes on a laptop, and the joins it makes are \pilePrec\% correct (Section~I). In simulated duplex printing, scoring the backs with the same model raises single-page accuracy on whole test documents from \dxFront\% to \dxBoth\% (Section~G). Re-scoring joins with a language model helps only on the development set D3 and changes neither held-out set significantly (Section~J).
+\textbf{What does not work yet.} Three weaknesses show in the blind test. First, harsh shredders: with every parameter doubled, one join in five is wrong, and even joins between inked edges fall to \bHighInkPrec\%. Second, blank strips: \bBlankShare\% of the joins made have a blank edge, they carry no evidence, and the system joins them with too much confidence, which keeps 99.9\% precision out of reach on some settings. Third, mixed strip lengths: heap~1 of every setting holds one very large sheet (about $1.2\times1.1$\,m) cut into about 300 strips four times the usual length, and that heap has the lowest precision in \bHeapOneLowPrec{} settings of nine and the lowest share found in \bHeapOneLowFound. \HeapOneControls{} Torn, folded and missing strips were not part of this test.
 
 \section{Discussion}
-For evidentiary use the output of the system is not a page but a page plus a ranked list of joins to confirm, each with a likelihood ratio for a stated proposition. Three findings shape that use. First, calibration transfers across real benchmarks but failed on a simulated set that changes the shredder settings, the orientation and the blank strips at once, so it must be refitted on reference shreds from the same shredder and scanner as the case material. Second, a fixed per-page review budget is not enough: some wrong joins are confident, so review must follow a ranking over the whole pile. The review shares we report were measured against the ground truth; how far to review without it is not yet validated. Third, the remaining errors are concentrated where strips carry little evidence: blank margins, sparse text, and damage that hides edges. More evidence per join, such as the back of a double-sided sheet, helps more than a better model of the same evidence.
+For evidentiary use the output of the system is not a page but a page plus a ranked list of joins to confirm, each with a probability. The blind test shapes that use in three ways. First, on simulated shreds of unseen documents, joins between inked edges are about 98--99\% correct with calibrated probabilities in all but the harshest setting, in either script; the overall error rate is set by blank strips and by the shredder. These are rates on simulated shreds and are not validated error rates for a physical shredder. Second, the review ranking needs to know what a join rests on: confident joins between blank strips are the errors a margin ranking hides, so joins with a blank edge should be reviewed first, carry their own calibration, or be reported with a likelihood ratio of one. Third, accuracy depends on the shredder and varies between heaps of one setting: calibration and review shares should be refitted on reference shreds from the case's shredder and scanner, and a heap that mixes very different strips needs those strips handled apart.
 
 \section{Limitations}
-All Serbian shreds are simulated, and measuring realism is itself hard: feature classifiers separate even the two \emph{real} benchmarks D2 and D3 perfectly, from scanner differences. The Serbian test set is small (\nTestPages{} pages, \nTestLat{} in Latin script) and shares publishers with training. The test sets were evaluated repeatedly during development, and unknown orientation is evaluated only on simulated shreds. The duplex results are simulated. D2 and D3 come from one shredder model. Cross-cut and micro-cut shredders, burned or pulped paper are outside the scope of this work.
+All Serbian shreds are simulated, by the simulator the model was trained on: the blind test changes the documents, not the simulator, so it measures generalisation to new documents within the simulator's range, not to a physical shredder. Six of its nine shredder profiles are those of the development piles on which the heap stages were fitted. The single-page calibration, review and likelihood-ratio results on D1--D3 come from an earlier training of the network; they were not re-measured with the final model. D2 informed the simulator's central setting, and both D1 and D2 were scored during development. The blind test's four publishers are fewer than in training, the National Assembly supplies three quarters of its pages, and nearly all its Latin pages. Analyses beyond the written design are reported as such, and two memory fixes were made to the code while the heaps ran (Appendix, Section~A). D2 and D3 come from one shredder model. Torn, folded and missing strips, cross-cut and micro-cut shredders, burned or pulped paper are outside the scope of this work.
 
 \section{Ethics and Dual Use}
-The system can reconstruct anyone's shredded paper. Pages with personal data about private individuals were excluded from the corpus. We recommend that any reconstruction used as evidence keep, for each join, its likelihood ratio for stated propositions together with the calibration data used, human review of the joins in the system's ranking, and a documented chain of custody for the physical strips, and that reconstruction of material obtained unlawfully not be attempted.
+The system can reconstruct anyone's shredded paper, and strip-cut shredding, the lowest security levels of DIN 66399, should not be relied on for confidential material. Pages with personal data about private individuals were excluded from both corpora; reconstructed material may still hold personal data of third parties and falls under data-protection law. We recommend that any reconstruction used as evidence: report, for each join relied on, a likelihood ratio for stated propositions with the calibration data used, not only a posterior probability; disclose the known failure modes (blank strips, harsh shredders, mixed strip lengths) and the validation behind every figure; have every join relied on confirmed by an examiner who sees the strips, independently of the system's confidence; and keep a documented chain of custody for the physical strips. Reconstruction of material obtained unlawfully should not be attempted. Code and weights are shared for research; we do not release a ready-made tool for casework.
 
 \section{Reproducibility}
-The evaluation protocol, including its amendment, is part of the repository and dates from before the final measurements. Numbers in the text are read from result files, and figures are generated by scripts from those files. Everything ran on one Apple M5 Pro laptop (48\,GB). The corpus is distributed as a list of public URLs with page numbers and checksums.
+The evaluation protocol and the blind-test design were written before the respective measurements, and the models were frozen, with checksums, before the blind corpus was collected; analyses added afterwards are listed in the Appendix (Section~A). Numbers in the text are read from result files, and figures and tables are generated by scripts from those files. Everything ran on one Apple M5 Pro laptop (48\,GB); a heap of 12{,}000 strips takes 15--27 minutes. The corpora are distributed as lists of public URLs with page numbers and checksums.
 
 \section{Conclusion}
-A compact edge-embedding model trained only on simulated Serbian shreds is on par with the state of the art on real shredded documents in other languages and scripts. It gives every join a calibrated probability, and a margin ranking lets a person reach 99.9\% join precision after checking \revTripleSr--\revTripleOne\% of joins. The next steps are physical shreds of Serbian documents, a procedure for calibrating on reference shreds from the case's shredder, a tool for human review of joins, and better placement of torn strips.
+A compact edge-embedding model trained only on simulated Serbian shreds is on par with the state of the art on real shredded documents in other languages and scripts. On a test blind to the documents, \bPages{} unseen Serbian pages shredded in simulation under nine shredder settings into heaps of over ten thousand strips, it makes \bPrec\% correct joins and finds \bFound\% of the true ones, from \bSetPrecLo\% to \bSetPrecHi\% by setting, in Cyrillic and Latin alike; joins between inked edges are \bInkPrec\% correct with calibrated probabilities, joins with a blank edge only \bBlankPrec\%. The next steps are physical shreds of Serbian documents, a calibration and review order that treat blank strips apart, likelihood ratios for the heap pipeline, robustness to heaps of mixed strip lengths, and a tool for human review of joins.
 
 \section*{Use of AI Tools}
 Some code, experiments or drafts of this paper were produced with the assistance of an AI coding assistant (Claude, Anthropic). The author reviewed the methods, results and text and takes responsibility for them.

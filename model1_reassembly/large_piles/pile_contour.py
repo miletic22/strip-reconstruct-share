@@ -16,6 +16,7 @@ val = edge log-odds (for pairs outside the edge shortlist: the row's lowest shor
 log-odds, an upper bound) + contour llr; same format as strip.scale (idx, val descending)."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -110,19 +111,59 @@ def fit_train2(k: int) -> dict:
     return {**cal, "train2_top1_pooled": top1}
 
 
+def fit_sets(sets: list[Path], k: int, cache_dir: Path, n_neg: int = 300_000) -> dict:
+    """The logistic fitted as it is applied: views with flips (two per strip, each strip's own
+    turned view excluded as a candidate), pooled over several sets (one per pile-sized heap,
+    e.g. training cases of several shredder profiles merged). Negatives are weighted per set so
+    that they stand for all m - 2 non-successors of a view in that set."""
+    Xs, ys, ws, top1 = [], [], [], {}
+    rng = np.random.default_rng(0)
+    for ds in sets:
+        f = views(extract_features(ds, cache_file(cache_dir, ds)), True)
+        ids = [str(x) for x in f["ids"][::2]]
+        m = len(f["ids"])
+        I, J = positives(GroundTruth.load(ds / "ground_truth.json"), ids, True)
+        B, T = pooled(f["bottom"]), pooled(f["top"])
+        st = scan(B, T, k, True)
+        ni, nj = rng.integers(m, size=n_neg), rng.integers(m, size=n_neg)
+        keep = (ni != nj) & (ni != (nj ^ 1))
+        pi_, pj = np.concatenate([I, ni[keep]]), np.concatenate([J, nj[keep]])
+        y = np.concatenate([np.ones(len(I)), np.zeros(keep.sum())])
+        Xs.append(pair_feats(corr_pairs(B, T, pi_, pj), pi_, pj, *st))
+        ys.append(y)
+        ws.append(np.where(y == 1, 1.0, (m - 2) * len(I) / keep.sum() / m))
+        top1[str(ds)] = round(float(np.mean(st[1][I, 0] == J)), 4)
+        print(f"{ds}: {m} views, {len(I)} true joins, pooled top-1 {top1[str(ds)]}", flush=True)
+    cal = fit_logistic(np.concatenate(Xs), np.concatenate(ys), np.concatenate(ws))
+    return {**cal, "flips": True, "sets": [str(d) for d in sets], "top1_pooled": top1}
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["fit"]:
+        ap = argparse.ArgumentParser(description="pile_contour.py fit <out_cal.json> <set> [<set> ...]")
+        ap.add_argument("cmd")
+        ap.add_argument("out", type=Path)
+        ap.add_argument("sets", type=Path, nargs="+")
+        ap.add_argument("--k", type=int, default=16)
+        ap.add_argument("--cache-dir", type=Path, required=True)
+        a = ap.parse_args()
+        assert not a.out.exists(), f"{a.out} exists"
+        a.out.write_text(json.dumps(fit_sets(a.sets, a.k, a.cache_dir), indent=1))
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("dataset", type=Path)
     ap.add_argument("edge", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--k", type=int, default=16)
     ap.add_argument("--cache-dir", type=Path, help="feature cache (default: <out folder>/cache)")
+    ap.add_argument("--cal", type=Path, default=Path("models/scale/pile_contour_cal.json"),
+                    help="contour calibration (default: the train2 fit without flips; written if missing)")
     a = ap.parse_args()
-    cal_path = Path("models/scale/pile_contour_cal.json")
-    if not cal_path.exists():
+    cal_path = a.cal
+    if not cal_path.exists() and cal_path == Path("models/scale/pile_contour_cal.json"):
         cal_path.write_text(json.dumps(fit_train2(a.k), indent=1))
     cal = json.loads(cal_path.read_text())
-    print("contour calibration (train2):", json.dumps({k: cal[k] for k in ("w", "train2_top1_pooled")}), flush=True)
+    print(f"contour calibration ({cal_path}):", json.dumps(cal["w"]), flush=True)
 
     z = dict(np.load(a.edge))
     models = json.loads(str(z["info"])).get("models", {}) if "info" in z else {}

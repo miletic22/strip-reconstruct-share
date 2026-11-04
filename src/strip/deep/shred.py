@@ -140,13 +140,17 @@ def _page_overlays(img: np.ndarray, rng: np.random.Generator, px_mm: float, d: d
 
 
 def shred_page_wide(page: np.ndarray, rng: np.random.Generator, spreads: tuple[float, ...] = (0.25, 0.8),
-                    damage_share: float = 0.4, damage: dict | None = None):
+                    damage_share: float = 0.4, damage: dict | None = None, base: S.Params | None = None,
+                    profile_r: float | None = None):
     """Like shred_page, with the wider parameter draw and optional damage.
 
+    With base and profile_r, each page is shredded with its own shredder profile around base
+    (shredder.draw_profile: every SPREAD_KEYS knob within x/÷ profile_r) instead of random_params.
     Returns [(k, piece RGB, ink, geom)], geom = {"pad": px of blank to put before
     band index 0, "insert": (band index, px) or None}, and the page's info dict."""
     d = damage or DAMAGE_TRAIN
-    p = random_params(rng)
+    prof = None if base is None else S.draw_profile(rng, profile_r)
+    p = random_params(rng) if base is None else S.apply_profile(base, prof, 0.0)
     s = float(rng.choice(spreads)) if spreads else 0.0
     if s > 0:
         p = S.spread(replace(p, param_spread=s), rng)
@@ -167,6 +171,8 @@ def shred_page_wide(page: np.ndarray, rng: np.random.Generator, spreads: tuple[f
     lines = [None] + [c.line for c in cuts] + [None]
     out = []
     counts = {"spread": s, "damaged": damaged, "fold": 0, "tear": 0, "wrinkle": 0, "crease": 0}
+    if prof is not None:
+        counts["profile"] = {k: round(v, 4) for k, v in prof.items()}
     for k in range(len(cuts) + 1):
         srgb, a, x0, _ = S.strip_rgba(img, lines[k], lines[k + 1], p, rng)
         if (a > 0.5).sum(axis=1).mean() < 0.8 * p.dpi / MM_PER_INCH:

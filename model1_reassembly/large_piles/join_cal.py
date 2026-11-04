@@ -2,6 +2,8 @@
 
   join_cal.py fit <pile> <solution.json> <out_cal.json>
       Platt fit of join correctness on the margin. Fit on a dev pile only.
+  join_cal.py fit-many <out_cal.json> <pile> <solution.json> [<pile> <solution.json> ...]
+      The same fit pooled over several dev solutions (e.g. one feed's parts of every dev pile).
   join_cal.py report <pile> <solution.json>[,<solution.json>...] [<cal.json>[,<cal.json>...]]
       Reliability table (10 equal-width bins), ECE, Brier score and log loss of the joins in the
       solutions, pooled. With calibration files (one per solution, in the same order), the
@@ -50,6 +52,19 @@ def reliability(p: np.ndarray, y: np.ndarray, bins: int = 10) -> dict:
 
 
 def main():
+    if sys.argv[1] == "fit-many":
+        # pooled over several dev solutions: fit-many <out_cal.json> <pile> <solution.json> [<pile> <solution.json> ...]
+        rest = sys.argv[3:]
+        items = [(Path(a), Path(b)) for a, b in zip(rest[::2], rest[1::2])]
+        L = [labelled(pl, so) for pl, so in items]
+        conf, ok = np.concatenate([c for c, _ in L]), np.concatenate([o for _, o in L])
+        cal = {**join_cal.fit(conf, ok), "fit_on": [f"{pl}: {so}" for pl, so in items],
+               "joins": int(len(ok)), "wrong": int((~ok).sum())}
+        cal["dev_reliability"] = {f"{pl.name}: {so.name}": {k: v for k, v in reliability(join_cal.apply(cal, c), o).items()
+                                                           if k != "bins"} for (pl, so), (c, o) in zip(items, L)}
+        Path(sys.argv[2]).write_text(json.dumps(cal, indent=1) + "\n")
+        print(json.dumps(cal, indent=1))
+        return
     cmd, pile = sys.argv[1], Path(sys.argv[2])
     sols = [Path(s) for s in sys.argv[3].split(",")]
     if cmd == "fit":

@@ -5,29 +5,40 @@ confidence for every join. Built for Serbian official documents (Cyrillic and
 Latin), evaluated on public benchmarks of real shredded English and Portuguese
 documents.
 
-- An edge model trained **only on simulated Serbian shreds** is on par with the
-  published state of the art on real shreds: single-page accuracy 97.8 ± 0.3%
-  (S-MARQUES) and 97.6 ± 0.6% (S-ISRI-OCR) over three training seeds, against
-  96.8% and 95.4% published.
-- Every join gets a probability. Calibration error on the real benchmarks is 1.5–1.8%
-  (single pages). In large piles the join score is a review rank: after calibration it is right
-  on average over a single-feed pile, but over-confident on the least confident joins
+- An edge model trained **only on simulated Serbian shreds**, with a different
+  simulated shredder for every training page, is on par with the published state
+  of the art on real shreds: single-page accuracy 97.7% (S-MARQUES) and 98.5%
+  (S-ISRI-OCR), against 96.8% and 95.4% published. Compared page by page with the
+  published model re-run under our protocol, the difference is within noise.
+- **Blind test on new documents:** 895 pages from 500 Serbian government documents
+  collected after the system was frozen, shredded in simulation under nine shredder
+  settings into 36 heaps of 10,600–14,400 strips. 94.0% of the joins made are
+  correct (95% interval 93.4–94.5) and 90.9% of the true joins are found; per setting,
+  precision ranges from 79.7% (every shredder parameter doubled) to 98.1%. Joins
+  between two inked edges are 98.4% correct, with calibrated probabilities; joins
+  with a blank edge (26% of all) are 81.0% correct and over-confident
+  (see [Blind test](#blind-test-on-new-documents)).
+- Every join gets a probability. With the previous edge model, calibration error on the
+  real benchmarks was 1.5–1.8% (single pages; not yet re-measured for the current one).
+  In large piles the join score is a review rank: after calibration it is right on average
+  over a single-feed pile, but over-confident on the least confident joins
   (`model1_reassembly/docs/pile_join_calibration.md`).
   For 99.9% join precision, a person checks 26–41% of joins, least confident first
   (36–41% on the real benchmarks, 26% on simulated Serbian shreds).
-- Whole piles of 10,000–14,000 strips from 193 pages are solved with one command,
-  whether the pages went into the shredder normally, sideways or both: 91–96% of
-  true joins found, 96.6–98.5% of joins right (see [Large piles](#large-piles)).
+- Whole piles of 10,000–14,000 strips are solved with one command, whether the
+  pages went into the shredder normally, sideways or both (see [Large piles](#large-piles)).
 - A second stage turns the reassembled strips into a page a person can read: strips
   aligned on an A4 frame, ink lost at the cuts drawn back in red, and a searchable
   text layer. On 25 unseen documents it reads 71% of the words (95% CI 62–78%),
   against 22% for standard OCR (see [Readable page](#readable-page-model-2)).
-- All Serbian shreds are simulated. Accuracy drops on strips that look different
-  from the training ones, and torn or folded strips are largely unsolved. See
-  the paper's limitations.
+- All Serbian shreds are simulated. Harsh shredders, blank margin strips and heaps
+  that mix very long strips with normal ones are the weak points; torn or folded
+  strips are largely unsolved. See the paper's limitations.
 
-Paper: `paper/full/en.tex` (English) and `paper/full/sr.tex` (Serbian), built by
-`paper/full/build.sh`. Story page (Serbian): `demo3/`.
+Paper: `paper/full/en_main.tex` and `en_appendix.tex` (English),
+`paper/full/sr_main_radna_verzija.tex` and `sr_dodatak.tex` (Serbian), built by
+`paper/full/build.sh` into `en_main.pdf`, `en_appendix.pdf`, `sr_main.pdf` and
+`sr_dodatak.pdf`. Story page (Serbian): `demo3/`.
 
 ## What it does
 
@@ -116,7 +127,36 @@ figures are made by `model1_reassembly/demos/readme_figures.py`.
    from a straight page edge;
 4. groups strips into pages and orders them (`model1_reassembly/large_piles/run_pile.py`).
 
-Results on the held-out test piles (193 pages each, edge-calibrated simulator).
+The current pipeline is `models/scale/pipeline_r2.json` (edge model `models/deep/edgenet_r2_s0.pt`
+and the pile-stage models refitted for it; frozen in `model1_reassembly/docs/robustness_frozen.md`).
+
+### Blind test on new documents
+
+500 Serbian government documents (250 Cyrillic, 250 Latin; 895 pages) were collected after
+the pipeline was frozen and never used for any choice. They were shredded in simulation
+under nine settings: the tuned simulator, its parameters all halved (`low`) and all doubled
+(`high`), and six random shredder profiles, which are those of the development piles, so
+the test is blind to the documents, not to the shredders. Each setting gives four heaps
+of 10,600–14,400 strips, half of them upside down, blank strips kept. Design:
+`model1_reassembly/docs/fresh_docs_test.md`; results: `model1_reassembly/docs/fresh_docs_results.md`.
+
+| | Joins right | Joins found |
+|---|---|---|
+| All 36 heaps (95% interval, heaps and documents resampled) | 94.0% (93.4–94.5) | 90.9% (90.1–91.6) |
+| Per setting | 79.7% (`high`) to 98.1% | |
+| Mean of the six random profiles | 95.4% (92.8–97.2) | |
+| Joins between two inked edges | 98.4% | |
+| Joins with a blank edge (26% of joins) | 81.0% | |
+
+A person checking a heap's least confident joins first reaches 99% join precision after a
+median of 3.9% of them (0.9–17% across six of the nine settings). Heap 1 of every setting holds
+one 1.2 × 1.1 m sheet cut into about 300 very long strips; that heap is the weakest, and
+diagnostic runs after the test show the loss comes from the sheet, not from heap size.
+
+### Earlier test piles (previous edge model)
+
+Results on the held-out test piles (193 pages each, edge-calibrated simulator), with the
+previous edge model (v1) and pile stage.
 The reported runs used settings frozen on separate dev piles and committed before the
 run; every test evaluation, including earlier ones, is in
 `model1_reassembly/docs/test_evaluations.md`. The 95% intervals come from resampling whole pages
@@ -177,7 +217,7 @@ Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_i
 | `model1_reassembly/` | Model 1 projects: `single_page/` (benchmarks), `solver_studies/`, `sideways_feed/`, `large_piles/`, `physical_tests/`, `paper_tools/`, `demos/`, `archive/` (one-off checks), `docs/` |
 | `model2_readable_page/` | Model 2 projects: `core/`, `page_frame/`, `gap_filler/`, `line_reader/`, `word_correction/`, `pipeline_eval/`, `reports/`, `archive/`, `docs/` |
 | `models/` | all trained weights (77 MB in total); `models/SHA256SUMS` lists their hashes, checked before every load (see "Verifying weights" in `CONTRIBUTING.md`) |
-| `tools/` | `fetch_data.py` (download the data release), `weights_sums.py` (check or rewrite `models/SHA256SUMS`), `run_pool.py` and `run_queue.sh` (run heavy jobs one at a time, under a memory cap) |
+| `tools/` | `fetch_data.py` (download the data release), `weights_sums.py` (check or rewrite `models/SHA256SUMS`), `run_pool.py` and `run_queue.sh` (run heavy jobs under a memory cap), `watch_fresh.py` and `watch_controls.py` (terminal dashboards for the blind test) |
 | `docs/` | shared: `RESULTS.md`, `evaluation_protocol.md` (roles of every dataset), `literature.md` |
 | `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |
@@ -254,7 +294,7 @@ between the current state and that:
 | All code, paper sources and figures, under CC BY-NC 4.0 (all model files under `models/` included) | Generated data in git: it is a release asset instead (`data-v1`, see each model's `DATA.md`), and can be rebuilt from the source PDFs |
 | The simulator and its settings | The third-party real benchmarks (get them from their authors) |
 | The Serbian source PDFs (`data/sr_gov_pdfs/`, `data/sr_pile10k_pdfs/`, `data/train_pdfs/`, `data/sample_pdfs/`, `data/sr_probe/`), the demo data (`demo*/data/`) and example figures made from them; see [Source documents](#source-documents) for their terms | |
-| The corpus as a source list with checksums, and the trained edge model (`models/deep/edgenet_s0.pt`; `calibration_s0tta.json` is the paper's calibration, a copy of `runs/deep/s0tta/calibration.json`, and `calibration_s0.json` is the default of `strip.scale`) | |
+| The corpus as a source list with checksums, and the trained edge models: the current `models/deep/edgenet_r2_s{0,1,2}.pt` with `calibration_r2_s0.json` and the pile pipeline `models/scale/pipeline_r2.json`; the previous `edgenet_s0.pt` (`calibration_s0tta.json` is its single-page calibration, `calibration_s0.json` its pile default) | |
 | The evaluation protocol, result scripts and paper sources | Reconstructions of any real material |
 
 ## Source documents

@@ -1,0 +1,20 @@
+{
+ "note": "Robustness round (docs/robustness_frozen.md): EdgeNet r2 seed 0 and its sideways fine-tune, pile-scale edge calibrations, contour calibrations with flips, cross-fitted re-scorers, join calibrations. The feed detector is unchanged (feed_net_r2 routed dev_n1 worse).",
+ "feed_net": "models/feed_net.pt",
+ "normal": {
+  "edgenet": "models/deep/edgenet_r2_s0.pt",
+  "cal": "models/deep/calibration_r2_s0.json",
+  "contour_cal": "models/scale/pile_contour_cal_r2_normal.json",
+  "rerank": "models/scale/pile_rerank_r2_normal.joblib",
+  "run": ["2480", "0.4", "15", "-1"],
+  "join_cal": "models/scale/pile_join_cal_r2_normal.json"
+ },
+ "sideways": {
+  "edgenet": "models/deep/edgenet_r2_s0_sidewaysonly.pt",
+  "cal": "models/deep/calibration_r2_s0_sidewaysonly.json",
+  "contour_cal": "models/scale/pile_contour_cal_r2_sideways.json",
+  "rerank": "models/scale/pile_rerank_r2_sideways.joblib",
+  "run": ["3508", "2", "15", "-1"],
+  "join_cal": "models/scale/pile_join_cal_r2_sideways.json"
+ }
+}

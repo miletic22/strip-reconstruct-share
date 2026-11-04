@@ -30,7 +30,7 @@ import json, sys, time
 from pathlib import Path
 
 import numpy as np
-from page_signatures import BIN, bins, signature  # noqa: E402
+from page_signatures import BIN, bins, light, signature  # noqa: E402
 
 from strip.contract import GroundTruth, load_manifest, provenance
 from strip.evaluate import evaluate
@@ -60,8 +60,9 @@ def main():
     up = lambda p: 2 * pos[p] + int(gt.pieces[p].flipped)          # the piece's upright view
 
     t0 = time.time()
-    pieces = {p.id: p for p in load_dataset(ds, load_manifest(ds), workers=4)}
-    blank = np.array([(pieces[p].ink_any > 0.5).mean() < blank_ink for p in ids])
+    # features only: holding every strip's image would need ~2.3 MB a strip (70 GB on a harsh 14k pile)
+    pieces = {p.id: p for p in load_dataset(ds, load_manifest(ds), workers=4, then=light)}
+    blank = np.array([pieces[p].dark < blank_ink for p in ids])
     length = max(p.ink.shape[1] for p in pieces.values()) // BIN + 1
     S = np.stack([signature(pieces[p], length) for p in ids]).astype(np.float32)
     nbin = np.array([bins(pieces[p]) for p in ids])          # a turned strip is read back within these

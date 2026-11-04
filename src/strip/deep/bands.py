@@ -78,8 +78,10 @@ def piece_bands(p: Piece, rows: int = ROWS, colour: bool = True) -> tuple[np.nda
     return (np.clip(top * 255, 0, 255).astype(np.uint8), np.clip(bot * 255, 0, 255).astype(np.uint8))
 
 
-def stack_bands(bands: list[tuple[np.ndarray, np.ndarray]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    wmax = max(t.shape[1] for t, _ in bands)
+def stack_bands(bands: list[tuple[np.ndarray, np.ndarray]], wmax: int | None = None
+                ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(top, bot, width), zero padded on the right to the longest band (or to wmax)."""
+    wmax = max(t.shape[1] for t, _ in bands) if wmax is None else wmax
     n, r = len(bands), bands[0][0].shape[0]
     top = np.zeros((n, r, wmax), np.uint8)
     bot = np.zeros((n, r, wmax), np.uint8)
@@ -96,6 +98,7 @@ def _task(args) -> dict | None:
     wide = args[6] if len(args) > 6 else None
     sideways = args[7] if len(args) > 7 else 0.0
     from . import pages, shred
+    from .. import shredder as S
     rng = np.random.default_rng(seed)
     try:
         if kind == "pdf":
@@ -114,7 +117,9 @@ def _task(args) -> dict | None:
         if wide is None:
             strips = [(k, rgb, ink, None) for k, rgb, ink in shred.shred_page(gray, rng)]
         else:
-            strips, info = shred.shred_page_wide(gray, rng, tuple(wide["spreads"]), wide["damage_share"])
+            base = None if wide.get("base") is None else S.Params(**wide["base"])
+            strips, info = shred.shred_page_wide(gray, rng, tuple(wide["spreads"]), wide["damage_share"],
+                                                 base=base, profile_r=wide.get("profile_r"))
         bands, ks, inks = [], [], []
         for k, rgb, ink, geom in strips:
             if ink < BLANK_INK:
@@ -212,8 +217,19 @@ def main() -> None:
                     help="wide mode: share of pages with realistic damage (shred.DAMAGE_TRAIN)")
     ap.add_argument("--sideways", type=float, default=0.0,
                     help="share of pages turned 90 degrees before shredding (fed sideways)")
+    ap.add_argument("--base-params", type=Path,
+                    help="wide mode: shredder settings (a generator_params.json) to draw profiles around")
+    ap.add_argument("--profile-range", type=float,
+                    help="with --base-params: each page gets its own shredder profile, every SPREAD_KEYS knob "
+                         "within x/÷ this factor of the base (shredder.draw_profile), instead of random_params")
     a = ap.parse_args()
     wide = None if a.spreads is None else {"spreads": a.spreads, "damage_share": a.damage_share}
+    if wide is not None and a.base_params is not None:
+        from dataclasses import fields
+        from .. import shredder as S
+        g = json.loads(a.base_params.read_text())
+        wide["base"] = {k: v for k, v in g.items() if k in {f.name for f in fields(S.Params)}}
+        wide["profile_r"] = a.profile_range or S.PROFILE_R
     build(a.pdf_dirs, a.out, a.real_copies, a.relayouts, a.workers, a.seed, a.limit, wide, a.sideways)
 
 

@@ -2,6 +2,8 @@
 
     uv run python model1_reassembly/large_piles/pile_rerank.py fit   <dev_pile> <compat.npz>
     uv run python model1_reassembly/large_piles/pile_rerank.py apply <pile> <compat.npz> <out.npz>
+    uv run python model1_reassembly/large_piles/pile_rerank.py crossfit <model.joblib> <folds> <pile> <compat.npz> [...] --cache-dir DIR
+    uv run python model1_reassembly/large_piles/pile_rerank.py apply-oof <dev_pile> <compat.npz> <out.npz> --model <model.joblib>
     ... [--model models/scale/pile_rerank_normal.joblib]   (default: the sideways model)
     ... [--cache-dir DIR]   (strip features; default <out folder>/cache, for fit <compat folder>/cache)
 
@@ -115,8 +117,83 @@ def features(pile: Path, compat: Path, cache_dir: Path):
     return z, X, L
 
 
+def labels(pile: Path, z: dict) -> tuple[np.ndarray, list[str]]:
+    """Y[view, slot]: the slot's candidate is the view's true successor (orientation included);
+    and each view's page id."""
+    gt = GroundTruth.load(pile / "ground_truth.json")
+    ids = [str(x) for x in z["ids"]]
+    pos = {p: k for k, p in enumerate(ids)}
+    up = lambda p: 2 * pos[p] + int(gt.pieces[p].flipped)
+    good = set()
+    for page in gt.pages.values():
+        s = [x for x in page.strip_ids if x is not None]
+        for a, b in zip(s, s[1:]):
+            good |= {(up(a), up(b)), (up(b) ^ 1, up(a) ^ 1)}
+    idx = z["idx"]
+    Y = np.array([[(r, int(c)) in good for c in idx[r]] for r in range(len(idx))])
+    return Y, [gt.pieces[ids[v // 2]].page_id for v in range(len(idx))]
+
+
+def fold_of(page_id: str, k: int) -> int:
+    """Cross-fitting fold of a page: by its page id, so a page shredded in several dev piles
+    (under different profiles) is in the same fold in every one of them."""
+    return hashlib.sha1(page_id.encode()).digest()[1] % k
+
+
+def fold_paths(model: Path, k: int) -> list[Path]:
+    return [model.with_name(f"{model.stem}.fold{i}of{k}{model.suffix}") for i in range(k)]
+
+
+def gbm():
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=0)
+
+
+def crossfit(model: Path, k: int, items: list[tuple[Path, Path]], cache_dir: Path) -> dict:
+    """Fit on several dev piles at once, with k page-disjoint folds: fold i's model is fitted on
+    the other folds' pages of every pile, so each dev page gets an out-of-fold score
+    (apply-oof). The model fitted on all pages (`model`) is the one applied to new piles."""
+    Xs, Ys, Fs, Ls, names = [], [], [], [], []
+    for pile, compat in items:
+        z, X, L = features(pile, compat, cache_dir)
+        Y, pages = labels(pile, z)
+        Xs.append(X), Ys.append(Y), Ls.append(L), names.append(str(pile))
+        Fs.append(np.array([fold_of(p, k) for p in pages]))
+        print(f"{pile}: {len(Y)} views, {int(Y.any(1).sum())} with the true successor shortlisted", flush=True)
+    res = {"folds": k, "fold_rule": "sha1(page_id)[1] % folds", "piles": names, "oof": {}}
+    oof = [np.full(Y.shape, np.nan) for Y in Ys]
+    for i, path in enumerate(fold_paths(model, k) + [model]):
+        tr = [(F != i) for F in Fs]
+        clf = gbm()
+        clf.fit(np.concatenate([X[t][L_[t]] for X, L_, t in zip(Xs, Ls, tr)]),
+                np.concatenate([Y[t][L_[t]] for Y, L_, t in zip(Ys, Ls, tr)]))
+        joblib.dump(clf, path)
+        if i < k:
+            for X, L_, F, o in zip(Xs, Ls, Fs, oof):
+                te = F == i
+                o[te] = np.where(L_[te], clf.predict_proba(X[te].reshape(-1, X.shape[-1]))[:, 1].reshape(-1, X.shape[1]), -1)
+        print(f"fitted {path}", flush=True)
+    for name, X, Y, o in zip(names, Xs, Ys, oof):
+        te = Y.any(1)
+        r = np.arange(te.sum())
+        res["oof"][name] = {"views_with_successor": int(te.sum()),
+                            "top1_oof": round(float(Y[te][r, o[te].argmax(1)].mean()), 4),
+                            "top1_val": round(float(Y[te][r, X[te][..., 0].argmax(1)].mean()), 4)}
+    model.with_suffix(".json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1))
+    return res
+
+
 def main():
     global MODEL
+    if sys.argv[1:2] == ["crossfit"]:
+        # crossfit <model.joblib> <folds> <pile> <contour.npz> [<pile> <contour.npz> ...] --cache-dir DIR
+        k = sys.argv.index("--cache-dir")
+        cache_dir = Path(sys.argv[k + 1])
+        del sys.argv[k:k + 2]
+        rest = sys.argv[4:]
+        crossfit(Path(sys.argv[2]), int(sys.argv[3]), [(Path(a), Path(b)) for a, b in zip(rest[::2], rest[1::2])], cache_dir)
+        return
     if "--model" in sys.argv:
         k = sys.argv.index("--model")
         MODEL = Path(sys.argv[k + 1])
@@ -127,7 +204,7 @@ def main():
         cache_dir = Path(sys.argv[k + 1])
         del sys.argv[k:k + 2]
     mode, pile, compat = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-    out_dir = Path(sys.argv[4]).parent if mode == "apply" else compat.parent
+    out_dir = Path(sys.argv[4]).parent if mode in ("apply", "apply-oof") else compat.parent
     z, X, L = features(pile, compat, cache_dir or out_dir / "cache")
     idx = z["idx"]
     m, K = idx.shape
@@ -161,14 +238,26 @@ def main():
                 joblib.dump(clf, MODEL)
         print(json.dumps(res, indent=1))
         return
-    clf = joblib_load(MODEL)
-    X = X[..., :clf.n_features_in_]
-    p = np.clip(clf.predict_proba(X.reshape(-1, X.shape[-1]))[:, 1], 1e-9, 1 - 1e-9).reshape(m, K)
+    if mode == "apply-oof":
+        # dev piles only: each view scored by the fold model that did not see its page
+        k = json.loads(MODEL.with_suffix(".json").read_text())["folds"]
+        _, pages = labels(pile, z)
+        F = np.array([fold_of(p_, k) for p_ in pages])
+        p = np.zeros((m, K))
+        for i, path in enumerate(fold_paths(MODEL, k)):
+            clf = joblib_load(path)
+            if (F == i).any():
+                p[F == i] = clf.predict_proba(X[F == i].reshape(-1, X.shape[-1]))[:, 1].reshape(-1, K)
+        p = np.clip(p, 1e-9, 1 - 1e-9)
+    else:
+        clf = joblib_load(MODEL)
+        X = X[..., :clf.n_features_in_]
+        p = np.clip(clf.predict_proba(X.reshape(-1, X.shape[-1]))[:, 1], 1e-9, 1 - 1e-9).reshape(m, K)
     new = np.where(L, np.log(p / (1 - p)), -np.inf)
     o = np.argsort(-new, 1)
     idx = np.where(np.isfinite(np.take_along_axis(new, o, 1)), np.take_along_axis(idx, o, 1), -1)
     info = json.loads(str(z["info"])) if "info" in z else {}
-    info["rerank"] = str(MODEL)
+    info["rerank"] = str(MODEL) + (" (out-of-fold)" if mode == "apply-oof" else "")
     info["models"] = {**info.get("models", {}), "rerank": record(MODEL)}
     np.savez(sys.argv[4], **{**z, "idx": idx, "val": np.take_along_axis(new, o, 1).astype(np.float32),
                               "info": np.array(json.dumps(info))})

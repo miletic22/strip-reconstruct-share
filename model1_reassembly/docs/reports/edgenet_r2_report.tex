@@ -1,0 +1,220 @@
+% EdgeNet v1 vs r2 on dev data. Build: tectonic edgenet_r2_report.tex
+% Numbers: runs/robust/edgenet/analysis.json (large_piles/edgenet_analysis.py) and compare.json.
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,amsmath,multicol}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\newcommand{\vone}{\textsf{v1}}\newcommand{\rtwo}{\textsf{r2}}
+
+\title{\vspace{-1.2cm}\textbf{Shredder-robust EdgeNet (\rtwo) against EdgeNet \vone}\\[2pt]
+\large A paired statistical comparison on development data}
+\author{Strip-reconstruct, robustness round}
+\date{2 November 2026}
+
+\begin{document}
+\maketitle\vspace{-0.6cm}
+
+\begin{abstract}\noindent
+EdgeNet scores whether the bottom edge of one shredded strip continues into the top edge of
+another. \vone{} was trained on one tuned shredder; \rtwo{} uses the same architecture and recipe
+but draws a random shredder profile per training page (30 knobs, each scaled log-uniformly in
+$[0.5,2]$). With three seeds per model, \rtwo{} raises edge-only top-1 on four held-out dev piles
+from $0.721$ to $0.751$ ($+2.95$ pts; worst \rtwo{} seed $>$ best \vone{} seed) and single-page
+accuracy on real shreds (S-CDIP) from $93.7\%$ to $95.3\%$ ($+1.6$ pts, 95\% CI $[0.45, 2.85]$,
+Wilcoxon $p=0.021$). The gain concentrates on rough shredder profiles ($+6.3$ pts) and hard pages
+($+4.1$ pts on the harder half), and the spread of accuracy across profiles shrinks about
+fivefold. By a choice rule written before training, \rtwo{} replaces \vone. Re-measured afterwards,
+for the record only, \rtwo{} matches \vone{} on S-MARQUES ($97.84\%$ against $97.89\%$) and
+reaches $98.52\%$ on S-ISRI-OCR (\vone{} $97.58\%$); both remain above the published bests
+($96.8\%$, $95.4\%$).
+\end{abstract}
+
+\begin{multicols}{2}
+\section{Setup}
+\textbf{Models.} \vone{} = \texttt{edgenet\_s\{0,1,2\}.pt}; \rtwo{} = \texttt{edgenet\_r2\_s\{0,1,2\}.pt},
+6{,}000 steps each on 1{,}819 training pages. Each model has its own logistic calibration fitted
+on a document-disjoint split.
+
+\textbf{Data (dev only).}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Four normal-feed piles of 193 held-out pages: \texttt{n1}--\texttt{n3}, one profile each,
+and \texttt{nmulti}, three profiles. About 19{,}400 strip ends with a true successor per pile.
+\item S-CDIP: 100 real shredded pages, used as a dev set in this project.
+\end{itemize}
+The published benchmarks (S-MARQUES, S-ISRI-OCR) and every test pile were not touched.
+
+\textbf{Measures.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \emph{Edge top-1}: the share of strip ends whose true successor ranks first in the pile
+shortlist. One pipeline stage, not end-to-end accuracy.
+\item S-CDIP single-page accuracy with the TSP solver.
+\end{itemize}
+
+\textbf{Statistics.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item Per strip end, a model's hit is averaged over its three seeds.
+\item Differences are paired by strip end (piles) or by page (S-CDIP).
+\item 95\% intervals come from a bootstrap over pages ($B=10^4$), since strip ends of one page
+are dependent.
+\item McNemar compares seed 0 against seed 0. It ignores page clustering, so its $p$ is
+optimistic.
+\item S-CDIP: Wilcoxon signed-rank over pages. Seed means: Welch $t$ with $n=3+3$, indicative
+only.
+\end{itemize}
+
+\section{Results}
+\textbf{Headline} (Table~\ref{tab:head}). \rtwo{} wins on every measure. The seed ranges do not
+overlap: on the dev piles the worst \rtwo{} seed beats the best \vone{} seed by 2.7 pts. Seed sd
+is about 0.1 pt, about 30 times smaller than the effect.
+
+\begin{table*}[t]\centering\small
+\caption{Seed means $\pm$ sd (3 seeds each). Bootstrap CIs resample pages.}\label{tab:head}
+\begin{tabular}{lcccl}\toprule
+Measure & \vone & \rtwo & $\Delta$ (\rtwo$-$\vone) & Test \\\midrule
+Dev piles, edge top-1 (mean of 4) & $0.7214\pm0.0013$ & $\mathbf{0.7509\pm0.0009}$ & $+2.95$ pts & Welch $t=32$, $p<10^{-4}$ \\
+S-CDIP page accuracy, TSP (\%) & $93.73\pm0.62$ & $\mathbf{95.32\pm0.40}$ & $+1.59$ [$0.45$, $2.85$] & Wilcoxon $p=0.021$ \\
+S-CDIP edge top-1 & $0.880\pm0.014$ & $\mathbf{0.908\pm0.012}$ & $+2.8$ pts & -- \\
+S-CDIP perfect pages (of 100) & 64--70 & \textbf{70--74} & $+5.7$ & -- \\
+S-CDIP worst-decile page accuracy (\%) & 64.8 & \textbf{73.4} & $+8.6$ & -- \\\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\caption{Per dev pile, paired by strip end. Discordant: strip ends right under one model's seed 0 only.}\label{tab:pile}
+\begin{tabular}{lcccccc}\toprule
+Pile & \vone{} top-1 & \rtwo{} top-1 & $\Delta$ (pts) & 95\% CI & Pages better \rtwo/\vone & Discordant \rtwo/\vone \\\midrule
+\texttt{dev\_n1} & 0.736 & 0.750 & $+1.4$ & [1.0, 1.8] & 77 / 11 & 270 / 38 \\
+\texttt{dev\_n2} & 0.737 & 0.756 & $+1.9$ & [1.5, 2.3] & 118 / 7 & 381 / 29 \\
+\texttt{dev\_n3} & \textbf{0.683} & 0.746 & $\mathbf{+6.3}$ & [5.7, 7.1] & 176 / 1 & 1{,}362 / 41 \\
+\texttt{dev\_nmulti} & 0.730 & 0.752 & $+2.2$ & [1.8, 2.6] & 126 / 9 & 453 / 31 \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Per pile} (Table~\ref{tab:pile}, Fig.~\ref{fig:piles}). Every interval excludes zero.
+\rtwo{} fixes 7--33 strip ends for each one it breaks (McNemar $p<10^{-40}$ per pile).
+
+\textbf{Robustness to the shredder.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \texttt{dev\_n3} has the roughest tear of the single-profile piles: fray $\times1.6$--$1.9$,
+ink band $\times2.0$, stretch $\times1.9$, blur floor $\times1.7$. \vone{} drops 5.5 pts there,
+\rtwo{} about 1.
+\item Best-to-worst pile spread: $5.5$ pts for \vone, $1.0$ pt for \rtwo.
+\item 134 pages occur in \texttt{n1}, \texttt{n2} and \texttt{n3} under different profiles. Their
+per-page top-1 has a mean sd across profiles of 2.8 pts (\vone) against 0.9 pts (\rtwo).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=4.4cm,ymin=0.67,ymax=0.765,
+  xtick={1,2,3,4},xticklabels={n1,n2,n3,nmulti},xmin=0.5,xmax=4.5,
+  ylabel={edge top-1},legend style={at={(0.03,0.04)},anchor=south west,font=\footnotesize},
+  tick label style={font=\footnotesize},label style={font=\footnotesize},ymajorgrids]
+\addplot[only marks,mark=o,blue!70!black,mark size=1.8pt] coordinates
+  {(0.9,0.7370)(0.9,0.7343)(0.9,0.7353)(1.9,0.7375)(1.9,0.7377)(1.9,0.7361)
+   (2.9,0.6779)(2.9,0.6894)(2.9,0.6804)(3.9,0.7303)(3.9,0.7302)(3.9,0.7304)};
+\addplot[only marks,mark=*,red!75!black,mark size=1.8pt] coordinates
+  {(1.1,0.7491)(1.1,0.7493)(1.1,0.7502)(2.1,0.7557)(2.1,0.7552)(2.1,0.7569)
+   (3.1,0.7458)(3.1,0.7452)(3.1,0.7468)(4.1,0.7521)(4.1,0.7508)(4.1,0.7536)};
+\legend{\vone{} seeds,\rtwo{} seeds}
+\end{axis}\end{tikzpicture}
+\captionof{figure}{Edge top-1 per dev pile and seed. \vone{} collapses on the rough profile
+(\texttt{n3}); \rtwo{} is nearly flat across profiles.}\label{fig:piles}
+\end{center}
+
+\textbf{Where the gain comes from.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item About 19.5\% of strip ends are blank, and their top-1 is about 0.01 under both models.
+\item The gain is on inked ends: 0.85--0.91 (\vone) to 0.93--0.94 (\rtwo).
+\item Blank strips also account for most shortlist misses (recall 0.71--0.77 for \vone,
+0.76--0.78 for \rtwo), which is why top-1 is near 0.75 and not 0.93.
+\end{itemize}
+
+\textbf{S-CDIP} (Fig.~\ref{fig:cdip}).
+\begin{itemize}\setlength\itemsep{0pt}
+\item 66 of 100 pages tie, mostly perfect under both models; 25 favour \rtwo{} and 9 favour \vone.
+\item The gain sits in the harder half of pages (ranked by \vone): $+4.1$ pts there, $-0.02$ on
+the easier half.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.78\columnwidth,height=0.78\columnwidth,xmin=38,xmax=102,ymin=38,ymax=102,
+  xlabel={\vone{} page accuracy (\%)},ylabel={\rtwo{} page accuracy (\%)},
+  tick label style={font=\footnotesize},label style={font=\footnotesize},grid=major]
+\addplot[gray,dashed,domain=38:102] {x};
+\addplot[only marks,mark=*,mark size=1.3pt,red!70!black,fill opacity=0.6,draw opacity=0.8] coordinates {
+(100.00,100.00) (70.83,95.83) (72.00,90.67) (85.71,85.71) (95.65,95.65) (95.65,88.41) (95.65,86.96)
+(65.15,72.73) (86.67,78.33) (83.33,84.72) (68.33,90.00) (81.95,87.50) (73.02,95.24) (68.11,76.81)
+(95.65,95.65) (41.33,65.33) (95.45,100.00) (80.95,73.02) (95.45,98.48) (95.83,100.00) (83.33,73.61)
+(72.22,73.61) (65.22,79.71) (80.00,89.33) (97.22,100.00) (86.96,86.96) (100.00,98.48) (96.67,88.33)
+(86.95,91.30) (95.24,100.00) (95.45,95.45) (95.65,95.65) (93.75,100.00) (69.23,78.20) (90.91,75.76)
+(98.48,100.00) (78.95,84.21) (95.65,100.00) (55.56,66.67) (93.33,100.00) (95.24,93.65)};
+\end{axis}\end{tikzpicture}
+\captionof{figure}{S-CDIP, one point per page (seed-averaged); 60 pages at (100, 100) drawn once.
+Points above the diagonal favour \rtwo.}\label{fig:cdip}
+\end{center}
+
+\textbf{Seed stability and calibration.}
+\begin{itemize}\setlength\itemsep{0pt}
+\item The three \rtwo{} seeds agree on 98.8--99.2\% of strip ends, against 95.1--98.3\% for \vone.
+\item At pile scale the top candidate's calibrated probability is far too low for \vone: mean
+0.31--0.42 against a hit rate of about 0.73, ECE 0.31--0.41. For \rtwo{} it is 0.62--0.65,
+ECE 0.10--0.13.
+\item Both calibrations are page-scale fits that the pile-scale map refits later, so this is not
+a deployment figure. It does show cleaner score separation for \rtwo.
+\end{itemize}
+
+\section{Published benchmarks (after the choice)}
+The two published real-shred benchmarks were measured after the choice and its calibrations were
+committed, and the protocol was registered first. These numbers are for the record only: nothing
+was tuned on them. The protocol is the published one (TSP page accuracy, 3 seeds); each model uses
+its own disjoint-split calibration.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \vone{} publ. & \vone{} re-run & \rtwo & Best publ.\\\midrule
+D1 S-MARQUES & 97.84 & $97.89\pm0.40$ & $97.84\pm0.14$ & 96.8\\
+D2 S-ISRI-OCR & 97.58 & $97.58\pm0.56$ & $\mathbf{98.52\pm0.00}$ & 95.4\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{D1 (60 pages): a tie.} $\Delta=-0.04$, 95\% CI $[-0.42,0.30]$; 5 pages favour each
+model and 50 tie.
+\item \textbf{D2 (20 pages):} $+0.94$, CI $[-0.24, 2.36]$, Wilcoxon $p=0.25$; only 4 pages
+differ, so the evidence is weak.
+\item \textbf{Both models.} On both sets \rtwo{} has the higher edge top-1 (D1 0.986 against
+0.979, D2 0.983 against 0.957) and a smaller seed spread.
+\item \textbf{The calibration change does not move \vone.} Re-run with the disjoint
+calibration, \vone{} reproduces its published numbers within 0.05 pts.
+\item \textbf{The claim still holds with \rtwo:} D1 $+1.0$ and D2 $+3.1$ pts above the best
+published results.
+\end{itemize}
+
+\section{Threats to validity}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{The dev piles favour \rtwo.} They are drawn from the profile distribution \rtwo{}
+trained on. S-CDIP (real shreds) is the independent check: \rtwo{} wins there too, with a smaller
+margin and a wider interval.
+\item \textbf{Shared page pool.} All four piles come from one 245-page pool, so they are not
+independent replications.
+\item \textbf{Three seeds per arm.} Seed-level tests are indicative only; the page bootstrap
+carries the inference.
+\item \textbf{One stage of the pipeline.} Contour, re-scorer and solver stages follow, and
+end-to-end pile accuracy is measured once, in the test run after the freeze.
+\item \textbf{Small published sets.} D1 has 60 pages and D2 has 20, and most pages are perfect
+under both models. A difference of under 1 pt between models is not resolvable on them.
+\end{itemize}
+
+\section{Conclusion}
+On the development data \rtwo{} beats \vone{} at every level checked: seed mean, worst seed,
+pile, page and real shreds (S-CDIP). The gain is largest where the training change aimed it:
+rough tears and hard pages. On the published sets, measured afterwards, it ties \vone{} on D1
+and is ahead on D2, and both stay above the published state of the art. The pre-registered
+rule keeps \rtwo{} as the pipeline EdgeNet (seed 0).
+\end{multicols}
+\end{document}

@@ -16,14 +16,21 @@ training seeds only, not the simulator's fidelity to real shredders.
 
 | Number | Value | File (`model1_reassembly/results/`) | Script |
 |---|---|---|---|
-| Single-page accuracy, S-MARQUES (real), 3 seeds | 97.8 ± 0.3% | `seeds_summary.json` → `sets.s_marques.across_seeds.single_tsp_mean` | `single_page/eval_seeds.py summary` |
-| Single-page accuracy, S-ISRI-OCR (real), 3 seeds | 97.6 ± 0.6% | `seeds_summary.json` → `sets.s_isri_ocr…single_tsp_mean` | same |
-| Calibration error (ECE), seed 0 | 1.8% S-MARQUES, 1.5% S-ISRI-OCR | `posterior_learned.json` (paper `numbers.tex`: `eceOne`, `eceTwo`) | `solver_studies/posterior_learned.py` |
-| Review for 99.9% join precision, seed 0 | 41% S-MARQUES, 36% S-ISRI-OCR, 26% Serbian 4 mm | `review_complete.json` → `review_999` | `solver_studies/review_complete.py` |
+| **Current edge model (r2, seed 0)**: single-page accuracy S-MARQUES / S-ISRI-OCR (real) | 97.7% / 98.5% (published best 96.8% / 95.4%) | `h2h_final.json` → `<set>.s0_vs_published.mean_a`, `mean_b` | `single_page/h2h_final.py` |
+| r2 minus best published, paired per page (mean, 95% CI) | S-MARQUES +0.9 (−0.1, 2.1); S-ISRI-OCR +3.1 (1.5, 5.5), +1.3 (−0.5, 3.4) against the published model re-run | `h2h_final.json` → `s0_vs_published`, `s0_vs_rerun` | same |
+| **Blind test** (36 heaps, 9 settings): joins right / found, heaps and documents resampled | 94.0% (93.4–94.5) / 90.9% (90.1–91.6) | `fresh_docs_review.json` → `overall.precision`, `precision_ci_two_level`, `found`, `found_ci_two_level` | `fresh_docs/review_analyses.py` |
+| Blind test: joins right per setting; mean of the six random profiles | 79.7% (`high`) – 98.1%; 95.4% (92.8–97.2) | `fresh_docs_model1.json`; `fresh_docs_review.json` → `overall.random_profiles_*` | `fresh_docs/report.py`, `review_analyses.py` |
+| Blind test: joins right between two inked edges / with a blank edge | 98.4% / 81.0% (26% of joins) | `fresh_docs_review.json` → `overall.calibration_inked`, `calibration_blank_edge` | `fresh_docs/review_analyses.py` |
+| Blind test: review for 99% per heap | median 3.9% (0.9–17.3%, six settings of nine) | `fresh_docs_review.json` → `settings.<s>.review_99_per_heap` | same |
+| Blind test: heap-1 controls (found, blind → control) | large sheet removed 87.9 → 95.3% (m1), 69.6 → 78.5% (high); 303 random strips removed 87.9 → 87.5% | `fresh_docs_heap1_controls.json` | `fresh_docs/heap1_controls.py` |
+| Previous edge model (v1): single-page accuracy, S-MARQUES (real), 3 seeds | 97.8 ± 0.3% | `seeds_summary.json` → `sets.s_marques.across_seeds.single_tsp_mean` | `single_page/eval_seeds.py summary` |
+| v1: single-page accuracy, S-ISRI-OCR (real), 3 seeds | 97.6 ± 0.6% | `seeds_summary.json` → `sets.s_isri_ocr…single_tsp_mean` | same |
+| v1: calibration error (ECE), seed 0 | 1.8% S-MARQUES, 1.5% S-ISRI-OCR | `posterior_learned.json` (paper `numbers.tex`: `eceOne`, `eceTwo`) | `solver_studies/posterior_learned.py` |
+| v1: review for 99.9% join precision, seed 0 | 41% S-MARQUES, 36% S-ISRI-OCR, 26% Serbian 4 mm | `review_complete.json` → `review_999` | `solver_studies/review_complete.py` |
 | Sideways single page, test set C | 94.7% (93.7–95.4) | `sideways_testC_single_page.json` → `inked_single_page`, `ci95` | `sideways_feed/sideways_eval.py` |
-| Normal-feed test pile: joins found / right / review | 96.1% (95.6–96.6) / 98.5% (98.2–98.7) / 4.2% (3.4–5.4) | `pile_normal_v2_test.json`, `pile_normal_v2_ci95.json` | `large_piles/run_pile.py`, `pile_ci.py` |
-| Sideways test pile | 92.6% (92.1–93.1) / 98.3% (98.1–98.6) / 11.5% (10.3–13.6) | `pile_sideways_test.json`, `pile_sideways_ci95.json` | same |
-| Mixed-feed test pile | 90.8% (89.9–91.5) / 96.6% (96.1–97.0) / 13.4% (11.0–15.6) | `pile_mixed_v2_test.json`, `pile_mixed_v2_ci95.json` | `large_piles/solve_pile.py`, `pile_ci.py` |
+| v1 normal-feed test pile: joins found / right / review | 96.1% (95.6–96.6) / 98.5% (98.2–98.7) / 4.2% (3.4–5.4) | `pile_normal_v2_test.json`, `pile_normal_v2_ci95.json` | `large_piles/run_pile.py`, `pile_ci.py` |
+| v1 sideways test pile | 92.6% (92.1–93.1) / 98.3% (98.1–98.6) / 11.5% (10.3–13.6) | `pile_sideways_test.json`, `pile_sideways_ci95.json` | same |
+| v1 mixed-feed test pile | 90.8% (89.9–91.5) / 96.6% (96.1–97.0) / 13.4% (11.0–15.6) | `pile_mixed_v2_test.json`, `pile_mixed_v2_ci95.json` | `large_piles/solve_pile.py`, `pile_ci.py` |
 | Mixed pile with perfect feed routing: joins found | 94.8% | `pile_mixed_v2_oracle_routing.json` → `combined.true_joins_recovered` | `solve_pile.py --oracle-feed` |
 | Feed detector, inked strips right | 97.8% normal, 98.9% sideways (single-page tests); 97.5% (`sr_pile10k`, older simulator) / 99.7% (test piles); 95.9% mixed pile (413 wrong) | `feed_net.json`, `pile_mixed_v2_test.json` | `python -m strip.feed_net eval` |
 

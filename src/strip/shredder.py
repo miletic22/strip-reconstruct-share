@@ -774,6 +774,31 @@ def spread(p: Params, rng: np.random.Generator) -> Params:
     return q
 
 
+# shredder profiles (model1_reassembly/docs/robustness_plan.md): one shredder and scanner shared by
+# the pages of a case; param_spread then varies each page a little around it
+PROFILE_R = 2.0          # every SPREAD_KEYS knob within x/÷ PROFILE_R of the base value
+PROFILE_SPREAD = 0.1     # within-case spread
+
+
+def draw_profile(rng: np.random.Generator, r: float = PROFILE_R, corner: str | None = None) -> dict[str, float]:
+    """A profile as one factor per knob in SPREAD_KEYS, log-uniform in [1/r, r];
+    corner "low" / "high" puts every knob at 1/r or r."""
+    if corner is not None:
+        return {k: float(r if corner == "high" else 1 / r) for k in SPREAD_KEYS}
+    s = np.log(r)
+    return {k: float(np.exp(rng.uniform(-s, s))) for k in SPREAD_KEYS}
+
+
+def apply_profile(base: Params, factors: dict[str, float], spread: float = PROFILE_SPREAD) -> Params:
+    """The base settings with a profile's factors applied and the within-case spread set."""
+    q = replace(base, param_spread=spread)
+    for k, f in factors.items():
+        setattr(q, k, getattr(base, k) * f)
+    q.ink_loss = min(q.ink_loss, 0.95)
+    q.blur_max = max(q.blur_max, q.blur_min + 0.05)
+    return q
+
+
 # ----------------------------------------------------------------------------- dataset
 
 @dataclass

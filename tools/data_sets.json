@@ -229,6 +229,69 @@
     "data/stage2_lines/train_c"
    ],
    "priority": 2
+  },
+  "sr_robust_range": {
+   "model": 1,
+   "priority": 3,
+   "role": "range check of the shredder profiles (R = 2): 16 random and 2 corner profiles plus two widened-tear checks, 16 training-side pages each; profile in each generator_params.json",
+   "paths": [
+    "data/sr_robust/range",
+    "data/sr_robust/range_extra"
+   ],
+   "dereference": false,
+   "rebuild": "uv run python model1_reassembly/large_piles/make_profile_sets.py range data/sr_robust/range --n 16 --seed 2000; uv run python model1_reassembly/large_piles/make_profile_sets.py range-tear data/sr_robust/range_extra <out.json>"
+  },
+  "sr_robust_train": {
+   "model": 1,
+   "priority": 2,
+   "role": "robustness training cases: 24 per feed of 20 training-side pages, each case its own shredder profile (feed detector, contour calibration); the pools are links into the cases",
+   "paths": [
+    "data/sr_robust/train_normal",
+    "data/sr_robust/train_sideways",
+    "data/sr_robust/train_normal_pool0",
+    "data/sr_robust/train_normal_pool1",
+    "data/sr_robust/train_normal_pool2",
+    "data/sr_robust/train_sideways_pool0",
+    "data/sr_robust/train_sideways_pool1",
+    "data/sr_robust/train_sideways_pool2"
+   ],
+   "dereference": false,
+   "rebuild": "uv run python model1_reassembly/large_piles/make_profile_sets.py train normal|sideways data/sr_robust/train_<feed> <case>; uv run python model1_reassembly/large_piles/make_profile_sets.py pool data/sr_robust/train_<feed>_pool<k> <8 cases>"
+  },
+  "sr_robust_dev": {
+   "model": 1,
+   "priority": 1,
+   "role": "robustness dev piles, 193 pages each of 245 held-out validation pages: 3 normal and 3 sideways single-profile piles, one 3-profile pile per feed, one mixed-feed pile; the *_parts folders hold the multi-profile and mixed parts that the piles link into",
+   "paths": [
+    "data/sr_robust/dev_pages_pdfs",
+    "data/sr_robust/dev_pages_sideways_pdfs",
+    "data/sr_robust/dev_n1",
+    "data/sr_robust/dev_n2",
+    "data/sr_robust/dev_n3",
+    "data/sr_robust/dev_s1",
+    "data/sr_robust/dev_s2",
+    "data/sr_robust/dev_s3",
+    "data/sr_robust/dev_nmulti",
+    "data/sr_robust/dev_nmulti_parts",
+    "data/sr_robust/dev_smulti",
+    "data/sr_robust/dev_smulti_parts",
+    "data/sr_robust/dev_mixed",
+    "data/sr_robust/dev_mixed_parts"
+   ],
+   "dereference": false,
+   "rebuild": "uv run python model1_reassembly/large_piles/make_profile_sets.py dev <name> data/sr_robust"
+  },
+  "edgenet_cache_r2": {
+   "model": 1,
+   "priority": 3,
+   "role": "EdgeNet r2 training caches: one shredder profile per page (R = 2 around the pile settings), normal feed and half sideways; sr_r2_sideways_only is relative links into sr_r2_sideways",
+   "paths": [
+    "runs/robust/cache/sr_r2",
+    "runs/robust/cache/sr_r2_sideways",
+    "runs/robust/cache/sr_r2_sideways_only"
+   ],
+   "dereference": false,
+   "rebuild": "see model1_reassembly/TRAINING.md section 8"
   }
  }
 }

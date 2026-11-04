@@ -341,10 +341,21 @@ def train_a(args) -> None:
         b, t, gid = sample_batch(tr, rng, args.groups, args.per, args.length, args.jitter)
         return b, t, gid, sample_batch.jitter.copy()
 
+    start, resume = 1, Path(str(args.out) + ".resume.pt")
+    if getattr(args, "resume", False) and resume.exists():
+        # a job stopped by tools/run_pool.py restarts here from its last evaluation, not from step 1
+        ck = torch.load(resume, map_location=dev, weights_only=False)
+        net.load_state_dict(ck["state"])
+        opt.load_state_dict(ck["opt"])
+        sched.load_state_dict(ck["sched"])
+        rng.bit_generator.state = ck["rng"]
+        torch.set_rng_state(ck["torch_rng"])
+        start = ck["step"] + 1
+        print(f"resumed from {resume} at step {ck['step']}", flush=True)
     batches = _prefetch(draw, 4) if args.prefetch else iter(draw, None)
     t0 = time.time()
     loss_sum = torch.zeros((), device=dev)
-    for step in range(1, args.steps + 1):
+    for step in range(start, args.steps + 1):
         net.train()
         b, t, gid, jit = next(batches)
         b, t = to_dev(b, dev), to_dev(t, dev)
@@ -378,7 +389,13 @@ def train_a(args) -> None:
             print(f"  val {ev}", flush=True)
             save(args.out, net, {"variant": "a", "step": step, "val": ev, "args": vars_s(args),
                                  "train_seconds": dt})
+            if getattr(args, "resume", False):
+                tmp = Path(str(resume) + ".tmp")
+                torch.save({"state": net.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                            "rng": rng.bit_generator.state, "torch_rng": torch.get_rng_state(), "step": step}, tmp)
+                tmp.replace(resume)
             t0 += time.time() - t0 - dt          # exclude evaluation from the step rate
+    resume.unlink(missing_ok=True)
     total = time.time() - t0
     print(f"trained in {total:.0f}s, {args.steps / total:.2f} steps/s", flush=True)
 
@@ -500,6 +517,9 @@ def main() -> None:
     ap.add_argument("--prefetch", action="store_true", help="sample batches in a background thread")
     ap.add_argument("--max-pages", type=int, help="load at most this many cached pages (memory)")
     ap.add_argument("--init", type=Path, help="variant a: start from this EdgeNet checkpoint")
+    ap.add_argument("--resume", action="store_true",
+                    help="variant a: keep optimiser and sampler state in <out>.resume.pt at every evaluation and "
+                         "continue from it when it exists (a job stopped and restarted loses at most --eval-every steps)")
     a = ap.parse_args()
     (train_a if a.variant == "a" else train_b)(a)
 

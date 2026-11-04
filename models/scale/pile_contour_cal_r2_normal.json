@@ -1,0 +1,33 @@
+{
+ "mu": [
+  0.08670144528150558,
+  -0.41479796171188354,
+  -0.4122549593448639,
+  0.35951533913612366
+ ],
+ "sd": [
+  0.12325742095708847,
+  0.23868106305599213,
+  0.23874150216579437,
+  2.036619186401367
+ ],
+ "w": [
+  -3.6677629947662354,
+  2.606175184249878,
+  3.2603063583374023,
+  2.2029550075531006
+ ],
+ "b": -4.138007640838623,
+ "pi": 0.5000284041971444,
+ "flips": true,
+ "sets": [
+  "data/sr_robust/train_normal_pool0",
+  "data/sr_robust/train_normal_pool1",
+  "data/sr_robust/train_normal_pool2"
+ ],
+ "top1_pooled": {
+  "data/sr_robust/train_normal_pool0": 0.7142,
+  "data/sr_robust/train_normal_pool1": 0.649,
+  "data/sr_robust/train_normal_pool2": 0.6621
+ }
+}
