@@ -11,6 +11,8 @@ on exactly the same strips: those present in the diagnostic input, minus the lar
   HighRand      high/heap1, the same
   MOneRandZero  m1/heap0 (no long strips) without 303 random strips: the size control on a heap without them
 Diagnostic inputs: <diag>/input/<name>/<heap>, outputs <diag>/model1/<name>/<heap> (m1 no-tall: name m1)."""
+from __future__ import annotations
+
 import json
 import sys
 from pathlib import Path
@@ -34,27 +36,44 @@ def score(J: list, truth: list, E: set) -> tuple[float, float, int]:
     return sum(j in good for j in J) / len(J), sum(t in found for t in truth) / len(truth), len(J)
 
 
+def evaluate(root: Path, diag: Path, key: str) -> dict | None:
+    """The control's scores against the blind run on the same strips, or None if it has not run."""
+    name, s, h = RUNS[key]
+    d = diag / "model1" / name / h
+    if not (d / "result.json").exists():
+        return None
+    g = json.loads((root / "answers" / s / h / "ground_truth.json").read_text())
+    tall = {p["page_id"] for p in g["pages"].values() if p["height_px"] > 5000}
+    kept = {e["id"] for e in json.loads((diag / "input" / name / h / "manifest.json").read_text())["pieces"]}
+    E = {p for p in kept if g["pieces"][p]["page_id"] not in tall}
+    # a kept strip whose page neighbour was removed has no true partner on that side and the solver
+    # must join it to something: leave such strips out, or random removal looks like a precision loss
+    for page in g["pages"].values():
+        ids = [x for x in page["strip_ids"] if x is not None]
+        for a, b in zip(ids, ids[1:]):
+            if (a in kept) != (b in kept):
+                E.discard(a), E.discard(b)
+    truth = []
+    for page in g["pages"].values():
+        ids = [x for x in page["strip_ids"] if x is not None]
+        truth += [(a, b) for a, b in zip(ids, ids[1:]) if a in E and b in E]
+    bp, bf, bn = score(joins(root / "model1" / s / h, h), truth, E)
+    p, f, n = score(joins(d, h), truth, E)
+    return {"setting": s, "heap": h, "strips_evaluated": len(E), "true_joins": len(truth),
+            "base_precision": bp, "precision": p, "base_found": bf, "found": f, "base_joins": bn, "joins": n}
+
+
 def main():
     root, diag, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     res = {}
-    for key, (name, s, h) in RUNS.items():
-        d = diag / "model1" / name / h
-        if not (d / "result.json").exists():
+    for key in RUNS:
+        r = evaluate(root, diag, key)
+        if r is None:
             print("not run:", key)
             continue
-        g = json.loads((root / "answers" / s / h / "ground_truth.json").read_text())
-        tall = {p["page_id"] for p in g["pages"].values() if p["height_px"] > 5000}
-        kept = {e["id"] for e in json.loads((diag / "input" / name / h / "manifest.json").read_text())["pieces"]}
-        E = {p for p in kept if g["pieces"][p]["page_id"] not in tall}
-        truth = []
-        for page in g["pages"].values():
-            ids = [x for x in page["strip_ids"] if x is not None]
-            truth += [(a, b) for a, b in zip(ids, ids[1:]) if a in E and b in E]
-        bp, bf, bn = score(joins(root / "model1" / s / h, h), truth, E)
-        p, f, n = score(joins(d, h), truth, E)
-        res[key] = {"setting": s, "heap": h, "strips_evaluated": len(E), "true_joins": len(truth),
-                    "base_precision": bp, "precision": p, "base_found": bf, "found": f, "base_joins": bn, "joins": n}
-        print(key, f"precision {100 * bp:.1f} -> {100 * p:.1f}, found {100 * bf:.1f} -> {100 * f:.1f}", flush=True)
+        res[key] = r
+        print(key, f"precision {100 * r['base_precision']:.1f} -> {100 * r['precision']:.1f}, "
+              f"found {100 * r['base_found']:.1f} -> {100 * r['found']:.1f}", flush=True)
     out.write_text(json.dumps(res, indent=1))
 
 

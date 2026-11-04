@@ -97,20 +97,9 @@ def score(i: int) -> tuple | None:
     if i in SCORES:
         return SCORES[i]
     sys.path.insert(0, str(ROOT / "model1_reassembly/fresh_docs"))
-    import heap1_controls as H     # noqa: E402
-    import json
-    key, name, heap = CONTROLS[i][:3]
-    s = H.RUNS[key][1]
-    g = json.loads((ROOT / "data/sr_fresh/answers" / s / heap / "ground_truth.json").read_text())
-    tall = {p["page_id"] for p in g["pages"].values() if p["height_px"] > 5000}
-    kept = {e["id"] for e in json.loads((DIAG / "input" / name / heap / "manifest.json").read_text())["pieces"]}
-    E = {p for p in kept if g["pieces"][p]["page_id"] not in tall}
-    truth = []
-    for page in g["pages"].values():
-        ids = [x for x in page["strip_ids"] if x is not None]
-        truth += [(a, b) for a, b in zip(ids, ids[1:]) if a in E and b in E]
-    base = H.score(H.joins(ROOT / "data/sr_fresh/model1" / s / heap, heap), truth, E)
-    new = H.score(H.joins(DIAG / "model1" / name / heap, heap), truth, E)
+    import heap1_controls as H     # noqa: E402   the same scoring as the results file
+    r = H.evaluate(ROOT / "data/sr_fresh", DIAG, CONTROLS[i][0])
+    base, new = (r["base_precision"], r["base_found"], 0), (r["precision"], r["found"], 0)
     SCORES[i] = (base, new)
     return SCORES[i]
 
@@ -153,7 +142,7 @@ def draw() -> str:
             except Exception as e:          # noqa: BLE001   show it, keep drawing
                 row += f"   {R}score error: {e}{X}"
         out.append(row)
-    out.append(f"{D}precision/found: blind run → control, on the same strips (kept, without the large sheet); "
+    out.append(f"{D}precision/found: blind run → control, on the same strips (kept, without the large sheet or any strip whose neighbour was removed); "
                f"mem = resident memory of the solver processes (GPU memory not included){X}")
     if (DIAG / "model1/m1/heap1/result.json").exists():
         out.append(f"{D}done earlier: m1 heap 1, large sheet out: precision 95.2 → 97.6, found 87.9 → 95.3{X}")

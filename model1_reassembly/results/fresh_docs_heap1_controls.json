@@ -1,0 +1,26 @@
+{
+ "MOneNoTall": {
+  "setting": "m1",
+  "heap": "heap1",
+  "strips_evaluated": 11084,
+  "true_joins": 10877,
+  "base_precision": 0.9522197889707347,
+  "precision": 0.976448422044277,
+  "base_found": 0.8794704422175232,
+  "found": 0.9529281971131746,
+  "base_joins": 10046,
+  "joins": 10615
+ },
+ "MOneRandZero": {
+  "setting": "m1",
+  "heap": "heap0",
+  "strips_evaluated": 13466,
+  "true_joins": 12936,
+  "base_precision": 0.9775485918286394,
+  "precision": 0.9766872135293188,
+  "base_found": 0.9525355596784169,
+  "found": 0.9553957946815089,
+  "base_joins": 12605,
+  "joins": 12654
+ }
+}
