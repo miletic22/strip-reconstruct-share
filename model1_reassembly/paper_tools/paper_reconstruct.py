@@ -229,7 +229,8 @@ def page_stats(ds: Path, set_name: str):
 
 
 def main():
-    SRD, SRF = Path("runs/deep/sr_test_4mm"), Path("data/shred_sr_test")
+    SRD = Path(os.environ.get("SR_UPRIGHT_DIR", "runs/deep/sr_test_4mm"))   # r2 figure: one-page subsets, runs/compat_r2/fig/*
+    SRF = Path(os.environ.get("SR_FLIP_DIR", "data/shred_sr_test"))
     D1, D2 = Path("data/s_marques"), Path("data/s_isri_ocr")
     page = "parl_973d4744_p14/p0"
     sr_shown, sr_ok, sr_m, sr_acc = solve_page(SRD, "sr_test_4mm", page)
