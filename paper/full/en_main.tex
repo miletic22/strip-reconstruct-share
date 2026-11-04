@@ -11,7 +11,7 @@
 \usepackage{cite}
 \graphicspath{{../figs/}}
 \input{numbers}
-\input{fresh_numbers}
+\input{generated/fresh_numbers}
 \definecolor{draftgray}{HTML}{6B7684}
 
 \begin{document}
@@ -134,7 +134,7 @@ Ours, 3 seeds & \finOneSeeds & \finTwoSeeds \\
 \caption{Blind test, per setting (four heaps each). Prec.: join precision (\%), with a 95\% interval resampling heaps, then documents. Found: true joins recovered (\%). Inked, Blank: precision of joins between two inked edges and of joins with a blank edge (\%). ECE: expected calibration error of the join probabilities (\%). Review: share of a heap's joins (\%) to check, least confident first, for 99\% precision; median of the four heaps (range).}
 \label{tab:blind}
 \setlength{\tabcolsep}{3pt}
-\input{fresh_main_en}
+\input{generated/fresh_main_en}
 \end{table*}
 
 \textbf{Calibration and review in the heaps.} The join probabilities of the heap pipeline are calibrated in six settings of nine (ECE \bEceLo--\bEceHi\%), less so in \texttt{m0} (\bMZeroEce\%) and \texttt{high} (\bHighEce\%; Fig.~\ref{fig:heaprel}). The miscalibration is at blank edges: over all heaps, ECE is \bInkEce\% for joins between inked edges and \bBlankEce\% for joins with a blank edge, and \bWrongNinetyNine\% of all wrong joins are given a probability of 0.99 or more. A blank edge carries no evidence against another blank edge, yet a join between them can look sure when no alternative scores better. Reviewing one heap least confident first, a person reaches 99\% precision after a median of \bRevHeapMed\% of its joins (\bRevHeapLo--\bRevHeapHi\% across the heaps of the six settings other than \texttt{low}, \texttt{m0} and \texttt{high}; Table~\ref{tab:blind}). 99.9\% is out of reach in \texttt{low}, \texttt{high} and \texttt{m0}, where more than one join in a thousand is wrong among the most confident. These shares are computed with the answer key and assume a reviewer who never errs; they also cover only the joins made, not the true joins missed.

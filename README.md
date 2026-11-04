@@ -36,7 +36,7 @@ documents.
   strips are largely unsolved. See the paper's limitations.
 
 Paper: `paper/full/en_main.tex` and `en_appendix.tex` (English),
-`paper/full/sr_main_radna_verzija.tex` and `sr_dodatak.tex` (Serbian), built by
+`paper/full/sr_main.tex` and `sr_dodatak.tex` (Serbian), built by
 `paper/full/build.sh` into `en_main.pdf`, `en_appendix.pdf`, `sr_main.pdf` and
 `sr_dodatak.pdf`. Story page (Serbian): `demo3/`.
 
