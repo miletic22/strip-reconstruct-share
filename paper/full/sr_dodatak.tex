@@ -11,8 +11,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \graphicspath{{../figs/sr/}{../figs/}}
-\input{numbers_sr}
-\input{fresh_numbers_sr}
+\input{generated/numbers_sr}
+\input{generated/fresh_numbers_sr}
 \definecolor{draftgray}{HTML}{6B7684}
 \renewcommand{\figurename}{Slika}
 \renewcommand{\tablename}{Tabela}
@@ -105,7 +105,7 @@ Simulator ima 30 parametara šredera i skenera (Tabela~\ref{tab:settings}). \emp
 \label{tab:settings}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_settings_sr}
+\input{generated/fresh_settings_sr}
 \end{table*}
 
 \begin{figure*}[t]
@@ -126,7 +126,7 @@ Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice.
 \label{tab:heaps}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_heaps_sr}
+\input{generated/fresh_heaps_sr}
 \end{table}
 
 \textbf{Kalibracija i provera po gomili.} Tabela~\ref{tab:calib} daje kalibraciju verovatnoća spojeva u gomilama po podešavanju, odvojeno po ivicama koje spoj spaja, i obim provere za 99,9\% po gomili. Spoj je spoj \emph{s praznom ivicom} kada bilo koja od dve ivice prema odgovorima nema teksta (prazna, ivica stranice ili redak tekst). Spojevi dve ivice s mastilom dobro su kalibrisani na svim podešavanjima osim \texttt{high}; spojevi s praznom ivicom svuda su previše sigurni. Udeli za 99,9\% jako se razlikuju od gomile do gomile, jer svaki zavisi od mesta nekoliko pogrešnih spojeva.
@@ -137,7 +137,7 @@ Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice.
 \label{tab:calib}
 \small
 \setlength{\tabcolsep}{5pt}
-\input{fresh_calib_sr}
+\input{generated/fresh_calib_sr}
 \end{table*}
 
 \textbf{Po pismu i izdavaču.} Tabela~\ref{tab:breakdown} deli preciznost spojeva po pismu i izdavaču dokumenta gornje trake spoja. Pismo i izdavač se preklapaju: 440 od 453 latinične stranice su Narodne skupštine. Unutar Narodne skupštine (144 ćirilična i 243 latinična dokumenta, zbirno za sva podešavanja, intervali uz ponovno uzorkovanje dokumenata) ćirilične stranice dostižu \bNaCyr\% [\bNaCyrLo; \bNaCyrHi], a latinične \bNaLat\% [\bNaLatLo; \bNaLatHi]: mala razlika, iako se dokumenti razlikuju i po još ponečemu osim pisma. Dva grada su najlakši izdavači; 46 stranica Agencije za energetiku je na većini podešavanja nekoliko poena ispod ostalih.
@@ -148,7 +148,7 @@ Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice.
 \label{tab:breakdown}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_breakdown_sr}
+\input{generated/fresh_breakdown_sr}
 \end{table}
 
 \textbf{Sigurni pogrešni spojevi.} Tabela~\ref{tab:wrong} opisuje 50 najsigurnijih pogrešnih spojeva svakog podešavanja: većina spaja ivicu bez teksta, a na \texttt{low}, \texttt{high} i \texttt{m0} svih 50 imaju verovatnoću iznad 0,998. Verovatnoća zavisi od toga koliko je spoj bolji od drugih mogućnosti, a praznu ivicu nijedna druga mogućnost ne nadmašuje.
@@ -159,7 +159,7 @@ Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice.
 \label{tab:wrong}
 \small
 \setlength{\tabcolsep}{4pt}
-\input{fresh_wrong_sr}
+\input{generated/fresh_wrong_sr}
 \end{table}
 
 \textbf{Ocenjivanje.} Spoj se računa kao tačan kada su njegove dve trake susedi na stranici. Ako se traži i da je program obe trake okrenuo kako treba i poređao ih pravim redom, preciznost se menja najviše za \bStrictGap{} poena na bilo kom podešavanju. Samo \bDupPages{} od \bPages{} stranica ima gotovo istovetnu stranicu u nekoj ranijoj zbirci (Žakarov indeks nizova od pet znakova $\ge$0,5, mera korišćena i za raniji test skup); bez njihovih dokumenata preciznost je \bDupPrecWithout\% umesto \bDupPrecAll\%. Sistem je svaku gomilu obradio kao normalno ubačen papir, pa nijedna traka nije poslata mreži za bočno ubačen papir; pošto su sve gomile bile normalno ubačene, ovo proverava samo jedan slučaj.
@@ -172,7 +172,7 @@ Slika~\ref{fig:settings} prikazuje podešavanja na istim trakama jedne stranice.
 \label{tab:controls}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_controls_sr}
+\input{generated/fresh_controls_sr}
 \end{table}
 
 \textbf{Trajanje.} Jedna gomila obrađivala se 15--27 minuta na laptopu, jedna ili dve istovremeno; 36 gomila trajalo je oko sedam sati.

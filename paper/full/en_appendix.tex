@@ -11,7 +11,7 @@
 \usepackage{cite}
 \graphicspath{{../figs/}}
 \input{numbers}
-\input{fresh_numbers}
+\input{generated/fresh_numbers}
 \definecolor{draftgray}{HTML}{6B7684}
 
 
@@ -102,7 +102,7 @@ The six random profiles were drawn, with fixed seeds, for the development piles,
 \label{tab:settings}
 \small
 \setlength{\tabcolsep}{4pt}
-\input{fresh_settings_en}
+\input{generated/fresh_settings_en}
 \end{table*}
 
 \begin{figure*}[t]
@@ -123,7 +123,7 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \label{tab:heaps}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_heaps_en}
+\input{generated/fresh_heaps_en}
 \end{table}
 
 \textbf{Calibration and review per heap.} Table~\ref{tab:calib} gives the calibration of the heap join probabilities per setting, split by the edges a join connects, and the 99.9\% review share per heap. A join is a \emph{blank-edge} join when either edge it connects has no text in the answer key (blank, page edge or sparse). Joins between inked edges are well calibrated in every setting but \texttt{high}; blank-edge joins are overconfident everywhere. The 99.9\% shares vary strongly between heaps, since each is set by the rank of a few wrong joins.
@@ -134,7 +134,7 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \label{tab:calib}
 \small
 \setlength{\tabcolsep}{5pt}
-\input{fresh_calib_en}
+\input{generated/fresh_calib_en}
 \end{table*}
 
 \textbf{Per script and publisher.} Table~\ref{tab:breakdown} splits join precision by the script and publisher of the document of a join's upper strip. Script and publisher are confounded: 440 of the 453 Latin pages are the National Assembly's. Within the National Assembly (144 Cyrillic and 243 Latin documents, pooled over settings, intervals resampling documents), Cyrillic pages reach \bNaCyr\% [\bNaCyrLo, \bNaCyrHi] and Latin pages \bNaLat\% [\bNaLatLo, \bNaLatHi]: a small difference, though the documents differ in more than script. The two cities are the easiest publishers; the Energy Agency's 46 pages are a few points below the rest under most settings.
@@ -145,7 +145,7 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \label{tab:breakdown}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_breakdown_en}
+\input{generated/fresh_breakdown_en}
 \end{table}
 
 \textbf{Confident wrong joins.} Table~\ref{tab:wrong} describes the 50 most confident wrong joins of each setting: most connect an edge without text, and in \texttt{low}, \texttt{high} and \texttt{m0} all 50 have a probability above 0.998. The probability rests on how far a join beats its alternatives, and a blank edge has no alternative that beats it either.
@@ -156,7 +156,7 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \label{tab:wrong}
 \small
 \setlength{\tabcolsep}{4pt}
-\input{fresh_wrong_en}
+\input{generated/fresh_wrong_en}
 \end{table}
 
 \textbf{Scoring.} A join counts as correct when its two strips are neighbours on the page. Requiring also that the solver turned both strips the right way and ordered them correctly changes precision by at most \bStrictGap{} points in any setting. Only \bDupPages{} of the \bPages{} pages have a near-duplicate in an earlier corpus (character 5-gram Jaccard $\ge$0.5, the measure used for the earlier test set); without their documents precision is \bDupPrecWithout\% instead of \bDupPrecAll\%. The feed detector processed every heap as normal feed, so no strip went to the sideways model; since all heaps were normal feed, this checks the detector on one class only.
@@ -169,7 +169,7 @@ Fig.~\ref{fig:settings} shows the settings on the same strips of one page. The r
 \label{tab:controls}
 \small
 \setlength{\tabcolsep}{3pt}
-\input{fresh_controls_en}
+\input{generated/fresh_controls_en}
 \end{table}
 
 \textbf{Running time.} A heap took 15--27 minutes on the laptop, one or two at a time; the 36 heaps took about seven hours.

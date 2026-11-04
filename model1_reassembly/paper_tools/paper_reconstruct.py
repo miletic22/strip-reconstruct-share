@@ -25,7 +25,7 @@ from strip.global_solve import tsp_paths
 GAP = np.array([226, 224, 218], np.uint8)
 OK, BAD, FLAG = (31, 138, 76), (214, 69, 69), (235, 104, 52)
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "paper/figs/appendix_recon.pdf")
-SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr.tex
+SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr_main.tex and sr_dodatak.tex
 L = (lambda en, sr: sr if SR else en)
 strips_sr = lambda n: f"{n} " + ("trake" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "traka")
 plt.rcParams.update({"font.family": "serif", "font.size": 7.5, "axes.titlesize": 7.5})

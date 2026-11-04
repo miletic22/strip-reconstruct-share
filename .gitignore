@@ -24,7 +24,7 @@ paper/figs/appendix_sim.pdf
 paper/figs/appendix_recon.pdf
 paper/figs/appendix_recon.json
 paper/full/*.pdf
-paper/full/numbers_sr.tex
+paper/full/generated/numbers_sr.tex
 paper/figs/sr/appendix_*
 paper/figs/sr/seam_*.jpg
 paper/figs/sr/*.json

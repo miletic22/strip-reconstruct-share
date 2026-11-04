@@ -2,13 +2,14 @@
 
     python3 paper/full/fresh_tables.py
 
-Reads model1_reassembly/results/fresh_docs_model1.json (fresh_docs/report.py) and writes, next to
-this file, fresh_numbers.tex / fresh_numbers_sr.tex (macros) and fresh_<table>_{en,sr}.tex. The
+Reads model1_reassembly/results/fresh_docs_model1.json (fresh_docs/report.py) and writes, into
+generated/, fresh_numbers.tex / fresh_numbers_sr.tex (macros) and fresh_<table>_{en,sr}.tex. The
 Serbian files use a decimal comma and a dot as thousands separator, as numbers_sr.tex."""
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+OUT = HERE / "generated"
 RES = json.loads((HERE.parents[1] / "model1_reassembly/results/fresh_docs_model1.json").read_text())
 S = RES["settings"]
 RES_DIR = HERE.parents[1] / "model1_reassembly/results"
@@ -304,13 +305,14 @@ def settings_table(lang: str) -> str:
 
 
 def main():
-    (HERE / "fresh_numbers.tex").write_text(macros("en"))
-    (HERE / "fresh_numbers_sr.tex").write_text(macros("sr"))
+    OUT.mkdir(exist_ok=True)
+    (OUT / "fresh_numbers.tex").write_text(macros("en"))
+    (OUT / "fresh_numbers_sr.tex").write_text(macros("sr"))
     for name, f in (("main", main_table), ("heaps", heap_table), ("breakdown", breakdown_table),
                     ("settings", settings_table), ("wrong", wrong_table), ("calib", calib_table), ("controls", controls_table)):
         for lang in ("en", "sr"):
-            (HERE / f"fresh_{name}_{lang}.tex").write_text(f(lang))
-    print("written:", sorted(p.name for p in HERE.glob("fresh_*.tex")))
+            (OUT / f"fresh_{name}_{lang}.tex").write_text(f(lang))
+    print("written:", sorted(p.name for p in OUT.glob("fresh_*.tex")))
 
 
 if __name__ == "__main__":

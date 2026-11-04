@@ -24,7 +24,7 @@ PDF = Path("data/sr_gov_pdfs/test/parl_973d4744_p14.pdf")
 CLEAN, DAMAGED, D3 = Path("data/shred_sr_test"), Path("data/shred_sr_test_damaged"), Path("data/s_cdip")
 GAP_RGB = np.array([226, 224, 218], np.uint8)     # neutral ground between strips
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "paper/figs/appendix_sim.pdf")
-SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr.tex
+SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr_main.tex and sr_dodatak.tex
 L = (lambda en, sr: sr if SR else en)
 plt.rcParams.update({"font.family": "serif", "font.size": 7.5, "axes.titlesize": 7.5})
 

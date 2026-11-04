@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "paper/figs")
-SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr.tex
+SR = os.environ.get("FIG_LANG") == "sr"                      # Serbian labels for paper/full/sr_main.tex and sr_dodatak.tex
 L = (lambda en, sr: sr if SR else en)
 OUT.mkdir(parents=True, exist_ok=True)
 # Validated categorical slots (light mode): blue, orange, aqua

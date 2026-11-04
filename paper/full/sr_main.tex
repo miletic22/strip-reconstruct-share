@@ -11,8 +11,8 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \graphicspath{{../figs/sr/}{../figs/}}
-\input{numbers_sr}
-\input{fresh_numbers_sr}
+\input{generated/numbers_sr}
+\input{generated/fresh_numbers_sr}
 \definecolor{draftgray}{HTML}{6B7684}
 \renewcommand{\figurename}{Slika}
 \renewcommand{\tablename}{Tabela}
@@ -136,7 +136,7 @@ Naš sistem, tri obučavanja & \finOneSeeds & \finTwoSeeds \\
 \caption{Slepi test, po podešavanju (po četiri gomile). Prec.: preciznost spojeva (\%), sa 95\% intervalom dobijenim ponovnim uzorkovanjem gomila, pa dokumenata. Nađeno: pronađeni pravi spojevi (\%). S mastilom, Prazna: preciznost spojeva dve ivice s mastilom i spojeva s praznom ivicom (\%). ECE: prosečno odstupanje verovatnoće od preciznosti (\%). Provera: udeo spojeva gomile (\%) koje treba proveriti, od najnesigurnijih, za 99\% preciznosti; medijana četiri gomile (raspon).}
 \label{tab:blind}
 \setlength{\tabcolsep}{3pt}
-\input{fresh_main_sr}
+\input{generated/fresh_main_sr}
 \end{table*}
 
 \textbf{Kalibracija i provera u gomilama.} Verovatnoće spojeva u gomilama kalibrisane su na šest od devet podešavanja (ECE \bEceLo--\bEceHi\%), manje na \texttt{m0} (\bMZeroEce\%) i \texttt{high} (\bHighEce\%; Sl.~\ref{fig:heaprel}). Odstupanje je na praznim ivicama: na svim gomilama ECE je \bInkEce\% za spojeve dve ivice s mastilom i \bBlankEce\% za spojeve s praznom ivicom, a \bWrongNinetyNine\% svih pogrešnih spojeva dobija verovatnoću 0,99 ili veću. Prazna ivica ne daje nikakav trag protiv druge prazne ivice, a ipak spoj među njima može izgledati siguran kada nijedna druga mogućnost nije bolja. Proveravajući jednu gomilu od najnesigurnijih spojeva, čovek dostiže 99\% preciznosti posle provere medijalno \bRevHeapMed\% spojeva (\bRevHeapLo--\bRevHeapHi\% na gomilama šest podešavanja osim \texttt{low}, \texttt{m0} i \texttt{high}; Tabela~\ref{tab:blind}). 99,9\% nije dostižno na \texttt{low}, \texttt{high} i \texttt{m0}, gde je među najsigurnijim spojevima pogrešan više od jednog u hiljadu. Ovi udeli izračunati su uz odgovore i uz pretpostavku da čovek ne greši; obuhvataju samo napravljene spojeve, ne i propuštene prave.
