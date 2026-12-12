@@ -49,7 +49,7 @@
 % --- Model sizes and training data (documents) ------------------------------------------
 \newcommand{\fillParams}{1.9\,M} % M2/MODEL_CARD.md, Components table "U-Net, 1.9 M parameters"; exact count 1,928,417 from loading models/stage2/fill_v3.pt (see review/model2_inventory.md)
 \newcommand{\fillParamsExact}{1{,}928{,}417} % counted from models/stage2/fill_v3.pt (share repo weights), 2026-12-11; no document states it
-\newcommand{\recParamsExact}{5{,}357{,}215} % counted from models/stage2/rec_v3.pt, 2026-12-11; no document states it [pending: Goran to confirm]
+\newcommand{\recParamsExact}{5{,}357{,}215} % counted from models/stage2/rec_v3.pt state dict (params excl. BN running stats; 5,360,489 incl. buffers), rechecked 2026-12-12
 \newcommand{\recChars}{206}      % M2/MODEL_CARD.md "CRNN + CTC, 206 characters"; charset stored in rec_v3.pt
 \newcommand{\fillPages}{553}     % M2/MODEL_CARD.md Components table; INV 6.4 "553 pages from sets a/b/c" (DATA.md: sets shred_sr_train_{a,b,c}, each a shredding of the training corpus, --exclude_heldout; INV 3: 510 pages each; so 553 = usable pages of three shreddings of the 459 training pages)
 \newcommand{\linesOne}{143{,}578} % M2/TRAINING.md step 1 / MODEL_CARD.md
@@ -117,7 +117,7 @@
 \newcommand{\trainProperPages}{459} % same ("the other 459 pages")
 %
 % --- Pending (no source found) ----------------------------------------------------------
-\newcommand{\dTwoWidth}{The companion paper's realism check simulates strips about 7.9\,mm wide; that is its simulator's calibrated blade pitch, set from the median width of the real D3 strips, not a measurement of D2's strips. D2's real strips are about 7\,mm wide: the median paper width of the strip scans is 84 pixels at 300\,dpi (7.1\,mm; 10th--90th percentile 6.8--7.6\,mm), measured on the masks of the original release} % 7.9 mm: share repo model1_reassembly/single_page/calibrate_shredder.py:62 (7.95 mm pitch) and :375 (pitch = D3 median width x FRAY_WIDTH_LOSS); D2 width: INV and MODEL_CARD '7 mm' (INV's earlier '11 mm' corrected); no result or code file in the share repo states it
+\newcommand{\dTwoWidth}{The companion paper's realism check simulates strips about 7.9\,mm wide; that is its simulator's calibrated blade pitch, set from the median width of the real D3 strips, not a measurement of D2's strips. D2's real strips are about 7\,mm wide: the median paper width of the strip scans is 84 pixels at 300\,dpi (7.1\,mm; 10th--90th percentile 6.8--7.6\,mm), measured on the masks of the original release} % 7.9 mm: share repo model1_reassembly/single_page/calibrate_shredder.py:62 (7.95 mm pitch) and :375 (pitch = D3 median width x FRAY_WIDTH_LOSS); D2 width: INV 3.5/6.1 '11 mm' vs INV 6.4 + MODEL_CARD '7 mm'; D2 width measured by scripts/measure_d2_width.py -> generated/d2_strip_width.json (median 84 px, p10 80, p90 90; 507 strips), 2026-12-12
 \newcommand{\composeNarrow}{9}   % M2/page_frame/a4_compose.py docstring: compose leaves pages ~9% too narrow on simulated 4 mm
 %
 % --- Development tables for the supplement (INV; no shipped run output; development numbers) ---

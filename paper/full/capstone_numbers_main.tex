@@ -1,0 +1,7 @@
+% Number overrides for en_main.tex only (numbers.tex is shared with the Serbian build and is not edited).
+% \fCllrOne: numbers.tex has 0.032, a second rounding of the stored value.
+%   source: strip-reconstruct-share model1_reassembly/results/forensic_lr_r2.json, S-MARQUES "pile" cllr = 0.0315
+%   (the journal version prints the same value; see model1_paper/full/numbers.tex round-2 comment).
+\renewcommand{\fCllrOne}{0.0315}
+% All other new macros (\j...) are read from ../journal/generated/journal_numbers.tex, which names
+% the source result file on each line.
