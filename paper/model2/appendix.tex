@@ -1,45 +1,56 @@
-\documentclass[preprint,12pt,authoryear]{elsarticle}
+\documentclass[conference]{IEEEtran}
+% abstract without the "Abstract---" run-in label
+\makeatletter\renewenvironment{abstract}{\par\noindent\small\bfseries\ignorespaces}{\par\vspace{0.6\baselineskip}}\makeatother
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage{adjustbox}
-\usepackage{array}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \input{numbers2}
-\newcommand{\pend}[1]{\textcolor{red!70!black}{[pending: #1]}}
-\journal{Expert Systems with Applications}
-\makeatletter
-\AtBeginDocument{\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
-  \def\@oddfoot{\footnotesize\itshape Supplementary material\hfill}\let\@evenfoot\@oddfoot}}
-\makeatother
-\renewcommand{\thesection}{\Alph{section}}
-\renewcommand{\thetable}{S\arabic{table}}
+% items waiting for the author: pure red, in square brackets, starting with "Goran:"
+\newcommand{\pend}[1]{\textcolor{red}{[Goran: #1]}}
+\definecolor{draftgray}{HTML}{6B7684}
+% float placement: keep tables close to their first mention
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{2}\setcounter{totalnumber}{5}
 
+% sections A, B, ...; subsections A.1, A.2, ... (the main text cites "Supplement, Sec. A.1"); tables S1, S2, ...
+\renewcommand{\thesection}{\Alph{section}}
+\makeatletter
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsectiondis}{\thesection.\arabic{subsection}.}
+\makeatother
+\renewcommand{\thetable}{S\arabic{table}}
 \begin{document}
-\begin{frontmatter}
-\title{Supplementary material for ``Making reassembled strip-shredded pages readable: marked ink restoration and text recognition for Serbian documents''\tnoteref{t1}}
-\tnotetext[t1]{Draft, 11 December 2026. Not peer reviewed.}
-\author{Goran Mileti\'c}
-% corresponding-author email added at submission
-\affiliation{organization={Minerva University}, city={San Francisco}, country={USA}}
+
+\title{Making Reassembled Strip-Shredded Pages Readable: Marked Ink Restoration and Text Recognition for Serbian Documents: Supplementary Material}
+
+\author{\IEEEauthorblockN{Goran Mileti\'c}
+\IEEEauthorblockA{\textcolor{draftgray}{Draft, 12 December 2026. Not peer reviewed. Supplementary material for the main text.}}}
+
+\maketitle
+
 \begin{abstract}
 This supplement gives the development history, all settings, per-document results, robustness and error tables, and the real-shred check for the main paper. All Serbian shreds are simulated.
 \end{abstract}
-\end{frontmatter}
 
-Section~\ref{app:dev} gives the development history; then follow all settings (Section~\ref{app:settings}), per-document results (Section~\ref{app:perdoc}), more robustness and error tables (Sections~\ref{app:robust}--\ref{app:errors}), the real-shred data (Section~\ref{app:d2}), and notes on sources and deviations (Section~\ref{app:sources}). Every number is read from a macro whose source file in the project repository (commit \texttt{b0f7371}) is recorded in the paper's source files. Numbers marked \emph{development} come from the project report \texttt{readable\_pdf\_investigation.md} (``the report''), whose run outputs are not shipped; they were used to choose settings and are not test results. Tables in this supplement give shares as decimals (0.706 = 70.6\%); the text gives some shares in percent, as the main paper does. Terms follow Table~1 of the main paper.
+Section~\ref{app:dev} gives the development history; then follow all settings (Section~\ref{app:settings}), per-document results (Section~\ref{app:perdoc}), more robustness and error tables (Sections~\ref{app:robust}--\ref{app:errors}), the real-shred data (Section~\ref{app:d2}), and notes on sources and deviations (Section~\ref{app:sources}). Every number is read from a macro whose source file in the project repository (commit \texttt{b0f7371}) is recorded in the paper's source files. Numbers marked \emph{development} come from the project report \texttt{readable\_pdf\_investigation.md} (``the report''), whose run outputs are not shipped; they were used to choose settings and are not test results. Tables in this supplement give shares as decimals (0.706 = 70.6\%); the text gives some shares in percent, as the main paper does. Terms follow Table~I of the main paper.
 
 %==========================================================================
-\section{Development history}
+\section{Development History}
 \label{app:dev}
 
-\subsection{A stopping test set in advance (``kill test''): standard OCR fails at 4\,mm}
+\subsection{A Stopping Test Set in Advance (``Kill Test''): Standard OCR Fails at 4\,mm}
 Before building anything, we asked whether a standard OCR engine could read reassembled 4\,mm pages if the strips were placed well. We set a stopping bar in advance: if no placement let Tesseract reach word recall 0.90 on any page, a text layer from standard OCR would be abandoned. On \devPages{} development pages in their true order (Table~\ref{tab:kill}), no placement reached the bar on any page. Even oracle placement, which places each strip by matching it to the clean original, read only \kOrInkR{}, against \kCleanR{} for the clean page. PaddleOCR (PP-OCRv5) behaved the same on one page: \paddleClean{} clean, \paddleLo--\paddleHi{} on every placement (report \S{}6.1). The letters damaged at the cuts, not the placement, set the limit. This result led to the trained line reader. ``Brightness'' renders the strips as scanned; ``ink map'' renders the model's estimate of ink, which Model~1 uses for display. All placements use the true strip order.
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Kill test (development): Tesseract on \devPages{} simulated Serbian pages in true order, under four placements. Word recall median over pages; pages reaching 0.90; median share of 4+ letter words found within one edit. Report \S{}6.1.}
 \label{tab:kill}
@@ -57,13 +68,13 @@ Oracle placement, ink map & \kOrInkR & \kOrInkP & \kOrInkE \\
 \end{tabular}}
 \end{table}
 
-\subsection{Vertical shift between neighbouring strips}
+\subsection{Vertical Shift Between Neighbouring Strips}
 On \shiftPairs{} true-neighbour pairs of 15 development pages, EdgeNet's shift estimate had a mean absolute error of \shiftEdge\,px (median \shEdgeMed\,px; share within 3\,px \shEdgeIn; share off by more than half a line \shEdgeFar), against \shiftInk\,px for matching ink profiles (median \shInkMed\,px; within 3\,px \shInkIn; off by half a line \shInkFar) and \shNone\,px for no shift at all (report \S{}6.1). The page frame therefore starts from EdgeNet's shifts. On four development pages, the per-strip fit of the page frame (stretch and shift) then reduced the median misalignment between neighbours from \frameMisBefore\,px to \frameMisAfter\,px and raised the share within 3 pixels from \frameInBefore\% to \frameInAfter\% (report \S{}6.4).
 
-\subsection{A leak, found and fixed}
+\subsection{A Leak, Found and Fixed}
 The first pilot line reader was trained on simulated shreds of all training PDFs, including the documents held out for development, so its development numbers were inflated. The leak was found during development, every training set was rebuilt without the held-out documents, and the pilot's numbers were discarded (report \S{}6.2, \S{}6.4). Table~\ref{tab:leakfree} gives the leak-free reader on the development pages. The leak-free reader, which was also trained on lines cut from pages butted as Model~1 places them, reached an end-to-end recall of \devCRNN{}, against \leakBefore{} for the leaked pilot; the report attributes the gain mainly to the butted-page lines (report \S{}6.4). The two numbers mix the leak fix with the new training data.
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Leak-free line reader (development, \devPages{} pages in true order): word recall median (mean), pages reaching 0.90, within one edit. Report \S{}6.4.}
 \label{tab:leakfree}
@@ -81,10 +92,10 @@ Clean page, lines found (line-finding ceiling) & \lfCeil & \lfCeilP & \lfCeilE \
 \end{tabular}}
 \end{table}
 
-\subsection{Word correction}
+\subsection{Word Correction}
 Table~\ref{tab:wc} shows each step of word correction on the same development readings. In one exploratory development experiment, simulated lines of public documents were sent to a hosted language model; it is not part of the system and no test result uses it. It looked at the \wcAmbig{} \emph{ambiguous} doubtful words, those where the local scorer's margin between its top two candidates was below 3 nats (natural-log units of the score, so the top candidate was less than about 20 times as likely as the second). It showed that the next limit is candidate generation: \wcNoCand\% of these ambiguous words had no correct candidate (report \S{}6.4).
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Word correction steps (development, \devPages{} pages): word recall median (mean) and within one edit. Report \S{}6.4.}
 \label{tab:wc}
@@ -101,7 +112,7 @@ Candidates scored by image (CTC) + Serbian GPT-2 & \wcLm & \wcLmE \\
 \end{tabular}}
 \end{table}
 
-\subsection{Page grouping and the development pile}
+\subsection{Page Grouping and the Development Pile}
 Two page-grouping methods were compared end to end on the 40-page mixed development pile: Model~1's own grouping from text-line signatures reached document recall \groupNew{} (\grNewLo--\grNewHi) against \groupOld{} (\grOldLo--\grOldHi) for an earlier method written for Model~2, and pile recall \grNewPile{} against \grOldPile{}; Model~1's grouping was kept. The whole final system on this development pile reached document recall \devPile{} (\devPileLo--\devPileHi; \devPileDocs{} documents) and pile recall \devPileRec{} (report \S{}6.4). The frozen-test result, \recFull{}, lies within this development interval.
 
 %==========================================================================
@@ -109,7 +120,7 @@ Two page-grouping methods were compared end to end on the 40-page mixed developm
 \label{app:settings}
 Tables~\ref{tab:settings} and~\ref{tab:settings2} list the settings of every component. Each is a constant in the code file named in the last column (all under \path{model2_readable_page/}).
 
-\begin{table}[p]
+\begin{table*}[!t]
 \centering
 \caption{Settings of the final system.}
 \label{tab:settings}
@@ -138,9 +149,9 @@ Gap filler & Network & U-Net, 4 levels, 32/64/128/256 channels, double $3{\times
  & Target alignment & DIS optical flow on blurred images, smoothed ($\sigma$ = 8\,px) & \texttt{fill\_align.py} \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
-\begin{table}[p]
+\begin{table*}[!t]
 \centering
 \caption{Settings of the final system (continued).}
 \label{tab:settings2}
@@ -168,21 +179,21 @@ Scoring & Words & \texttt{\textbackslash w+} tokens of 2+ characters (letters or
  & Baseline & Tesseract 5.5.3, \texttt{--psm 3}, \texttt{srp+srp\_latn+eng} & \texttt{e2e.py} (\texttt{tess\_page}) \\
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
-The parameter counts were obtained by loading the shipped weight files. The model card gives the filler's size as \fillParams{} parameters; the reader's count was counted from \texttt{rec\_v3.pt} and is not stated in any project document. On development lines the reader's character error rate was \cerCleanOne{} (clean) and \cerInkOne{} (cut-damaged) after step 1, and \cerClean{} and \cerInk{} after step 2. In the filler's training logs, the patch-level L1 error in the zone on development patches was \flOne{} (v1) and \flTwo{} (v2), against about \flBlank{} for leaving gaps blank (\texttt{TRAINING.md}); this patch measure differs from the page-level measure of Table~\ref{tab:simdev}.
+The parameter counts were obtained by loading the shipped weight files. The model card gives the filler's size as \fillParams{} parameters; the reader's count, \recParamsExact{} trainable parameters (excluding BatchNorm running statistics), was counted from the state dictionary of \texttt{rec\_v3.pt}. On development lines the reader's character error rate was \cerCleanOne{} (clean) and \cerInkOne{} (cut-damaged) after step 1, and \cerClean{} and \cerInk{} after step 2. In the filler's training logs, the patch-level L1 error in the zone on development patches was \flOne{} (v1) and \flTwo{} (v2), against about \flBlank{} for leaving gaps blank (\texttt{TRAINING.md}); this patch measure differs from the page-level measure of Table~\ref{tab:simdev}.
 
 %==========================================================================
-\section{Per-document results}
+\section{Per-Document Results}
 \label{app:perdoc}
 Table~\ref{tab:perdoc} gives word recall for each of the \fzDocs{} frozen-test documents. Document names start with a publisher code. The last row is the plain mean over documents; the paper's headline is pooled over words, which weights long documents more.
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Word recall per document on the frozen test, five configurations.}
 \label{tab:perdoc}
 \footnotesize
-\input{generated/perdoc_table}
+\adjustbox{max width=\columnwidth}{\input{generated/perdoc_table}}
 \end{table}
 
 %==========================================================================
@@ -191,7 +202,7 @@ Table~\ref{tab:perdoc} gives word recall for each of the \fzDocs{} frozen-test d
 
 \textbf{Near-duplicates (post hoc).} Table~\ref{tab:neardup} repeats the frozen test without the \ndPages{} pages whose character 5-gram Jaccard similarity to some training page is at least \ndThresh{}; \ndDropped{} page images of the full system are dropped and \ndDocs{} documents remain. The median of the largest similarity of a test page to any training page is \lkJacMed{}, and \lkVerbatim{} test pages have at least half their lines verbatim in training. The check was added after the frozen run and changes no result.
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Pooled document word recall with and without the near-duplicate pages (95\% interval over documents).}
 \label{tab:neardup}
@@ -214,10 +225,10 @@ True strip order & \recTrue{} (\recTrueLo--\recTrueHi) & \ndTrue{} (\ndTrueLo--\
 \textbf{Run times.} Full system, including Model~1's scoring and grouping, \secFull{}\,s; without word correction \secNoWords{}\,s; without filler \secNoFill{}\,s; true order \secTrue{}\,s; baseline \secToday{}\,s; 10k pile \secPile{}\,s; all on one Apple M-series laptop.
 
 %==========================================================================
-\section{Error analysis tables}
+\section{Error Analysis Tables}
 \label{app:errors}
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
 \caption{Word recall by kind of word over the whole frozen pile (share of all reference words in the first column). Kinds do not overlap: words with a digit are numbers, other Latin-script words are Latin script, and the remaining Cyrillic words are split by length.}
 \label{tab:kinds}
@@ -238,16 +249,16 @@ Cyrillic, 8+ letters & \kindLongShare & \kindLongToday & \kindLongNoWords & \kin
 Of the words missed even with the true strip order, \ebMissLatin\% are Latin-script words and \ebMissNumber\% are numbers. Of the full system's \ebMissed{} missed words, the true-order run recovers \ebFixedByOrder\%; the true-order run's total misses are \ebMissedTrue\% of the full system's, a ratio of two miss counts (stored under the key \texttt{missed\_even\_in\_true\_order (reading)} in \texttt{error\_breakdown.json}). The full system shows \fwFull{} false words, that is, words not matched in the reference text of the pile when repeats are counted as a multiset (\fwFullPer{} per 100 shown, \fwFullReal\% of them dictionary words); the Tesseract baseline shows \fwToday{} (\fwTodayPer{} per 100, \fwTodayReal\%).
 
 %==========================================================================
-\section{Real shreds (D2) and simulated development pages}
+\section{Real Shreds (D2) and Simulated Development Pages}
 \label{app:d2}
 
-\textbf{Matching D2 to its originals.} D2 is not a held-out test: the companion paper tuned its simulator's tear line to real D2 and D3 cuts, and D2 pages were read in true order during development (report \S{}3.5). D2 names each page by its source category (Business or Legal), not by its page in the ISRI OCR collection. We read each D2 page in true order with Tesseract and chose the ISRI page with the highest recall of words of three or more letters; every Business page matched an ISRI business page and every Legal page a legal page. The three closest calls were settled by in-order text similarity; one match (D018) is the weakest and should be checked by eye (report \S{}3.5). The original scan was then registered onto our page of the real strips (affine registration by enhanced correlation, then smoothed optical flow). \dtPages{} of \dTwoPagesAll{} pages aligned, with ink agreement \dTwoAgreeLo--\dTwoAgreeHi{} (report \S{}6.4). Read in true order with a crude placement, D2 pages already reach a median set recall of about \dTwoCrude{} with Tesseract (report \S{}3.5), far above our 4\,mm Serbian pages, because the strips are wider. No D2 image is reproduced here.
+\textbf{Matching D2 to its originals.} D2 is not a held-out test: the companion paper tuned its simulator's tear line to real D2 and D3 cuts, and D2 pages were read in true order during development (report \S{}3.5). D2 names each page by its source category (Business or Legal), not by its page in the ISRI OCR collection. We read each D2 page in true order with Tesseract and chose the ISRI page with the highest recall of words of three or more letters; every Business page matched an ISRI business page and every Legal page a legal page. The three closest calls were settled by in-order text similarity; the weakest match (D018, legal page 9413\_018) was checked by eye: the reassembled strips and the ISRI scan show the same court filing line for line, with the same stamps and handwritten date, so the match is correct. The original scan was then registered onto our page of the real strips (affine registration by enhanced correlation, then smoothed optical flow). \dtPages{} of \dTwoPagesAll{} pages aligned, with ink agreement \dTwoAgreeLo--\dTwoAgreeHi{} (report \S{}6.4). Read in true order with a crude placement, D2 pages already reach a median set recall of about \dTwoCrude{} with Tesseract (report \S{}3.5), far above our 4\,mm Serbian pages, because the strips are wider. No D2 image is reproduced here.
 
 \textbf{Simulated development pages.} Two filler versions are compared: v2 is the simulation-only filler, and v3 is the shipped filler, adapted on all D2 pages. Table~\ref{tab:simdev} gives both on \sdThreePages{} simulated Serbian development pages. Adaptation on real English pages changed precision and recall on the simulated Serbian pages by less than the width of their intervals (precision \sdTwoPrec{} to \sdThreePrec, recall \sdTwoRec{} to \sdThreeRec).
 
-\begin{table}[h]
+\begin{table}[!t]
 \centering
-\caption{Gap filler on \sdThreePages{} simulated development pages (95\% intervals over pages). Red-ink precision counts dark added ink only (main paper, Sec.~7). Zone L1: mean absolute error in the zone; leaving the gaps blank gives \sdThreeBlank{} (\sdThreeBlankLo--\sdThreeBlankHi).}
+\caption{Gap filler on \sdThreePages{} simulated development pages (95\% intervals over pages). Red-ink precision counts dark added ink only (main paper, Sec.~VII). Zone L1: mean absolute error in the zone; leaving the gaps blank gives \sdThreeBlank{} (\sdThreeBlankLo--\sdThreeBlankHi).}
 \label{tab:simdev}
 \small
 \adjustbox{max width=\linewidth}{\begin{tabular}{@{}lccc@{}}
@@ -261,18 +272,18 @@ v3 (shipped) & \sdThreePrec{} (\sdThreePrecLo--\sdThreePrecHi) & \sdThreeRec{} (
 \end{table}
 
 %==========================================================================
-\section{Notes on sources, deviations and open items}
+\section{Notes on Sources, Deviations and Open Items}
 \label{app:sources}
 
 \textbf{Deviations from the plan.} The frozen test set was generated once and its ground-truth checksum stored before any of the later development; the final configuration was written into one script before the test was solved, and each configuration was run once. Added after the run: the near-duplicate analysis, the error breakdown, and a check of the paired bootstrap intervals from the stored per-document values. The 10k-pile run reuses an older stored Model~1 solution.
 
-\textbf{Reconciled discrepancies.} Where project documents disagree, the result file is used. The test set was made and run on \fzDate{}, as the result file and the run log show; one project summary gives a later date. The reference word count is \ebRefWords{} (from the error-breakdown file). The Tesseract baseline used \texttt{srp+srp\_latn+eng} (from the code). The filler loss includes the outside-zone term (from the code). For D2, the intervals of the result files are used; an earlier bootstrap in the report differs in the third decimal. For the frozen-test paired differences, four interval bounds in the project's results summary could not be reproduced by any recorded script; the reproducible values from the stored per-document results are used (they differ by at most 0.4 points). \dTwoWidth.
+\textbf{Reconciled discrepancies.} Where project documents disagree, the result file is used. The test set was made and run on \fzDate{}, as the result file and the run log show; one project summary gives a later date. The reference word count is \ebRefWords{} (from the error-breakdown file). The Tesseract baseline used \texttt{srp+srp\_latn+eng} (from the code). The filler loss includes the outside-zone term (from the code). For D2, the intervals of the result files are used; an earlier bootstrap in the report differs in the third decimal. For the frozen-test paired differences, four interval bounds in the project's results summary could not be reproduced by any recorded script; the reproducible values from the stored per-document results are used (they differ by at most 0.4 points). \dTwoWidth{} (\texttt{\nolinkurl{generated/d2_strip_width.json}}, from \texttt{\nolinkurl{scripts/measure_d2_width.py}}; 507 strips of 20 pages).
 
 \textbf{Headline measure.} The headline is pooled over documents (matched words over all documents divided by reference words over all documents), with intervals by bootstrap over documents. Paired differences use plain per-document means; for the full system against the baseline the pooled difference and the per-document mean differ slightly.
 
 \textbf{Open items.}
 \begin{itemize}
-\item \pend{repository and data-v1 release visibility at submission (currently private)}.
+\item The repository and the \texttt{data-v1} release are public.
 \item Model~1's previous edge network (\texttt{edgenet\_s0}) and its calibration were fitted on the caches \texttt{sr\_v1} and \texttt{sr\_v2} (\cacheSOneTwoDocs{} documents), which share no document with the \fzDocs{} test documents (\nolinkurl{model1_reassembly/results/cache_documents.json}; \nolinkurl{docs/AUDIT_ANSWERS.md}, Q1 and Q6). The cutting options of these caches were not recorded. Model~1's page-grouping threshold was chosen on D3 alone and confirmed on a development pile; no grouping setting was chosen on a test document.
 \end{itemize}
 

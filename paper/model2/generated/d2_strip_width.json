@@ -1,0 +1,95 @@
+{
+ "source": "D2 masks, data/external/ufes_paixao/raw/datasets/D2/mechanical/*/masks/*.npy",
+ "method": "per strip: median over paper rows of paper pixels per row; then over strips",
+ "dpi_assumed": 300,
+ "documents": 20,
+ "strips": 507,
+ "median_px": 84.0,
+ "p10_px": 80.0,
+ "p90_px": 90.0,
+ "median_mm": 7.11,
+ "p10_mm": 6.77,
+ "p90_mm": 7.62,
+ "per_document": {
+  "D001": {
+   "strips": 26,
+   "median_px": 84.0
+  },
+  "D002": {
+   "strips": 28,
+   "median_px": 84.0
+  },
+  "D003": {
+   "strips": 28,
+   "median_px": 84.0
+  },
+  "D004": {
+   "strips": 26,
+   "median_px": 84.0
+  },
+  "D005": {
+   "strips": 24,
+   "median_px": 85.5
+  },
+  "D006": {
+   "strips": 27,
+   "median_px": 85.0
+  },
+  "D007": {
+   "strips": 27,
+   "median_px": 85.0
+  },
+  "D008": {
+   "strips": 25,
+   "median_px": 85.0
+  },
+  "D009": {
+   "strips": 27,
+   "median_px": 85.0
+  },
+  "D010": {
+   "strips": 26,
+   "median_px": 83.5
+  },
+  "D011": {
+   "strips": 25,
+   "median_px": 83.0
+  },
+  "D012": {
+   "strips": 25,
+   "median_px": 85.0
+  },
+  "D013": {
+   "strips": 20,
+   "median_px": 83.5
+  },
+  "D014": {
+   "strips": 25,
+   "median_px": 85.0
+  },
+  "D015": {
+   "strips": 26,
+   "median_px": 84.0
+  },
+  "D016": {
+   "strips": 24,
+   "median_px": 84.5
+  },
+  "D017": {
+   "strips": 25,
+   "median_px": 84.0
+  },
+  "D018": {
+   "strips": 26,
+   "median_px": 85.5
+  },
+  "D019": {
+   "strips": 24,
+   "median_px": 85.0
+  },
+  "D020": {
+   "strips": 23,
+   "median_px": 85.0
+  }
+ }
+}

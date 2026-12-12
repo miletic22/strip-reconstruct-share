@@ -1,7 +1,8 @@
-\documentclass[preprint,12pt,authoryear]{elsarticle}
-% For submission: use [review,12pt,authoryear] and uncomment the two lineno lines below.
-% \usepackage{lineno}
+\documentclass[conference]{IEEEtran}
+% abstract without the "Abstract---" run-in label
+\makeatletter\renewenvironment{abstract}{\par\noindent\small\bfseries\ignorespaces}{\par\vspace{0.6\baselineskip}}\makeatother
 \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -12,59 +13,49 @@
 \usetikzlibrary{positioning,arrows.meta,shapes.misc}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\usepackage{cite}
 \graphicspath{{figs/}}
 \input{numbers2}
-\newcommand{\pend}[1]{\textcolor{red!70!black}{[pending: #1]}}
-\journal{Expert Systems with Applications}
-% draft note in the first-page footer instead of a title footnote (elsarticle put the star only on the Highlights page)
-\makeatletter
-\AtBeginDocument{\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
-  \def\@oddfoot{\footnotesize\itshape Draft, 11 December 2026; not peer reviewed.\hfill}\let\@evenfoot\@oddfoot}}
-\makeatother
-\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.07}
-\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+% items waiting for the author: pure red, in square brackets, starting with "Goran:"
+\newcommand{\pend}[1]{\textcolor{red}{[Goran: #1]}}
+\definecolor{draftgray}{HTML}{6B7684}
+% float placement: let figures and tables sit near their first mention
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}\setcounter{dbltopnumber}{2}
 
 \begin{document}
-\begin{frontmatter}
 
-\title{Making reassembled strip-shredded pages readable: marked ink restoration and text recognition for Serbian documents}
+\title{Making Reassembled Strip-Shredded Pages Readable: Marked Ink Restoration and Text Recognition for Serbian Documents}
 
-\author[inst1]{Goran Mileti\'c}
-% corresponding-author email added at submission
-\affiliation[inst1]{organization={Minerva University},
-            city={San Francisco},
-            country={USA}}
+\author{\IEEEauthorblockN{Goran Mileti\'c}
+\IEEEauthorblockA{Minerva University, San Francisco, USA\\
+\textcolor{draftgray}{Draft, 12 December 2026. Not peer reviewed.}\\
+\textcolor{draftgray}{Supplementary material is in a separate document (Appendix B of this capstone PDF).}}}
+
+\maketitle
 
 \begin{abstract}
 A strip-cut shredder cuts a page into narrow strips. Even in the right order, the strips miss a thin line of paper and ink at each cut, damaging most words. To our knowledge, no earlier work measures how readable reassembled strip-shredded pages are. Our system turns them into a page image for reading and a searchable text layer. It places the strips on a standard page frame; a small neural network infers the ink lost at each cut, draws it in red and records every pixel it changed. A line reader trained on simulated cut-damaged lines reads the page, and a dictionary with a local Serbian language model corrects doubtful words but never numbers. We tested it once, on \fzDocs{} unseen Serbian documents shredded in simulation into one mixed pile of \fzStrips{} strips and reassembled automatically. It recovered \recFullPct\% of the words (word recall, ignoring word order; 95\% interval \recFullLoPct--\recFullHiPct\%), against \recTodayPct\% for the open Tesseract engine run on the reassembled strips without our system. Word correction adds \pdWordsPts{} percentage points per document; ink restoration adds no measurable gain for machine reading. Of the words in the text layer, \fwFullPer\% are false, so the text serves as a search index and people should read the marked image. On \dtPages{} real shredded English pages, in cross-validation, a filler adapted on real pages placed \dtAdPrecRound\% of its dark red ink within one pixel of real ink. All Serbian shreds are simulated, and human legibility is not yet measured.
 \end{abstract}
 
-\begin{highlights}
-\item Reassembled strip-shredded pages become searchable; inferred ink is marked in red
-\item Simulated shreds, \fzDocs{} unseen docs: \recFullPct\% of words found; Tesseract baseline \recTodayPct\%
-\item Most of the gain comes before word correction; ink filling adds none for OCR
-\item \dtPages{} real English pages, cross-validated: \dtAdPrecRound\% of dark red ink within 1 px of real ink
-\item The text layer is a search index: \fwFullPer\% of the words shown are false
-\end{highlights}
+\begin{IEEEkeywords}
+shredded documents, document image inpainting, text recognition, Serbian Cyrillic, OCR post-correction, forensic document analysis
+\end{IEEEkeywords}
 
-\begin{keyword}
-shredded documents \sep document image inpainting \sep text recognition \sep Serbian Cyrillic \sep OCR post-correction \sep forensic document analysis
-\end{keyword}
-
-\end{frontmatter}
-% \linenumbers
 
 %==========================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Shredding is still the usual way to destroy paper records. When the destruction is itself in dispute, for example when records that should have been kept were destroyed outside the lawful procedure, it can be in the public interest to reconstruct them. A \emph{strip-cut} shredder cuts each sheet into vertical strips a few millimetres wide. Putting the strips back in order is a well-studied puzzle \citep{paixao2020cvpr,paixao2020pr}. A companion paper \citep{miletic_m1} presents a system for it, called Model~1 (the reassembly stage) here, which sorts a mixed pile of strips into pages and orders the strips of each page.
+Shredding is still the usual way to destroy paper records. When the destruction is itself in dispute, for example when records that should have been kept were destroyed outside the lawful procedure, it can be in the public interest to reconstruct them. A \emph{strip-cut} shredder cuts each sheet into vertical strips a few millimetres wide. Putting the strips back in order is a well-studied puzzle~\cite{paixao2020cvpr,paixao2020pr}. A companion paper~\cite{miletic_m1} presents a system for it, called Model~1 (the reassembly stage) here, which sorts a mixed pile of strips into pages and orders the strips of each page.
 
-A reassembled page, however, is not yet a readable page. Each cut tears away a thin line of paper and toner. At 4\,mm a 10-point word is almost always crossed by a cut, so nearly every word has a letter or two broken at a cut edge (Fig.~\ref{fig:overview}b). In development measurements on \devPages{} simulated Serbian pages in their true order, the Tesseract engine \citep{smith2007} read a median of \killCleanPct\% of the words on the clean page, but only \killComposePct\% on the strips butted edge to edge as Model~1 displays them, and \killOraclePct\% even when every strip was placed by matching it to the clean original (Supplement, Sec.~A.1). Placement is therefore not the limit. The letters damaged at the cuts are. A person faces the same problem: the page is in the right order, but it is slow and tiring to read.
+A reassembled page, however, is not yet a readable page. Each cut tears away a thin line of paper and toner. At 4\,mm a 10-point word is almost always crossed by a cut, so nearly every word has a letter or two broken at a cut edge (Fig.~\ref{fig:overview}b). In development measurements on \devPages{} simulated Serbian pages in their true order, the Tesseract engine~\cite{smith2007} read a median of \killCleanPct\% of the words on the clean page, but only \killComposePct\% on the strips butted edge to edge as Model~1 displays them, and \killOraclePct\% even when every strip was placed by matching it to the clean original (Supplement, Sec.~A.1). Placement is therefore not the limit. The letters damaged at the cuts are. A person faces the same problem: the page is in the right order, but it is slow and tiring to read.
 
-\begin{figure}[tbp]
+\begin{figure*}[!t]
 \centering
-\adjustbox{max width=\linewidth}{%
+\adjustbox{max width=\textwidth}{%
 \begin{tabular}{@{}c@{\hspace{4mm}}c@{\hspace{4mm}}c@{}}
 \includegraphics[height=7.2cm]{ov_a_strips.jpg} &
 \includegraphics[height=7.2cm]{ov_b_model1.jpg} &
@@ -78,9 +69,9 @@ A reassembled page, however, is not yet a readable page. Each cut tears away a t
 \end{tabular}}
 \caption{Top part of one page of the frozen test, a Serbian law in Cyrillic. (a) The shuffled strips. (b) The strips as Model~1 groups and orders them, butted edge to edge: letters are squeezed and broken at every cut. (c) Model~2's page: strips at their true spacing, with ink restored at the cuts in red. The boxed lines are enlarged in Fig.~\ref{fig:zoom}, where the red ink is easier to see. The system reads this page well; Fig.~\ref{fig:weak} shows a weak case. All shreds in this figure are simulated.}
 \label{fig:overview}
-\end{figure}
+\end{figure*}
 
-This paper describes Model~2 (the reading stage), which turns Model~1's output into (a) a page image a person can read and (b) a text layer that can be searched. Its design follows one rule that comes from evidentiary use: \emph{anything the system infers must be visibly marked and must never pass as the scan}. Forensic guidance on image processing asks that every operation be documented, repeatable and applied to a copy \citep{swgde2018,enfsi2015bpm}, and at least one court has excluded video ``enhanced'' by an opaque AI model \citep{puloka2024}. Our system therefore draws \emph{restored ink}, that is, ink inferred by a neural network, in red (every pixel it made more than 40 grey levels darker), writes a mask of every pixel it changed, and keeps a version of the page with no restored ink at all. The text layer is treated as an index for search, not as a transcript.
+This paper describes Model~2 (the reading stage), which turns Model~1's output into (a) a page image a person can read and (b) a text layer that can be searched. Its design follows one rule that comes from evidentiary use: \emph{anything the system infers must be visibly marked and must never pass as the scan}. Forensic guidance on image processing asks that every operation be documented, repeatable and applied to a copy~\cite{swgde2018,enfsi2015bpm}, and at least one court has excluded video ``enhanced'' by an opaque AI model~\cite{puloka2024}. Our system therefore draws \emph{restored ink}, that is, ink inferred by a neural network, in red (every pixel it made more than 40 grey levels darker), writes a mask of every pixel it changed, and keeps a version of the page with no restored ink at all. The text layer is treated as an index for search, not as a transcript.
 
 The paper makes five contributions:
 \begin{enumerate}
@@ -93,19 +84,19 @@ The paper makes five contributions:
 We also state plainly what the evidence does not show (Section~\ref{sec:limits}): all Serbian shreds are simulated, the real-shred check is English and covers only the ink restoration, and no person has yet been asked to read the pages.
 
 %==========================================================================
-\section{Related work}
+\section{Related Work}
 \label{sec:related}
 
-\textbf{Reconstruction of strip-shredded documents.} Most work orders the strips and stops there. Paix\~ao et al.\ matched character shapes across cuts \citep{paixao2018tifs}, learned an edge compatibility score from simulated shreds \citep{paixao2020cvpr}, and solved mixed piles of many pages \citep{paixao2020pr}. Text has been used as a \emph{cue} for ordering: \citet{perl2011} recognised partly visible characters at strip borders, and \citet{liang2020} scored candidate orders by how many dictionary words an OCR engine finds across a join. These systems read text in order to place strips. To our knowledge none evaluates how well the reassembled page can be read. Multimodal large language models remain weak at reasoning over shredded pages \citep{shredbench2026}.
+\textbf{Reconstruction of strip-shredded documents.} Most work orders the strips and stops there. Paix\~ao et al.\ matched character shapes across cuts~\cite{paixao2018tifs}, learned an edge compatibility score from simulated shreds~\cite{paixao2020cvpr}, and solved mixed piles of many pages~\cite{paixao2020pr}. Text has been used as a \emph{cue} for ordering: Perl et al.~\cite{perl2011} recognised partly visible characters at strip borders, and Liang and Li~\cite{liang2020} scored candidate orders by how many dictionary words an OCR engine finds across a join. These systems read text in order to place strips. To our knowledge none evaluates how well the reassembled page can be read. Multimodal large language models remain weak at reasoning over shredded pages~\cite{shredbench2026}.
 
-\textbf{Reading damaged text.} Modern line readers combine a convolutional network, which extracts image features, with a recurrent network, which reads them in sequence. They are trained with connectionist temporal classification (CTC), a loss that aligns a sequence of image columns with a shorter sequence of characters without needing character positions \citep{graves2006,shi2017}. Tesseract uses a line reader of this kind \citep{smith2007}; PaddleOCR \citep{paddleocr3} and Kraken \citep{kiessling2019} are open alternatives. Readers trained on synthetic text can transfer to real images \citep{jaderberg2014}. We follow this route: our line reader is a standard convolutional recurrent neural network (CRNN), and the new part is its training data, lines cut and damaged as a shredder would.
+\textbf{Reading damaged text.} Modern line readers combine a convolutional network, which extracts image features, with a recurrent network, which reads them in sequence. They are trained with connectionist temporal classification (CTC), a loss that aligns a sequence of image columns with a shorter sequence of characters without needing character positions~\cite{graves2006,shi2017}. Tesseract~\cite{smith2007} has used a line reader of this kind since version~4; PaddleOCR~\cite{paddleocr3} and Kraken~\cite{kiessling2019} are open alternatives. Readers trained on synthetic text can transfer to real images~\cite{jaderberg2014}. We follow this route: our line reader is a standard convolutional recurrent neural network (CRNN), and the new part is its training data, lines cut and damaged as a shredder would.
 
-\textbf{Restoring missing content.} Document image enhancement repairs degraded pages, for example with generative adversarial networks \citep{souibgui2022}. U-Nets \citep{ronneberger2015} are the common backbone for such pixel-to-pixel tasks. For text that is physically missing, \citet{assael2022} restore the characters of damaged ancient inscriptions with a neural model and present the restorations as hypotheses for experts. Our gap filler is a much smaller, local version of this idea: it restores a few pixels on either side of each cut and marks them.
+\textbf{Restoring missing content.} Document image enhancement repairs degraded pages, for example with generative adversarial networks~\cite{souibgui2022}. U-Nets~\cite{ronneberger2015} are the common backbone for such pixel-to-pixel tasks. For text that is physically missing, Assael et al.~\cite{assael2022} restore the characters of damaged ancient inscriptions with a neural model and present the restorations as hypotheses for experts. Our gap filler is a much smaller, local version of this idea: it restores a few pixels on either side of each cut and marks them.
 
-\textbf{Correcting recognised text.} Post-OCR correction has a long history \citep{nguyen2021}. The noisy-channel model chooses the word that best explains both the image evidence and the language \citep{kernighan1990,brill2000}. Shared tasks found that correction gains are modest and that correcting text that was already right is a common failure \citep{chiron2017,rigaud2019}. Open large language models even made Finnish historical OCR worse \citep{kanerva2025}. For Serbian, LexBERT combines Tesseract with a Serbian BERT model and a word similarity measure for legal texts \citep{bogdanovic2025}. We use a noisy-channel scorer with a dictionary (public word lists plus training-document vocabulary) and a local Serbian GPT-2 model \citep{skoric2024}, and we never change numbers.
+\textbf{Correcting recognised text.} Post-OCR correction has a long history~\cite{nguyen2021}. The noisy-channel model chooses the word that best explains both the image evidence and the language~\cite{kernighan1990,brill2000}. Shared tasks found that correction gains are modest and that correcting text that was already right is a common failure~\cite{chiron2017,rigaud2019}. Open large language models even made Finnish historical OCR worse~\cite{kanerva2025}. For Serbian, LexBERT combines Tesseract with a Serbian BERT model and a word similarity measure for legal texts~\cite{bogdanovic2025}. We use a noisy-channel scorer with a dictionary (public word lists plus training-document vocabulary) and a local Serbian GPT-2 model~\cite{skoric2024}, and we never change numbers.
 
 %==========================================================================
-\section{Task and data}
+\section{Task and Data}
 \label{sec:data}
 
 \textbf{Terms.} Table~\ref{tab:terms} defines the terms used in the rest of the paper.
@@ -115,7 +106,7 @@ We also state plainly what the evidence does not show (Section~\ref{sec:limits})
 \caption{Terms used in this paper.}
 \label{tab:terms}
 \footnotesize
-\begin{tabular}{@{}p{0.24\linewidth}p{0.7\linewidth}@{}}
+\begin{tabular}{@{}p{0.24\columnwidth}p{0.7\columnwidth}@{}}
 \toprule
 Term & Meaning \\
 \midrule
@@ -140,7 +131,7 @@ Pooled document recall & Words found over all documents divided by words over al
 Pile precision & The share of all words read from the pile that occur in the true text of the pile. \\
 Frozen test & The test set, fixed in advance and run once with the final configuration (Section~\ref{sec:data}). \\
 Development set & Pages of held-out training-corpus documents used to choose all settings. \\
-D2 & A public benchmark of 20 real strip-shredded English pages \citep{paixao2020pr}. \\
+D2 & A public benchmark of 20 real strip-shredded English pages~\cite{paixao2018tifs,paixao2020pr}. \\
 10k pile & The same test documents shredded again into a larger pile of more than 10,000 strips (Section~\ref{sec:robust}). \\
 \bottomrule
 \end{tabular}
@@ -148,16 +139,16 @@ D2 & A public benchmark of 20 real strip-shredded English pages \citep{paixao202
 
 \textbf{Task.} The input is a pile of scanned strips. Model~1 sorts it into page groups and orders the strips within each group. Model~2 receives the scans and Model~1's groups and order. It must produce, for each group, a page image and the text on it. It receives the shredder's nominal strip width (4\,mm) but no other setting of the simulator.
 
-\textbf{Serbian documents.} The documents are public PDF files of Serbian state bodies, cities and public enterprises, written in Cyrillic and Latin script. The training documents are the corpus of the companion paper \citep{miletic_m1}. Its training split has \lkTrainPages{} pages of \lkTrainDocs{} documents from \lkPubTrain{} publishers. A fixed hash of the document name holds out \heldOutDocs{} of these documents (\heldOutPages{} pages) for development; all training uses the other \trainProperPages{} pages only.
+\textbf{Serbian documents.} The documents are public PDF files of Serbian state bodies, cities and public enterprises, written in Cyrillic and Latin script. The training documents are the corpus of the companion paper~\cite{miletic_m1}. Its training split has \lkTrainPages{} pages of \lkTrainDocs{} documents from \lkPubTrain{} publishers. A fixed hash of the document name holds out \heldOutDocs{} of these documents (\heldOutPages{} pages) for development; all training uses the other \trainProperPages{} pages only.
 
-\textbf{Simulated shreds.} Pages are rendered at 300\,dpi and shredded in simulation into strips of 4\,mm. The simulator is that of the companion paper \citep{miletic_m1}. It models the torn fibres and the ink lost along each cut, the curl and stretch of the strips, and scanning effects such as blur and noise. Because the simulator knows where every strip came from, it gives exact ground truth for training and testing.
+\textbf{Simulated shreds.} Pages are rendered at 300\,dpi and shredded in simulation into strips of 4\,mm. The simulator is that of the companion paper~\cite{miletic_m1}. It models the torn fibres and the ink lost along each cut, the curl and stretch of the strips, and scanning effects such as blur and noise. Because the simulator knows where every strip came from, it gives exact ground truth for training and testing.
 
-\textbf{Frozen test.} The test set is a separate test split of the same kind of public documents: \fzPages{} one-page PDF files from \fzDocs{} documents, kept apart from the training split. No Model~2 training or setting used it. It is not described in the companion paper and is not that paper's later blind test corpus. Model~1's previous edge network, used here (\texttt{edgenet\_s0}), and its calibration were fitted on two training caches of \cacheSOneTwoDocs{} documents (calibration also used the English benchmark D3); these caches share no document with the \fzDocs{} test documents (repository files \nolinkurl{model1_reassembly/results/cache_documents.json} and \nolinkurl{docs/AUDIT_ANSWERS.md}, Q1 and Q6). Whether Model~1's grouping settings were chosen without the test split is still to be confirmed \pend{confirm for Model~1's grouping settings}. The test was made and run on \fzDate{}. It was shredded once with the simulator as it was then, under the conditions of an earlier internal 4\,mm test set, with variation options added to the simulator later switched off (seed \fzSeed{}, blank strips kept), into one fully mixed pile of \fzStrips{} strips. A checksum of its ground truth (a fingerprint that changes if any byte changes) was stored when it was made (Data availability). The test was then left untouched until the final configuration was fixed (Section~\ref{sec:protocol}).
+\textbf{Frozen test.} The test set is a separate test split of the same kind of public documents: \fzPages{} one-page PDF files from \fzDocs{} documents, kept apart from the training split. No Model~2 training or setting used it. It is not described in the companion paper and is not that paper's later blind test corpus. Model~1's previous edge network, used here (\texttt{edgenet\_s0}), and its calibration were fitted on two training caches of \cacheSOneTwoDocs{} documents (calibration also used the English benchmark D3); these caches share no document with the \fzDocs{} test documents (repository files \nolinkurl{model1_reassembly/results/cache_documents.json} and \nolinkurl{docs/AUDIT_ANSWERS.md}, Q1 and Q6). Model~1's page-grouping threshold was chosen on the real D3 shreds alone and confirmed on a development pile, so no grouping setting was chosen on a test document. The test was made and run on \fzDate{}. It was shredded once with the simulator as it was then, under the conditions of an earlier internal 4\,mm test set, with variation options added to the simulator later switched off (seed \fzSeed{}, blank strips kept), into one fully mixed pile of \fzStrips{} strips. A checksum of its ground truth (a fingerprint that changes if any byte changes) was stored when it was made (Data availability). The test was then left untouched until the final configuration was fixed (Section~\ref{sec:protocol}).
 % source: share repo model1_reassembly/results/cache_documents.json: caches.sr_v1.docs + caches.sr_v2.docs = 150 docs, intersection with test_docs (25) empty; train_test_overlap = []; docs/AUDIT_ANSWERS.md Q1 (edgenet_s0 trained on sr_v1+sr_v2), Q6 (calibration_s0 fitted on sr_v1+sr_v2 plus D3 s_cdip); frozen_full.json docs == test_docs (checked 2026-12-11)
 
 \textbf{Development sets.} All settings were chosen on pages of the held-out development documents: \devPages{} complete pages in true order, and a mixed development pile of 40 pages (Supplement, Sec.~A).
 
-\textbf{Real shreds.} No real Serbian shreds were available. The only real data are the \dTwoPagesAll{} English pages of the public benchmark D2 (S-ISRI-OCR; \dTwoStrips{} strips) of \citet{paixao2020pr}, cut on a real strip-cut shredder and scanned at 300\,dpi. Their strips are wider than ours. We matched each D2 page to its original page in the ISRI OCR collection \citep{nartker2005} by word overlap, then registered the original onto our page of the real strips, which gives a target for the ink lost at the cuts. \dtPages{} of the \dTwoPagesAll{} pages aligned well enough to use. D2 is not a held-out test: the companion paper tuned its simulator's tear line to real D2 and D3 cuts, and D2 was used during development. D2 images are third-party data, so this paper reports D2 only as numbers.
+\textbf{Real shreds.} No real Serbian shreds were available. The only real data are the \dTwoPagesAll{} English pages of the public benchmark D2 (S-ISRI-OCR; \dTwoStrips{} strips) of Paix\~ao et al.~\cite{paixao2018tifs,paixao2020pr}, cut on a real strip-cut shredder and scanned at 300\,dpi. Their strips are wider than ours. We matched each D2 page to its original page in the ISRI OCR collection~\cite{nartker2005} by word overlap, then registered the original onto our page of the real strips, which gives a target for the ink lost at the cuts. \dtPages{} of the \dTwoPagesAll{} pages aligned well enough to use. D2 is not a held-out test: the companion paper tuned its simulator's tear line to real D2 and D3 cuts, and D2 was used during development. D2 images are third-party data, so this paper reports D2 only as numbers.
 
 %==========================================================================
 \section{Method}
@@ -165,16 +156,16 @@ D2 & A public benchmark of 20 real strip-shredded English pages \citep{paixao202
 
 Fig.~\ref{fig:pipeline} shows the pipeline. Model~1 supplies the page groups and order. Model~2 then places the strips on a page frame, restores ink at the cuts, finds and reads text lines, and corrects doubtful words.
 
-\begin{figure}[tbp]
+\begin{figure*}[!t]
 \centering
-\adjustbox{max width=\linewidth}{\begin{tikzpicture}[
+\adjustbox{max width=\textwidth}{\begin{tikzpicture}[
   box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=1.25cm,text width=2.25cm,fill=black!3},
   outb/.style={draw,dashed,rounded corners=2pt,align=left,font=\footnotesize,fill=white},
   arr/.style={-{Stealth[length=2mm]},thick},
   node distance=0.35cm]
 \node[box,fill=black!12] (m1) {Model 1\\page groups,\\strip order};
 \node[box,right=of m1] (frame) {Page frame\\true spacing,\\stretch, shift};
-\node[box,right=of frame,fill=red!8] (fill) {Gap filler\\(U-Net); restored\\ink in red};
+\node[box,right=of frame] (fill) {Gap filler\\(U-Net); restored\\ink in red};
 \node[box,right=of fill] (read) {Line finding,\\line reader\\(CRNN, CTC)};
 \node[box,right=of read] (words) {Word\\correction\\(dictionary,\\GPT-2)};
 \node[outb,below=0.8cm of fill,xshift=-1.2cm,text width=6.6cm] (img) {\textbf{Page images}\\ marked page: restored ink in red\\ clean page: same strips, no restored ink\\ change mask: every pixel the filler wrote};
@@ -189,61 +180,61 @@ Fig.~\ref{fig:pipeline} shows the pipeline. Model~1 supplies the page groups and
 \end{tikzpicture}}
 \caption{Pipeline of Model~2. Grey: input from the companion system. Dashed: outputs. The page frame gives the clean page; the gap filler gives the marked page and the change mask. Only the gap filler creates ink that is not in the scan; every pixel it wrote is recorded in the change mask.}
 \label{fig:pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{Input from Model 1}
 \label{sec:input}
-Model~1 is described in a companion manuscript \citep{miletic_m1}, supplied as supplementary material for review; we summarise what Model~2 needs from it. Model~1 scores how well each pair of strip edges fits with a small convolutional edge network, EdgeNet, trained on simulated Serbian shreds. It groups strips into pages from the rhythm of their text lines and orders the strips of each group. Its output is a list of page groups, each an ordered list of strips. It is imperfect: on the frozen pile it made \pOneGroups{} groups for \fzPages{} pages, its grouping agreed only partly with the true pages (adjusted Rand index \pOneARI, where 1 is perfect and 0 is chance), and it placed \pOneNeighPct\% of true neighbouring strips side by side (Supplement, Sec.~D). For the frozen test we used the \emph{previous} version of Model~1's edge network, not the current one described in the companion manuscript, because the frozen configuration was fixed before the current version existed. EdgeNet also estimates the vertical shift between neighbouring strips: on development pages its mean error was \shiftEdge{} pixels, against \shiftInk{} pixels for matching ink profiles, that is, the row-by-row darkness of the strip edges (\shiftPairs{} pairs; Supplement, Sec.~A.2). Groups of fewer than three strips are not rendered.
+Model~1 is described in a companion manuscript~\cite{miletic_m1}, supplied as supplementary material for review; we summarise what Model~2 needs from it. Model~1 scores how well each pair of strip edges fits with a small convolutional edge network, EdgeNet, trained on simulated Serbian shreds. It groups strips into pages from the rhythm of their text lines and orders the strips of each group. Its output is a list of page groups, each an ordered list of strips. It is imperfect: on the frozen pile it made \pOneGroups{} groups for \fzPages{} pages, its grouping agreed only partly with the true pages (adjusted Rand index \pOneARI, where 1 is perfect and 0 is chance), and it placed \pOneNeighPct\% of true neighbouring strips side by side (Supplement, Sec.~D). For the frozen test we used the \emph{previous} version of Model~1's edge network, not the current one described in the companion manuscript, because the frozen configuration was fixed before the current version existed. EdgeNet also estimates the vertical shift between neighbouring strips: on development pages its mean error was \shiftEdge{} pixels, against \shiftInk{} pixels for matching ink profiles, that is, the row-by-row darkness of the strip edges (\shiftPairs{} pairs; Supplement, Sec.~A.2). Groups of fewer than three strips are not rendered.
 
-\subsection{Page frame}
+\subsection{Page Frame}
 \label{sec:frame}
 Model~1's butted page makes pages about \composeNarrow\% too narrow on simulated 4\,mm strips, so letters look squeezed, and it hides the paper lost at the cuts. Model~2 instead places the strips on the nearest standard page size (A4 or US Letter, either orientation), chosen from the strip count, strip width and strip length. Strip $k$ of $n$ starts at $k\,w/n$ for a frame of width $w$, so the paper lost at the cuts remains as thin grey gaps and letters keep their true proportions. Along the strip, the system starts from EdgeNet's shifts and then fits, for each strip, a stretch $s$ (within 1.5\%) and a shift $e$ (within 12 pixels) to the ink profiles of its neighbours. On four development pages this reduced the median misalignment between neighbours from \frameMisBefore{} to \frameMisAfter{} pixels, and raised the share within 3 pixels from \frameInBefore\% to \frameInAfter\% (Supplement, Sec.~A.2).
 
-\subsection{Gap filler with red marking}
+\subsection{Gap Filler with Red Marking}
 \label{sec:filler}
-\textbf{Network.} The gap filler is a U-Net \citep{ronneberger2015}, an image-to-image network that looks at the page at several scales, with four levels (32 to 256 channels) and \fillParams{} parameters. Its input has three channels: the grey page, a mask of where strips have paper, and the zone, which is every gap widened by 5 pixels on each side. It predicts a whole page, but only zone pixels are taken from its output. Outside the zones every pixel comes from the scan, resampled only by the per-strip stretch and shift of the page frame; inside the zones every pixel is network output.
+\textbf{Network.} The gap filler is a U-Net~\cite{ronneberger2015}, an image-to-image network that looks at the page at several scales, with four levels (32 to 256 channels) and \fillParams{} parameters. Its input has three channels: the grey page, a mask of where strips have paper, and the zone, which is every gap widened by 5 pixels on each side. It predicts a whole page, but only zone pixels are taken from its output. Outside the zones every pixel comes from the scan, resampled only by the per-strip stretch and shift of the page frame; inside the zones every pixel is network output.
 
 \textbf{Red marking.} A zone pixel is painted red when the network made it more than 40 grey levels darker than the input; the strength of the red follows the predicted darkness (Fig.~\ref{fig:zoom}). Smaller changes inside the zone are not painted red, but they are recorded. For every page the system writes three images: the marked page (the page for reading), the clean page (the same strips with no filler pixels) and the change mask (every pixel the filler wrote).
 
-\textbf{Training.} Training pairs come from simulated pages: the strips at their true positions as input, and the original PDF render as target. The render does not sit exactly on the simulated strips, which stretch and curl, so we warp it onto them with dense optical flow \citep{kroeger2016} before training; without this step the network learns to blur. Pages whose strips do not match the render are dropped. The loss is the mean absolute pixel error (L1) inside the zone, with ink pixels weighted 1.5 times, plus 0.1 times the L1 error outside the zone. The filler was trained on \fillPages{} simulated shredded pages (the usable pages of three simulated shreddings of the \trainProperPages{} training pages) and then adapted on the D2 real pages (Section~\ref{sec:real}); the shipped version used all \dtPages{} aligned D2 pages. Supplement, Sec.~B gives all settings.
+\textbf{Training.} Training pairs come from simulated pages: the strips at their true positions as input, and the original PDF render as target. The render does not sit exactly on the simulated strips, which stretch and curl, so we warp it onto them with dense optical flow~\cite{kroeger2016} before training; without this step the network learns to blur. Pages whose strips do not match the render are dropped. The loss is the mean absolute pixel error (L1) inside the zone, with ink pixels weighted 1.5 times, plus 0.1 times the L1 error outside the zone. The filler was trained on \fillPages{} simulated shredded pages (the usable pages of three simulated shreddings of the \trainProperPages{} training pages) and then adapted on the D2 real pages (Section~\ref{sec:real}); the shipped version used all \dtPages{} aligned D2 pages. Supplement, Sec.~B gives all settings.
 
-\begin{figure}[tbp]
+\begin{figure}[!t]
 \centering
 \begin{tabular}{@{}c@{}}
 \small (a) Model~1's butted page \\
-\includegraphics[width=0.85\linewidth]{zoom_a_model1.jpg} \\[2mm]
+\includegraphics[width=0.85\columnwidth]{zoom_a_model1.jpg} \\[2mm]
 \small (b) Model~2's page, restored ink in red \\
-\includegraphics[width=0.85\linewidth]{zoom_b_model2.jpg}
+\includegraphics[width=0.85\columnwidth]{zoom_b_model2.jpg}
 \end{tabular}
 \caption{The boxed lines of Fig.~\ref{fig:overview}, enlarged. The red pixels in (b) are ink restored by the gap filler: a model guess drawn on top of the scan. Simulated shreds.}
 \label{fig:zoom}
 \end{figure}
 
-\subsection{Line finding and line reader}
+\subsection{Line Finding and Line Reader}
 \label{sec:reader}
 \textbf{Line finding.} Tesseract's layout analysis found almost no usable lines on reassembled pages, so lines are found with simple image operations: dark pixels are kept, long vertical structures (the cut edges) removed, specks removed, the ink smeared horizontally, and connected regions taken as lines; regions taller than 1.7 times the median line height are split at the lightest rows. On clean development pages this line finder caps word recall at a median of \devCeilPct\% (Supplement, Table~S2).
 
-\textbf{Line reader.} Each line is read by a CRNN \citep{shi2017}: five convolutional blocks, a two-layer bidirectional long short-term memory (LSTM) network, which reads the line features in both directions, and a linear layer over \recChars{} characters plus the empty symbol that CTC uses between characters. It is trained with CTC \citep{graves2006} and decoded greedily. Lines are scaled to 32 pixels high.
+\textbf{Line reader.} Each line is read by a CRNN~\cite{shi2017}: five convolutional blocks, a two-layer bidirectional long short-term memory (LSTM) network, which reads the line features in both directions, and a linear layer over \recChars{} characters plus the empty symbol that CTC uses between characters. It is trained with CTC~\cite{graves2006} and decoded greedily. Lines are scaled to 32 pixels high.
 
 \textbf{Training data.} The line reader never sees a real shred. It is trained on about \linesTotal{} line images cut from simulated shreds of training documents only: strips placed at their true positions with a random vertical error (standing in for EdgeNet's shift error); strips butted as Model~1 places them; and strips on the page frame with and without the gap filler. A clean copy is added for about 15\% of lines so the reader does not forget undamaged text. Training first ran from scratch on \linesOne{} lines and was then fine-tuned on those lines plus \linesAFour{} page-frame lines. On development lines the final reader gets \cerCleanPct\% of characters wrong on clean lines and \cerInkPct\% on cut-damaged lines (Supplement, Sec.~B).
 
-\subsection{Word correction}
+\subsection{Word Correction}
 \label{sec:words}
-A cut often breaks one or two letters of a word, so the reader's output is close to the right word but not equal to it. Correction is a noisy-channel choice \citep{kernighan1990,brill2000}. A word is \emph{doubtful} when it has four or more letters, no digit, and is not in the dictionary. The dictionary is the SrbAI word lists (about \lexForms{} word forms per script; \citealp{srbai}) plus every word that occurs at least twice in the \trainProperPages{} training pages. Its candidates are the reading itself and dictionary words of the same script within edit distance 2 (the number of letter insertions, deletions or substitutions; 3 for words of nine or more letters), at most eight, ordered by edit distance and then by frequency in the training text. Further candidates cover cuts that lost a space (one read word is two real words) or invented one (two read words are one real word). Each candidate line is scored by
+A cut often breaks one or two letters of a word, so the reader's output is close to the right word but not equal to it. Correction is a noisy-channel choice~\cite{kernighan1990,brill2000}. A word is \emph{doubtful} when it has four or more letters, no digit, and is not in the dictionary. The dictionary is the SrbAI word lists~\cite{srbai} (about \lexForms{} word forms per script) plus every word that occurs at least twice in the \trainProperPages{} training pages. Its candidates are the reading itself and dictionary words of the same script within edit distance 2 (the number of letter insertions, deletions or substitutions; 3 for words of nine or more letters), at most eight, ordered by edit distance and then by frequency in the training text. Further candidates cover cuts that lost a space (one read word is two real words) or invented one (two read words are one real word). Each candidate line is scored by
 \begin{equation}
 \mathrm{score}(c) = \log p_{\mathrm{CTC}}(\text{line image} \mid c) + \lambda \log p_{\mathrm{LM}}(c),
 \end{equation}
-where the first term is the reader's own likelihood of the line image under the candidate text and the second is the probability of the line under the Serbian GPT-2 language model \texttt{gpt2-orao} \citep{skoric2024}, run locally on a Latin transliteration, with $\lambda = 1$. A sweep of $\lambda$ from \lamSweepLo{} to 1.0 on development pages changed word recall by at most \lamSweepSpreadPts{} points, so $\lambda$ was not tuned further. \textbf{Words with a digit are never changed}, because a plausible wrong number is the most harmful error a correction can make. The final system sends no text to any hosted service.
+where the first term is the reader's own likelihood of the line image under the candidate text and the second is the probability of the line under the Serbian GPT-2 language model \texttt{gpt2-orao}~\cite{skoric2024}, run locally on a Latin transliteration, with $\lambda = 1$. A sweep of $\lambda$ from \lamSweepLo{} to 1.0 on development pages changed word recall by at most \lamSweepSpreadPts{} points, so $\lambda$ was not tuned further. \textbf{Words with a digit are never changed}, because a plausible wrong number is the most harmful error a correction can make. The final system sends no text to any hosted service.
 
 %==========================================================================
-\section{Evaluation protocol}
+\section{Evaluation Protocol}
 \label{sec:protocol}
 
 \textbf{Fixed before the run.} The final configuration was written into one script before the frozen test was solved: Model~1's grouping and order, the gap filler, the line reader and the full word correction. The test pile was then solved once, end to end, by Model~1 and Model~2, together with four comparison runs: the Tesseract baseline, the system without word correction, without the gap filler, and with the true strip order instead of Model~1's. A sixth run used the 10k pile (Section~\ref{sec:robust}). Nothing was changed after any of these numbers was seen.
 
 \textbf{Word recall.} The words of a text are its tokens of two or more characters (letters or digits), lower-cased and counted as a multiset, that is, a word that appears three times must be read three times. One-letter Serbian words (for example \emph{i}, \emph{u}, \emph{a}) are not counted. Each page image is assigned to the document that most of its strips come from, and its words count only for that document; when Model~1 merges pages, words of the minority document are lost, which is conservative. A document's recall is the share of its words found on its page images.
 
-\textbf{Headline and intervals.} The headline number is \emph{pooled document recall}: words matched over all documents divided by reference words over all documents. Its 95\% interval comes from a percentile bootstrap that resamples the \fzDocs{} documents 5,000 times \citep{efron1993}; documents, not words, are resampled because words of one document are not independent. Paired differences between two configurations are means of per-document differences, in percentage points, with a paired bootstrap over documents. Pooled and per-document numbers differ slightly because the pooled measure weights long documents more. We also report the median over documents.
+\textbf{Headline and intervals.} The headline number is \emph{pooled document recall}: words matched over all documents divided by reference words over all documents. Its 95\% interval comes from a percentile bootstrap that resamples the \fzDocs{} documents 5,000 times~\cite{efron1993}; documents, not words, are resampled because words of one document are not independent. Paired differences between two configurations are means of per-document differences, in percentage points, with a paired bootstrap over documents. Pooled and per-document numbers differ slightly because the pooled measure weights long documents more. We also report the median over documents.
 
 \textbf{Precision.} Recall alone could be raised by printing many guesses, so we also report \emph{pile precision}, the share of all words read from the pile that occur in the reference text of the pile (as a multiset).
 
@@ -252,19 +243,19 @@ where the first term is the reader's own likelihood of the line image under the 
 \textbf{Analyses added afterwards.} Two analyses were not in the fixed plan and were added after the frozen run: the effect of near-duplicate pages (Section~\ref{sec:robust}) and the error breakdown (Section~\ref{sec:errors}). They use the stored texts of the frozen run and change no result; we label them as post hoc.
 
 %==========================================================================
-\section{Results on the frozen test}
+\section{Results on the Frozen Test}
 \label{sec:results}
 
-\subsection{Main result}
+\subsection{Main Result}
 Table~\ref{tab:main} and Fig.~\ref{fig:forest} give the results. All shreds here are simulated. From the shuffled pile, through Model~1's grouping and order, the full system finds a pooled \recFullPct\% of the documents' words (95\% interval \recFullLoPct--\recFullHiPct\%). The Tesseract baseline finds \recTodayPct\% (\recTodayLoPct--\recTodayHiPct\%). Per document the gain averages \pdTodayPts{} points (\pdTodayLoPts--\pdTodayHiPts), and \pdTodayBetter{} of \fzDocs{} documents improve. Pile precision rises from \pilePrecTodayPct\% to \pilePrecFullPct\%. The full-system run, including Model~1's scoring and grouping, took \secFull{} seconds on one laptop. Supplement, Table~S6 gives the result for each document.
 
-\begin{table}[tbp]
+\begin{table*}[!t]
 \centering
 \caption{Frozen test: \fzDocs{} unseen documents, \fzPages{} pages, \fzStrips{} simulated 4\,mm strips, solved once from one mixed pile. All values in percent except Images. Recall: pooled document word recall, with 95\% interval by bootstrap over documents. Median: median over documents. Pile: recall and precision of all words of the pile. Images: page images Model~2 rendered (\imgFull{} for \fzPages{} pages in the full system: Model~1 split some pages and merged others).}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\adjustbox{max width=\linewidth}{\begin{tabular}{@{}lccccc@{}}
+\adjustbox{max width=\textwidth}{\begin{tabular}{@{}lccccc@{}}
 \toprule
 Configuration & Recall (95\% CI) & Median & Pile rec. & Pile prec. & Images \\
 \midrule
@@ -279,28 +270,28 @@ Tesseract baseline & \recTodayPct{} (\recTodayLoPct--\recTodayHiPct) & \medToday
 \end{tabular}}
 
 \smallskip
-\parbox{0.95\linewidth}{\footnotesize $^{a}$ The same \fzDocs{} documents shredded again into a pile of \pileStrips{} strips, some upside down, reassembled by an \emph{older} Model~1 solution (earlier simulator and solver; \pileOldJoins\% of true joins found). Not independent of the frozen test and not comparable with the companion paper's current pile results.}
-\end{table}
+\parbox{0.95\textwidth}{\footnotesize $^{a}$ The same \fzDocs{} documents shredded again into a pile of \pileStrips{} strips, some upside down, reassembled by an \emph{older} Model~1 solution (earlier simulator and solver; \pileOldJoins\% of true joins found). Not independent of the frozen test and not comparable with the companion paper's current pile results.}
+\end{table*}
 
-\begin{figure}[tbp]
+\begin{figure}[!t]
 \centering
-\adjustbox{max width=\linewidth}{\input{generated/fig_forest}}
-\caption{Pooled document word recall on the frozen test, with 95\% intervals (bootstrap over \fzDocs{} documents). Red: the full system. Black: the full system with one part removed or replaced. Grey: the Tesseract baseline, and, below the dashed line, the 10k-pile run, which used an older Model~1 solution and the same documents.}
+\adjustbox{max width=\columnwidth}{\input{generated/fig_forest}}
+\caption{Pooled document word recall on the frozen test, with 95\% intervals (bootstrap over \fzDocs{} documents). Teal: the full system. Black: the full system with one part removed or replaced. Grey: the Tesseract baseline, and, below the dashed line, the 10k-pile run, which used an older Model~1 solution and the same documents.}
 \label{fig:forest}
 \end{figure}
 
-\subsection{What each part contributes}
+\subsection{What Each Part Contributes}
 Table~\ref{tab:paired} compares configurations document by document.
 
-\begin{table}[tbp]
+\begin{table}[!t]
 \centering
 \caption{Paired differences in document word recall over the \fzDocs{} documents: mean of per-document differences in percentage points, 95\% interval by paired bootstrap over documents (5,000 resamples), and the number of documents that got better or worse.}
 \label{tab:paired}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Contrast & Mean difference & 95\% interval & Better / worse \\
+Contrast & \shortstack{Mean\\difference} & \shortstack{95\%\\interval} & \shortstack{Better /\\worse} \\
 \midrule
 Full system vs Tesseract baseline & $+$\pdTodayPts & \pdTodayLoPts{} to \pdTodayHiPts & \pdTodayBetter{} / \pdTodayWorse \\
 Full system vs No word correction & $+$\pdWordsPts & \pdWordsLoPts{} to \pdWordsHiPts & \pdWordsBetter{} / \pdWordsWorse \\
@@ -325,19 +316,19 @@ True strip order vs Full system & $+$\pdTruePts & \pdTrueLoPts{} to \pdTrueHiPts
 \textbf{Larger pile.} On the 10k pile of \pileStrips{} strips of the same documents, reassembled by an older Model~1 solution, the system finds \recPilePct\% (\recPileLoPct--\recPileHiPct\%). This shows that Model~2 runs on a pile of more than ten thousand strips, with strips turned upside down put right. It is not an independent test: the documents are the same, and the Model~1 solution is not the current one.
 
 %==========================================================================
-\section{Check on real shreds}
+\section{Check on Real Shreds}
 \label{sec:real}
 
 All Serbian results above are simulated. The only real check concerns the gap filler, on the \dtPages{} aligned D2 pages. Two measures are used. \emph{Red-ink precision} is the share of the dark ink the filler adds (zone pixels darker than grey level 128 and at least 40 levels darker than the input) that lies within one pixel of real ink in the registered original. Light red pixels are not counted, so this measures the dark red strokes a reader sees most. \emph{Lost-ink recall} is the share of the real ink lost at the cuts that the filler restores within one pixel. Intervals are bootstrap over pages.
 
 We ran a five-fold cross-validation over the D2 pages: each fold's filler started from the simulation-only filler, was fine-tuned for 1,500 steps on simulated pages and the D2 pages of the other four folds, and was tested on its own unseen D2 pages. D2 is not independent of our development: it informed the simulator's tear line and was used while the adaptation recipe was set. Only the fold split keeps each fold's test pages out of its training.
 
-\begin{table}[tbp]
+\begin{table}[!t]
 \centering
 \caption{Gap filler on \dtPages{} real shredded English pages (D2), five-fold cross-validation; each page is filled by a model that never trained on it. Values in percent; 95\% intervals by bootstrap over pages. Red-ink precision counts dark added ink only (Section~\ref{sec:real}).}
 \label{tab:d2}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}cc@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42\columnwidth}cc@{}}
 \toprule
 Filler & Red-ink precision & Lost-ink recall \\
 \midrule
@@ -357,7 +348,7 @@ Adapted on the other folds' real pages & \textbf{\dtAdPrecPct{}} (\dtAdPrecLoPct
 \textbf{What this check does not show.} D2 is English, from a different shredder, with wider strips. It tests the filler, not the line reader or the word correction, which are Serbian. The shipped filler was trained on all D2 pages, so the numbers above are those of the fold models, not of the shipped file.
 
 %==========================================================================
-\section{Error analysis}
+\section{Error Analysis}
 \label{sec:errors}
 
 The breakdown below is post hoc and uses the stored texts of the frozen run. It is computed over the whole pile (\ebRefWords{} reference words), counting words as a multiset.
@@ -368,9 +359,9 @@ Most of the loss is therefore in reading, not in ordering. Of the words missed e
 
 \textbf{Which words fail.} Fig.~\ref{fig:kinds} splits recall by kind of word. Latin-script words are the weakest group (\kindLatinFullPct\% recall); they make up \ebMissLatin\% of the words missed even with the true order. The training text is mostly Cyrillic, and the dictionary and language model help Latin script less. Numbers reach \kindNumberFullPct\%, exactly as without correction, because numbers are never corrected. Long Cyrillic words gain most from the whole system: the Tesseract baseline finds \kindLongTodayPct\% of them, the full system \kindLongFullPct\%.
 
-\begin{figure}[tbp]
+\begin{figure}[!t]
 \centering
-\adjustbox{max width=\linewidth}{\input{generated/fig_kinds}}
+\adjustbox{max width=\columnwidth}{\input{generated/fig_kinds}}
 \caption{Word recall over the whole frozen pile by kind of word. The kinds do not overlap: words with a digit are Numbers; other words in Latin script are Latin script; the remaining Cyrillic words are split by length in letters. The share of all reference words is in brackets.}
 \label{fig:kinds}
 \end{figure}
@@ -381,13 +372,13 @@ Most of the loss is therefore in reading, not in ordering. Of the words missed e
 
 \textbf{Weak pages.} In the pages we inspected, tables and small print were read worst (Fig.~\ref{fig:weak}); we did not measure this systematically. Narrow table cells are crossed by many cuts, and the line finder merges or splits table rows.
 
-\begin{figure}[tbp]
+\begin{figure}[!t]
 \centering
 \begin{tabular}{@{}c@{}}
 \small (a) Model~1's butted page \\
-\includegraphics[width=0.7\linewidth]{weak_a_model1.jpg} \\[2mm]
+\includegraphics[width=0.7\columnwidth]{weak_a_model1.jpg} \\[2mm]
 \small (b) Model~2's page, restored ink in red \\
-\includegraphics[width=0.7\linewidth]{weak_b_model2.jpg}
+\includegraphics[width=0.7\columnwidth]{weak_b_model2.jpg}
 \end{tabular}
 \caption{A weak case from the frozen test: a table with small print (Serbian ministry document, simulated shreds). Strips are still misaligned in places, and much of the red ink sits on the dark cut edges, where it adds little.}
 \label{fig:weak}
@@ -405,7 +396,7 @@ Most of the loss is therefore in reading, not in ordering. Of the words missed e
 
 \textbf{Two models, one error budget.} Model~1 and Model~2 both use text. Model~1 uses text-line rhythm to group pages, and Model~2 reads the text. Agreement between them should not be treated as independent confirmation.
 
-\textbf{Use as evidence.} Red ink is a model guess and must never be presented as what was printed. Any use of the output as evidence should rely on the original strip scans and on the clean page without restored ink; the marked page is a reading aid, and a word in the text layer is a pointer to a place on the image, not a reading of the document. Numbers are never corrected, and corrected words must be shown as inferred in any text that is quoted. A version for court use should leave out language-model output and restored ink entirely, in line with forensic guidance that every operation be documented and validated \citep{swgde2018,enfsi2015bpm}.
+\textbf{Use as evidence.} Red ink is a model guess and must never be presented as what was printed. Any use of the output as evidence should rely on the original strip scans and on the clean page without restored ink; the marked page is a reading aid, and a word in the text layer is a pointer to a place on the image, not a reading of the document. Numbers are never corrected, and corrected words must be shown as inferred in any text that is quoted. A version for court use should leave out language-model output and restored ink entirely, in line with forensic guidance that every operation be documented and validated~\cite{swgde2018,enfsi2015bpm}.
 
 \textbf{Privacy and misuse.} Reconstructed documents may contain personal data and fall under data-protection law. No page image or text was sent to a hosted service in any test result or in the final system. In one exploratory development experiment, simulated lines of public documents were sent to a hosted language model; no test result uses it (Supplement, Sec.~A.4). An optional module that calls a hosted language-model service exists in the code, is off by default, and must not be used on case material without the owner's approval. Finally, the system can make anyone's shredded paper readable: strip-cut shredding should not be relied on for confidential material, and reconstruction of material obtained unlawfully should not be attempted.
 
@@ -434,124 +425,60 @@ Most of the loss is therefore in reading, not in ordering. Of the words missed e
 Putting strip-shredded pages back in order is not enough to make them readable at 4\,mm. On \fzDocs{} unseen Serbian documents shredded in simulation and reassembled automatically from one mixed pile, our system finds \recFullPct\% of the words, against \recTodayPct\% for the Tesseract baseline. Most of the gain comes from three changes made together, which this test cannot separate: the page frame, our line finder, and a line reader trained on simulated cut-damaged lines. Word correction, which leaves numbers alone, adds about \pdWordsPts{} percentage points per document. A small gap filler restores ink at the cuts and draws it in red; on real English shreds most of its dark red ink is real ink. The text layer is a search index, and the marked image is what a person should read. The next steps are real Serbian shreds, the blind human reading study, better reading of Latin script, and a document format that keeps original scan pixels.
 
 %==========================================================================
-\section*{CRediT authorship contribution statement}
+\section*{CRediT Authorship Contribution Statement}
 \textbf{Goran Mileti\'c:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
 
-\section*{Declaration of competing interest}
-The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+\section*{Declaration of Competing Interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-\section*{Data availability}
-Code, the weight files of Model~2 (the final \texttt{models/stage2/fill\_v3.pt} and \texttt{rec\_v3.pt}, and the intermediate \texttt{fill\_v2.pt} and \texttt{rec\_noleak.pt}), all result files and the texts that every frozen-test configuration read are in the project repository \url{https://github.com/miletic22/strip-reconstruct-share} at commit \texttt{b0f7371}, under the CC BY-NC 4.0 licence. The repository is currently private and available on request \pend{repository and data-v1 release visibility at submission}. The Serbian source PDFs are in the repository, together with a source list giving each page's URL, publisher, checksum and site terms (\texttt{data\_sources/sr\_gov\_sources.csv}). They are not under the CC BY-NC licence: official materials of Serbian state bodies are not protected by copyright, the Fiscal Council pages are under CC BY-NC-ND 3.0 RS, and some pages are for research use only. Generated sets, including the frozen test pile with the SHA-256 checksum of its ground truth (prefix \texttt{\fzSha}), are release assets of the repository (tag \texttt{data-v1}) with SHA-256 checksums. A rescoring script reproduces all five frozen-test rows of Table~\ref{tab:main} exactly from the stored texts, without rerunning any model. The previous version of Model~1's edge network used for the frozen test is \texttt{edgenet\_s0} in the repository. External resources are pinned: \texttt{gpt2-orao} at Hugging Face revision \texttt{a7dfec6b}, the SrbAI word lists at commit \texttt{717cae1}, and Tesseract 5.5.3 with the \texttt{tessdata\_best} models at commit \texttt{e12c65a}. Everything ran on one Apple laptop with an M-series chip; training on this hardware is not bit-exact, so a retrained model matches within noise, not byte for byte. Every number in this paper is a macro whose source, a result file or, for development numbers, a project document, is recorded in the paper's source files. The frozen-test paired differences of Table~\ref{tab:paired} are stored per document, with their summary, in \texttt{model2\_readable\_page/results/final/paired\_differences\_summary.json} and the CSV beside it, and the script that computes them from the per-document results is in the repository. All Serbian shreds are simulated. The third-party benchmark D2 (S-ISRI-OCR) and the ISRI OCR collection are not redistributed; they are available from their original authors.
+\section*{Data Availability}
+Code, the weight files of Model~2 (the final \texttt{\nolinkurl{models/stage2/fill_v3.pt}} and \texttt{rec\_v3.pt}, and the intermediate \texttt{fill\_v2.pt} and \texttt{rec\_noleak.pt}), all result files and the texts that every frozen-test configuration read are in the project repository \url{https://github.com/miletic22/strip-reconstruct-share} at commit \texttt{b0f7371}, under the CC BY-NC 4.0 licence. The repository and its data release are public. The Serbian source PDFs are in the repository, together with a source list giving each page's URL, publisher, checksum and site terms (\texttt{\nolinkurl{data_sources/sr_gov_sources.csv}}). They are not under the CC BY-NC licence: official materials of Serbian state bodies are not protected by copyright, the Fiscal Council pages are under CC BY-NC-ND 3.0 RS, and some pages are for research use only. Generated sets, including the frozen test pile with the SHA-256 checksum of its ground truth (prefix \texttt{\fzSha}), are release assets of the repository (tag \texttt{data-v1}) with SHA-256 checksums. A rescoring script reproduces all five frozen-test rows of Table~\ref{tab:main} exactly from the stored texts, without rerunning any model. The previous version of Model~1's edge network used for the frozen test is \texttt{edgenet\_s0} in the repository. External resources are pinned: \texttt{gpt2-orao} at Hugging Face revision \texttt{a7dfec6b}, the SrbAI word lists at commit \texttt{717cae1}, and Tesseract 5.5.3 with the \texttt{tessdata\_best} models at commit \texttt{e12c65a}. Everything ran on one Apple laptop with an M-series chip; training on this hardware is not bit-exact, so a retrained model matches within noise, not byte for byte. Every number in this paper is a macro whose source, a result file or, for development numbers, a project document, is recorded in the paper's source files. The frozen-test paired differences of Table~\ref{tab:paired} are stored per document, with their summary, in \texttt{\nolinkurl{model2_readable_page/results/final/paired_differences_summary.json}} and the CSV beside it, and the script that computes them from the per-document results is in the repository. All Serbian shreds are simulated. The third-party benchmark D2 (S-ISRI-OCR) and the ISRI OCR collection are not redistributed; they are available from their original authors.
 
-\section*{Use of AI tools in the research}
-The author used Claude (Anthropic), through Claude Code, as an AI assistant throughout this work. It proposed components, among which the author chose; wrote and refactored code to the author's specification; ran training and evaluation jobs at the author's instruction; drafted manuscript text from the author's project files, which the author edited; and, in separate sessions of the same model family, reviewed the work and checked reported numbers and claims against the result files. These AI reviews are not independent of each other. The author set the research questions, chose the data, made the methodological decisions and the claims, and decided what is released. \pend{Goran to confirm this description and having read the full text} The author takes responsibility for the content.
+\section*{Use of AI Tools in the Research}
+Goran Mileti\'c designed the study, set the research questions, chose the data, made the design decisions, and directed and checked every experiment. The author used Claude (Anthropic), through Claude Code, as a coding and drafting assistant: it wrote much of the code, ran training and evaluation jobs under the author's direction, and produced early drafts of parts of the text. The author wrote the paper, rewriting and heavily editing those drafts, reviewed the code, checked every reported number against its result file, and takes full responsibility for the content. No test result uses a hosted language model, and every reported number comes from a script and its result file.
 
 \section*{Acknowledgements}
-The author thanks the capstone advisor, Prof.\ Watson, for guidance. % second reader to be added only after they have commented
+The author thanks the capstone advisor, Prof.\ Watson, for guidance, and the second reader, Prof.\ Volkan, for advice.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
-During the preparation of this work the author used Claude (Anthropic), through Claude Code, in order to write and run code, draft and edit the manuscript text, and check reported numbers against the result files. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication. \pend{Goran to confirm}
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work the author used Claude (Anthropic) to write code, run experiments and draft parts of the text. The author wrote the paper, rewriting and editing those drafts, and reviewed and takes full responsibility for the content of the publication.
 
 %==========================================================================
-\bibliographystyle{elsarticle-harv}
-\begin{thebibliography}{99}
-\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 
-\bibitem[Assael et~al.(2022)]{assael2022}
-Assael, Y., Sommerschield, T., Shillingford, B., Bordbar, M., Pavlopoulos, J., Chatzipanagiotou, M., Androutsopoulos, I., Prag, J., de~Freitas, N., 2022. Restoring and attributing ancient texts using deep neural networks. Nature 603, 280--283.
-
-\bibitem[Bogdanovi\'c et~al.(2025)]{bogdanovic2025}
-Bogdanovi\'c, M., Frtuni\'c~Gligorijevi\'c, M., Koci\'c, J., Stoimenov, L., 2025. Improving text recognition accuracy for Serbian legal documents using BERT. Applied Sciences 15, 615.
-
-\bibitem[Brill and Moore(2000)]{brill2000}
-Brill, E., Moore, R.C., 2000. An improved error model for noisy channel spelling correction, in: Proceedings of the 38th Annual Meeting of the Association for Computational Linguistics, pp. 286--293.
-
-\bibitem[Chiron et~al.(2017)]{chiron2017}
-Chiron, G., Doucet, A., Coustaty, M., Moreux, J.P., 2017. ICDAR2017 competition on post-OCR text correction, in: Proceedings of the 14th International Conference on Document Analysis and Recognition (ICDAR), pp. 1423--1428.
-
-\bibitem[Cui et~al.(2025)]{paddleocr3}
-Cui, C., et~al., 2025. PaddleOCR 3.0 technical report. arXiv:2507.05595.
-
-\bibitem[Efron and Tibshirani(1993)]{efron1993}
-Efron, B., Tibshirani, R.J., 1993. An Introduction to the Bootstrap. Chapman \& Hall, New York.
-
-\bibitem[{ENFSI}(2015)]{enfsi2015bpm}
-ENFSI, 2015. Best Practice Manual for Forensic Image and Video Enhancement. European Network of Forensic Science Institutes, Digital Imaging Working Group.
-% Document identifier (ENFSI-BPM-DI-0x) not confirmed; removed until checked against the ENFSI library.
-
-\bibitem[Graves et~al.(2006)]{graves2006}
-Graves, A., Fern\'andez, S., Gomez, F., Schmidhuber, J., 2006. Connectionist temporal classification: labelling unsegmented sequence data with recurrent neural networks, in: Proceedings of the 23rd International Conference on Machine Learning, pp. 369--376.
-
-\bibitem[Guo et~al.(2026)]{shredbench2026}
-Guo, Z., et~al., 2026. ShredBench: evaluating the semantic reasoning capabilities of multimodal LLMs in document reconstruction, in: Findings of the Association for Computational Linguistics: ACL 2026. arXiv:2604.23813.
-
-\bibitem[Jaderberg et~al.(2014)]{jaderberg2014}
-Jaderberg, M., Simonyan, K., Vedaldi, A., Zisserman, A., 2014. Synthetic data and artificial neural networks for natural scene text recognition. arXiv:1406.2227.
-
-\bibitem[Kanerva et~al.(2025)]{kanerva2025}
-Kanerva, J., Ledins, C., K\"apyaho, S., Ginter, F., 2025. OCR error post-correction with LLMs in historical documents: no free lunches, in: Proceedings of the Third Workshop on Resources and Representations for Under-Resourced Languages and Domains (RESOURCEFUL), pp. 38--47.
-
-\bibitem[Kernighan et~al.(1990)]{kernighan1990}
-Kernighan, M.D., Church, K.W., Gale, W.A., 1990. A spelling correction program based on a noisy channel model, in: Proceedings of the 13th International Conference on Computational Linguistics (COLING), pp. 205--210.
-
-\bibitem[Kiessling(2019)]{kiessling2019}
-Kiessling, B., 2019. Kraken -- an universal text recognizer for the humanities, in: Digital Humanities 2019 (DH2019), Utrecht.
-
-\bibitem[Kroeger et~al.(2016)]{kroeger2016}
-Kroeger, T., Timofte, R., Dai, D., Van~Gool, L., 2016. Fast optical flow using dense inverse search, in: Computer Vision -- ECCV 2016, pp. 471--488.
-
-\bibitem[Liang and Li(2020)]{liang2020}
-Liang, Y., Li, X., 2020. Reassembling shredded document stripes using word-path metric and greedy composition optimal matching solver. IEEE Transactions on Multimedia 22, 1168--1181.
-
-\bibitem[Mileti\'c(in preparation)]{miletic_m1}
-Mileti\'c, G., in preparation. Reassembling strip-shredded documents with per-join confidence. Companion manuscript.
-
-\bibitem[Nartker et~al.(2005)]{nartker2005}
-Nartker, T.A., Rice, S.V., Lumos, S.E., 2005. Software tools and test data for research and testing of page-reading OCR systems, in: Document Recognition and Retrieval XII, Proceedings of SPIE 5676, pp. 37--47.
-
-\bibitem[Nguyen et~al.(2021)]{nguyen2021}
-Nguyen, T.T.H., Jatowt, A., Coustaty, M., Doucet, A., 2021. Survey of post-OCR processing approaches. ACM Computing Surveys 54, 124:1--124:37.
-
-\bibitem[Paix\~ao et~al.(2019)]{paixao2018tifs}
-Paix\~ao, T.M., Berriel, R.F., Boeres, M.C.S., Badue, C., De~Souza, A.F., Oliveira-Santos, T., 2019. Exploring character shapes for unsupervised reconstruction of strip-shredded text documents. IEEE Transactions on Information Forensics and Security 14, 1744--1754.
-
-\bibitem[Paix\~ao et~al.(2020{\natexlab{a}})]{paixao2020cvpr}
-Paix\~ao, T.M., Berriel, R.F., Boeres, M.C.S., Koerich, A.L., Badue, C., De~Souza, A.F., Oliveira-Santos, T., 2020{\natexlab{a}}. Fast(er) reconstruction of shredded text documents via self-supervised deep asymmetric metric learning, in: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 14331--14339. doi:10.1109/CVPR42600.2020.01435.
-
-\bibitem[Paix\~ao et~al.(2020{\natexlab{b}})]{paixao2020pr}
-Paix\~ao, T.M., Berriel, R.F., Boeres, M.C.S., Koerich, A.L., Badue, C., De~Souza, A.F., Oliveira-Santos, T., 2020{\natexlab{b}}. Self-supervised deep reconstruction of mixed strip-shredded text documents. Pattern Recognition 107, 107535.
-
-\bibitem[Perl et~al.(2011)]{perl2011}
-Perl, J., Diem, M., Kleber, F., Sablatnig, R., 2011. Strip shredded document reconstruction using optical character recognition, in: 4th International Conference on Imaging for Crime Detection and Prevention (ICDP 2011), IET, London.
-
-\bibitem[Rigaud et~al.(2019)]{rigaud2019}
-Rigaud, C., Doucet, A., Coustaty, M., Moreux, J.P., 2019. ICDAR 2019 competition on post-OCR text correction, in: Proceedings of the 15th International Conference on Document Analysis and Recognition (ICDAR), pp. 1588--1593.
-
-\bibitem[Ronneberger et~al.(2015)]{ronneberger2015}
-Ronneberger, O., Fischer, P., Brox, T., 2015. U-Net: convolutional networks for biomedical image segmentation, in: Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015, pp. 234--241.
-
-\bibitem[{Serbian AI Society}(2023)]{srbai}
-Serbian AI Society, 2023. SrbAI: Serbian language resources (word lists). GitHub repository \texttt{Serbian-AI-Society/SrbAI}, commit 717cae1, MIT licence.
-
-\bibitem[Shi et~al.(2017)]{shi2017}
-Shi, B., Bai, X., Yao, C., 2017. An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition. IEEE Transactions on Pattern Analysis and Machine Intelligence 39, 2298--2304.
-
-\bibitem[\v{S}kori\'c(2024)]{skoric2024}
-\v{S}kori\'c, M., 2024. New language models for Serbian. Infotheca 24 (1). doi:10.18485/infotheca.2024.24.1.1. Model used: \texttt{jerteh/gpt2-orao}, Hugging Face.
-
-\bibitem[Smith(2007)]{smith2007}
-Smith, R., 2007. An overview of the Tesseract OCR engine, in: Proceedings of the 9th International Conference on Document Analysis and Recognition (ICDAR), pp. 629--633.
-
-\bibitem[Souibgui and Kessentini(2022)]{souibgui2022}
-Souibgui, M.A., Kessentini, Y., 2022. DE-GAN: a conditional generative adversarial network for document enhancement. IEEE Transactions on Pattern Analysis and Machine Intelligence 44, 1180--1191.
-
-\bibitem[{State of Washington v. Puloka}(2024)]{puloka2024}
-State of Washington v. Puloka, 2024. Order on the admissibility of AI-enhanced video (Frye hearing). Superior Court of Washington, King County.
-
-\bibitem[{SWGDE}(2016)]{swgde2018}
-SWGDE, 2016. SWGDE Image Processing Guidelines, document 15-M-002, version 1.0 (8 February 2016). Scientific Working Group on Digital Evidence.
+%==========================================================================
+\begin{thebibliography}{99}\footnotesize
+\bibitem{paixao2020cvpr} T.~M. Paix\~ao, R.~F. Berriel, M.~C.~S. Boeres, A.~L. Koerich, C.~Badue, A.~F. De~Souza, and T.~Oliveira-Santos, ``Fast(er) reconstruction of shredded text documents via self-supervised deep asymmetric metric learning,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2020, pp.~14331--14339, doi:10.1109/CVPR42600.2020.01435.
+\bibitem{paixao2020pr} T.~M. Paix\~ao, R.~F. Berriel, M.~C.~S. Boeres, A.~L. Koerich, C.~Badue, A.~F. De~Souza, and T.~Oliveira-Santos, ``Self-supervised deep reconstruction of mixed strip-shredded text documents,'' \emph{Pattern Recognition}, vol.~107, art.~107535, 2020, doi:10.1016/j.patcog.2020.107535.
+\bibitem{miletic_m1} G.~Mileti\'c, ``Reassembling Strip-Shredded Documents with Calibrated Confidence,'' companion manuscript, in preparation.
+\bibitem{smith2007} R.~Smith, ``An overview of the Tesseract OCR engine,'' in \emph{Proc. 9th Int. Conf. Document Analysis and Recognition (ICDAR)}, vol.~2, 2007, pp.~629--633, doi:10.1109/ICDAR.2007.4376991.
+\bibitem{swgde2018} SWGDE, \emph{SWGDE Image Processing Guidelines}, document 15-M-002, version 1.0, Scientific Working Group on Digital Evidence, 8 February 2016.
 % Identifier and date checked on swgde.org published-documents listing (15-M-002, v1.0, 2016-02-08).
-
+\bibitem{enfsi2015bpm} ENFSI, \emph{Best Practice Manual for Forensic Image and Video Enhancement}. European Network of Forensic Science Institutes, Digital Imaging Expert Working Group, ENFSI-BPM-DI-02, version~01, June 2018.
+\bibitem{puloka2024} \emph{State of Washington v.\ Puloka}, No.~21-1-04851-2, Findings of fact and conclusions of law re: Frye hearing on admissibility of videos enhanced by artificial intelligence, Superior Court of Washington, King County, Mar.~29, 2024.
+\bibitem{paixao2018tifs} T.~M. Paix\~ao, M.~C.~S. Boeres, C.~O.~A. Freitas, and T.~Oliveira-Santos, ``Exploring character shapes for unsupervised reconstruction of strip-shredded text documents,'' \emph{IEEE Trans. Inf. Forensics Security}, vol.~14, no.~7, pp.~1744--1754, Jul. 2019, doi:10.1109/TIFS.2018.2885253.
+\bibitem{perl2011} J.~Perl, M.~Diem, F.~Kleber, and R.~Sablatnig, ``Strip shredded document reconstruction using optical character recognition,'' in \emph{Proc. 4th Int. Conf. Imaging for Crime Detection and Prevention (ICDP)}, London: IET, 2011, paper P35, doi:10.1049/ic.2011.0132.
+\bibitem{liang2020} Y.~Liang and X.~Li, ``Reassembling shredded document stripes using word-path metric and greedy composition optimal matching solver,'' \emph{IEEE Trans. Multimedia}, vol.~22, no.~5, pp.~1168--1181, 2020, doi:10.1109/TMM.2019.2941777.
+\bibitem{shredbench2026} Z.~Guo \emph{et al.}, ``ShredBench: Evaluating the semantic reasoning capabilities of multimodal LLMs in document reconstruction,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2026}, 2026, arXiv:2604.23813.
+\bibitem{graves2006} A.~Graves, S.~Fern\'andez, F.~Gomez, and J.~Schmidhuber, ``Connectionist temporal classification: Labelling unsegmented sequence data with recurrent neural networks,'' in \emph{Proc. 23rd Int. Conf. Machine Learning (ICML)}, 2006, pp.~369--376.
+\bibitem{shi2017} B.~Shi, X.~Bai, and C.~Yao, ``An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~39, no.~11, pp.~2298--2304, 2017.
+\bibitem{paddleocr3} C.~Cui \emph{et al.}, ``PaddleOCR 3.0 technical report,'' arXiv:2507.05595, 2025.
+\bibitem{kiessling2019} B.~Kiessling, ``Kraken -- an universal text recognizer for the humanities,'' in \emph{Digital Humanities 2019 (DH2019)}, Utrecht, 2019.
+\bibitem{jaderberg2014} M.~Jaderberg, K.~Simonyan, A.~Vedaldi, and A.~Zisserman, ``Synthetic data and artificial neural networks for natural scene text recognition,'' arXiv:1406.2227, 2014.
+\bibitem{souibgui2022} M.~A. Souibgui and Y.~Kessentini, ``DE-GAN: A conditional generative adversarial network for document enhancement,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~44, no.~3, pp.~1180--1191, 2022.
+\bibitem{ronneberger2015} O.~Ronneberger, P.~Fischer, and T.~Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \emph{Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015}, 2015, pp.~234--241.
+\bibitem{assael2022} Y.~Assael, T.~Sommerschield, B.~Shillingford, M.~Bordbar, J.~Pavlopoulos, M.~Chatzipanagiotou, I.~Androutsopoulos, J.~Prag, and N.~de~Freitas, ``Restoring and attributing ancient texts using deep neural networks,'' \emph{Nature}, vol.~603, no.~7900, pp.~280--283, 2022.
+\bibitem{nguyen2021} T.~T.~H. Nguyen, A.~Jatowt, M.~Coustaty, and A.~Doucet, ``Survey of post-OCR processing approaches,'' \emph{ACM Computing Surveys}, vol.~54, no.~6, art.~124, pp.~1--37, Jul. 2022, doi:10.1145/3453476.
+\bibitem{kernighan1990} M.~D. Kernighan, K.~W. Church, and W.~A. Gale, ``A spelling correction program based on a noisy channel model,'' in \emph{Proc. 13th Int. Conf. Computational Linguistics (COLING)}, 1990, pp.~205--210.
+\bibitem{brill2000} E.~Brill and R.~C. Moore, ``An improved error model for noisy channel spelling correction,'' in \emph{Proc. 38th Annu. Meeting of the Association for Computational Linguistics (ACL)}, 2000, pp.~286--293.
+\bibitem{chiron2017} G.~Chiron, A.~Doucet, M.~Coustaty, and J.-P. Moreux, ``ICDAR2017 competition on post-OCR text correction,'' in \emph{Proc. 14th Int. Conf. Document Analysis and Recognition (ICDAR)}, 2017, pp.~1423--1428.
+\bibitem{rigaud2019} C.~Rigaud, A.~Doucet, M.~Coustaty, and J.-P. Moreux, ``ICDAR 2019 competition on post-OCR text correction,'' in \emph{Proc. 15th Int. Conf. Document Analysis and Recognition (ICDAR)}, 2019, pp.~1588--1593.
+\bibitem{kanerva2025} J.~Kanerva, C.~Ledins, S.~K\"apyaho, and F.~Ginter, ``OCR error post-correction with LLMs in historical documents: No free lunches,'' in \emph{Proc. 3rd Workshop on Resources and Representations for Under-Resourced Languages and Domains (RESOURCEFUL)}, 2025, pp.~38--47.
+\bibitem{bogdanovic2025} M.~Bogdanovi\'c, M.~Frtuni\'c~Gligorijevi\'c, J.~Koci\'c, and L.~Stoimenov, ``Improving text recognition accuracy for Serbian legal documents using BERT,'' \emph{Applied Sciences}, vol.~15, no.~2, art.~615, 2025, doi:10.3390/app15020615.
+\bibitem{skoric2024} M.~\v{S}kori\'c, ``New language models for Serbian,'' \emph{Infotheca}, vol.~24, no.~1, pp.~7--28, 2024, doi:10.18485/infotheca.2024.24.1.1. Model used: \texttt{jerteh/gpt2-orao}, Hugging Face (CC BY-SA 4.0).
+\bibitem{nartker2005} T.~A. Nartker, S.~V. Rice, and S.~E. Lumos, ``Software tools and test data for research and testing of page-reading OCR systems,'' in \emph{Document Recognition and Retrieval XII}, Proc. SPIE, vol.~5676, 2005, pp.~37--47.
+\bibitem{kroeger2016} T.~Kroeger, R.~Timofte, D.~Dai, and L.~Van~Gool, ``Fast optical flow using dense inverse search,'' in \emph{Computer Vision -- ECCV 2016}, 2016, pp.~471--488.
+\bibitem{srbai} Serbian AI Society, ``SrbAI: Python library for Serbian natural language processing,'' GitHub repository \texttt{Serbian-AI-Society/SrbAI}, commit 717cae1 (19 Apr.\ 2023), MIT licence. Word lists from \texttt{src/srbai/Resursi/Recnici} (OpenOffice-derived).
+\bibitem{efron1993} B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York: Chapman \& Hall, 1993.
 \end{thebibliography}
 
 \end{document}

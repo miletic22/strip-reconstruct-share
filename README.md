@@ -35,8 +35,8 @@ documents.
   that mix very long strips with normal ones are the weak points; torn or folded
   strips are largely unsolved. See the paper's limitations.
 
-Paper: `paper/full/en_main.tex` and `en_appendix.tex` (English),
-`paper/full/sr_main.tex` and `sr_dodatak.tex` (Serbian), built by
+Paper: `paper/full/en_main.tex` and `en_appendix.tex` (English, revised 12 December 2026),
+`paper/full/sr_main.tex` and `sr_dodatak.tex` (Serbian, not yet revised), built by
 `paper/full/build.sh` into `en_main.pdf`, `en_appendix.pdf`, `sr_main.pdf` and
 `sr_dodatak.pdf`. Journal version of the Model 1 paper: `paper/journal/`; Model 2
 paper: `paper/model2/`. Story page (Serbian): `demo3/`.
@@ -223,7 +223,7 @@ Details, ablations and error analysis: `model2_readable_page/docs/readable_pdf_i
 | `data/`, `data_sources/` | Serbian source PDFs; `data_sources/sr_gov_sources.csv` lists each page's URL, checksum and terms |
 | `paper/` | short and full paper; `paper/full/numbers.tex` holds every number with its source file |
 | `paper/journal/` | Model 1 paper, journal version (`paper.tex`, `appendix.tex`, built PDFs); `build.sh` builds it, `tools/journal_data.py` writes `generated/` |
-| `paper/model2/` | Model 2 paper (`main.tex`, `appendix.tex`, built PDFs); `build.sh` regenerates `numbers2_auto.tex` from the result files and builds both PDFs |
+| `paper/model2/` | Model 2 paper (`main.tex`, `appendix.tex`, built PDFs, same IEEE format as the Model 1 paper); `build.sh` regenerates `numbers2_auto.tex` from the result files and builds both PDFs; `scripts/measure_d2_width.py` measures D2's strip width from the D2 release (not in git) into `generated/d2_strip_width.json` |
 | `demo/`, `demo2/`, `demo3/` | static story pages (data exported by `model1_reassembly/demos/`) |
 | `tests/` | unit tests (`uv run pytest`) |
 | `MOVED.tsv` | old → new path of every file moved in the November 2026 restructure |

@@ -1,0 +1,55 @@
+% Number macros for en_appendix.tex, copied verbatim from ../journal/generated/journal_numbers.tex (source of each value on its line).
+\newcommand{\jFreshLat}{453} % source: data/sr_fresh_pdfs/sources.json
+\newcommand{\jNaLatPages}{440} % source: data/sr_fresh_pdfs/sources.json
+\newcommand{\jReRunGainTwo}{1.9} % source: model1_reassembly/results/h2h_final.json (D2 re-run mean minus published mean)
+\newcommand{\jHeapSpreadFound}{10.7} % source: model1_reassembly/results/fresh_docs_model1.json (max over settings of heap range, recall)
+\newcommand{\jSpTopWrongOne}{21} % source: model1_reassembly/results/posterior_r2.json (s_marques, mcmc_T0.25) wrong joins in the top bin, n*(1-acc)
+\newcommand{\jSpWrongOne}{29} % source: model1_reassembly/results/posterior_r2.json (s_marques, mcmc_T0.25) wrong joins over all bins
+\newcommand{\jSpAucOne}{0.66} % source: model1_reassembly/results/posterior_r2.json (s_marques, mcmc_T0.25) auc
+\newcommand{\jSpTopWrongTwo}{2} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr, mcmc_T0.25) wrong joins in the top bin, n*(1-acc)
+\newcommand{\jSpWrongTwo}{7} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr, mcmc_T0.25) wrong joins over all bins
+\newcommand{\jSpAucTwo}{0.90} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr, mcmc_T0.25) auc
+\newcommand{\jHalfWidthOne}{0.8} % source: runs/robust/edgenet/r2_s0/bench_s_marques.json (1.96 sd / sqrt(pages), main repo)
+\newcommand{\jHalfWidthTwo}{2.0} % source: runs/robust/edgenet/r2_s0/bench_s_isri_ocr.json (1.96 sd / sqrt(pages), main repo)
+\newcommand{\jRevTieOne}{49.3} % source: model1_reassembly/results/review_queue_r2.json (s_marques tiebreak review_999)
+\newcommand{\jRevTieTwo}{10.1} % source: model1_reassembly/results/review_queue_r2.json (s_isri_ocr tiebreak review_999)
+\newcommand{\jRevDevJoins}{2{,}192} % source: model1_reassembly/results/review_queue_r2.json (dev_pool joins; equals s_cdip joins)
+\newcommand{\jRevDevChosen}{rank average} % source: model1_reassembly/results/review_queue_r2.json (chosen_on_dev_pool)
+\newcommand{\jAucSimTwo}{0.999} % source: runs/calibrate_shredder.json (main repo), 'after' sim_vs_D2 cnn_patches auc
+\newcommand{\jAucSimTwoLo}{0.996} % source: runs/calibrate_shredder.json (main repo), 'after' sim_vs_D2 cnn_patches ci95
+\newcommand{\jAucSimTwoHi}{1.000} % source: runs/calibrate_shredder.json (main repo), 'after' sim_vs_D2 cnn_patches ci95
+\newcommand{\jAucGbmSimThree}{0.99} % source: runs/calibrate_shredder.json (main repo), 'after' sim_vs_D3 gbm_all auc
+\newcommand{\jTlRuns}{4} % source: model1_reassembly/results/pile_time_limit.json (frozen run and re-solves with other time limits)
+\newcommand{\jTlLimits}{20, 5, 60} % source: model1_reassembly/results/pile_time_limit.json (TSP time limits in s of the re-solves)
+\newcommand{\jTlPrecLo}{98.33} % source: model1_reassembly/results/pile_time_limit.json (join_precision, min over runs)
+\newcommand{\jTlPrecHi}{98.36} % source: model1_reassembly/results/pile_time_limit.json (join_precision, max over runs)
+\newcommand{\jTlFoundLo}{92.58} % source: model1_reassembly/results/pile_time_limit.json (true_joins_recovered, min over runs)
+\newcommand{\jTlFoundHi}{92.62} % source: model1_reassembly/results/pile_time_limit.json (true_joins_recovered, max over runs)
+\newcommand{\jRhatPagesOne}{60} % source: model1_reassembly/results/posterior_r2.json (s_marques pages)
+\newcommand{\jRhatOverOne}{13} % source: model1_reassembly/results/posterior_r2.json (s_marques pages with rhat > 1.1)
+\newcommand{\jRhatOverBigOne}{5} % source: model1_reassembly/results/posterior_r2.json (s_marques pages with rhat > 1.5)
+\newcommand{\jRhatMaxOne}{70.9} % source: model1_reassembly/results/posterior_r2.json (s_marques max rhat)
+\newcommand{\jRhatPagesTwo}{20} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr pages)
+\newcommand{\jRhatOverTwo}{10} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr pages with rhat > 1.1)
+\newcommand{\jRhatOverBigTwo}{5} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr pages with rhat > 1.5)
+\newcommand{\jRhatMaxTwo}{20.6} % source: model1_reassembly/results/posterior_r2.json (s_isri_ocr max rhat)
+\newcommand{\jRhatPagesThree}{100} % source: model1_reassembly/results/posterior_r2.json (D3_dev pages)
+\newcommand{\jRhatOverThree}{40} % source: model1_reassembly/results/posterior_r2.json (D3_dev pages with rhat > 1.1)
+\newcommand{\jRhatOverBigThree}{7} % source: model1_reassembly/results/posterior_r2.json (D3_dev pages with rhat > 1.5)
+\newcommand{\jRhatMaxThree}{10.3} % source: model1_reassembly/results/posterior_r2.json (D3_dev max rhat)
+\newcommand{\jGroupLitNoOne}{85.9} % source: model1_reassembly/results/page_grouping_r2.json (lit, no grouping)
+\newcommand{\jGroupLitOne}{94.7} % source: model1_reassembly/results/page_grouping_r2.json (lit, signature grouping)
+\newcommand{\jGroupNbNoOne}{88.2} % source: model1_reassembly/results/page_grouping_r2.json (nb, no grouping)
+\newcommand{\jGroupNbOne}{96.3} % source: model1_reassembly/results/page_grouping_r2.json (nb, signature grouping)
+\newcommand{\jGroupLitNoTwo}{85.7} % source: model1_reassembly/results/page_grouping_r2.json (lit, no grouping)
+\newcommand{\jGroupLitTwo}{95.6} % source: model1_reassembly/results/page_grouping_r2.json (lit, signature grouping)
+\newcommand{\jGroupNbNoTwo}{87.8} % source: model1_reassembly/results/page_grouping_r2.json (nb, no grouping)
+\newcommand{\jGroupNbTwo}{96.7} % source: model1_reassembly/results/page_grouping_r2.json (nb, signature grouping)
+\newcommand{\jNaGap}{1.2} % source: model1_reassembly/results/fresh_docs_review.json (overall.national_assembly_by_script, latin minus cyrillic precision)
+\newcommand{\jSeedPubOne}{+1.1} % source: model1_reassembly/results/h2h_final.json (s_marques) seedmean_vs_published mean_diff
+\newcommand{\jSeedPubOneLo}{0.05} % source: model1_reassembly/results/h2h_final.json (s_marques) seedmean_vs_published boot95_ci
+\newcommand{\jSeedPubOneHi}{2.19} % source: model1_reassembly/results/h2h_final.json (s_marques) seedmean_vs_published boot95_ci
+\newcommand{\jBcaReOneLo}{0.18} % source: model1_reassembly/results/h2h_final.json (s_marques) s0_vs_rerun bca95_ci
+\newcommand{\jBcaReOneHi}{7.69} % source: model1_reassembly/results/h2h_final.json (s_marques) s0_vs_rerun bca95_ci
+\newcommand{\jPrattPubOneP}{0.045} % source: model1_reassembly/results/h2h_final.json (s_marques) s0_vs_published wilcoxon_pratt_p
+\newcommand{\jSignPubOneP}{0.020} % source: model1_reassembly/results/h2h_final.json (s_marques) s0_vs_published sign_test_p
