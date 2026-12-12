@@ -1,0 +1,303 @@
+% Supplementary material of the journal version of the Model 1 paper.
+% Baseline for comparison: ../full/en_appendix.tex (left untouched). Same macros and bibliography as paper.tex.
+% Build: tectonic appendix.tex  (from this folder).
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}  % \FloatBarrier where needed (the [section] option left near-empty pages)
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\graphicspath{{figs/}{../figs/}}
+\input{full_numbers}
+\input{../full/generated/fresh_numbers}
+\input{generated/journal_numbers}
+\newcommand{\setn}[1]{\textsc{#1}}
+\newcommand{\pending}[1]{\textcolor{red}{[pending: #1]}}
+\newcommand{\Cllr}{C_{\mathrm{llr}}}
+\renewcommand{\thesection}{\Alph{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\journal{Forensic Science International: Digital Investigation}
+\makeatletter
+\AtBeginDocument{\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\footnotesize\itshape Supplementary material\hfill}\let\@evenfoot\@oddfoot}}
+\makeatother
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Supplementary material for ``Reassembling strip-shredded documents with per-join confidence''\tnoteref{t1}}
+\tnotetext[t1]{Draft of 11 December 2026. Not peer reviewed.}
+\author[inst1]{Goran Mileti\'c}
+\affiliation[inst1]{organization={Minerva University}, city={San Francisco}, country={USA}}
+\begin{abstract}
+This supplement holds the details left out of the main paper: the deviations from the written protocol (Section~A), details of the method (B), a comparison of solvers (C), the statistics of the comparison with published systems (D), calibration and review details (E), the nine shredder settings of the new-document test (F), per-pile and per-publisher results (G), the large-sheet diagnostic (H), page grouping (I) and simulated data (J). Section letters match the references in the main paper. Terms are as defined in the main paper, Section~3.
+\end{abstract}
+\end{frontmatter}
+
+%======================================================================
+\section{Deviations from the written protocol}
+\label{sec:deviations}
+
+Table~\ref{tab:deviations} lists every known deviation from the written evaluation protocol and from the written design of the new-document test. Each is also summarised once in the main paper's Limitations section.
+
+\begin{table}[!htbp]
+\centering
+\caption{Deviations from the written protocol and design, and what each one affects.}
+\label{tab:deviations}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.95}% fits inside the text block (it overran the folio)
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.505\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Deviation & What happened & Effect \\
+\midrule
+Real benchmarks informed the simulator & The central tear-line setting, from which every training shredder is drawn, was tuned to the cuts of real strips from D2 and D3. & D2 is not fully independent of the simulator. \\
+\addlinespace[3pt]
+Benchmarks scored during development & Edge models retrained during development were also scored on D1 and D2. The final edge model was chosen by a rule written before it was trained, using single-page accuracy on D3 and edge accuracy on the Serbian development piles. & D1 and D2 decided nothing about the choice of the final edge model; but D1 and D2 informed the review rule (next row). \\
+\addlinespace[3pt]
+Review rule amended & The protocol first chose rank average (on D3, at 99\% precision). After a first evaluation of every rule on every set (D1, D2 and D3), with the earlier edge model, the rule was changed to the score margin and fixed. It was kept for the final model, although the pre-specified selection on the development pool (D3, \jRevDevJoins{} joins) would now pick \jRevDevChosen. & The reported rule was chosen after seeing D1 and D2. For 99.9\% precision, the margin needs \revTripleOne\% / \revTripleTwo\% review (D1 / D2), rank average \raTripleOne\% / \raTripleTwo\%, and the tie-break rule \jRevTieOne\% / \jRevTieTwo\%; all are reported (Section~\ref{sec:calib}). \\
+\addlinespace[3pt]
+Code changes during the test & Two memory fixes in the edge stage, and leaner loading in the pile runner and feed detector (text below). & Identical features and candidate lists; raw scores equal to float rounding. \\
+\addlinespace[3pt]
+Solver time limit & The pile solver stops on a time limit, so a solution can vary slightly between runs. & Small on an earlier test pile (study below); not measured on the tested pipeline. \\
+\addlinespace[3pt]
+Second test dropped & A planned test on newly shredded copies of an earlier test set (sideways, mixed-feed and multi-shredder piles) was dropped after the results of the new-document test were known; the latter was reported in its place. & Sideways and mixed-feed paths untested on held-out data. \\
+\addlinespace[3pt]
+Analyses added after the design & Intervals over piles and documents; the split by blank edges and the calibration of pile probabilities; review shares per pile; the script comparison within one publisher; the near-duplicate check; the pile-1 diagnostic and its controls. & Reported as added analyses. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Code changes during the test.} All changes reduced memory use; none changed what is computed. The pile runner loads per-strip features instead of every strip image. The feed detector cuts its windows in the loading workers and releases its GPU memory after routing. One pile per setting holds strips four times the usual length, and the edge stage padded every strip to the longest. Those strips are now embedded at their own length, and pairs with a long strip are scored in smaller batches (these are the two memory fixes in the edge stage). The features are identical on 300 checked strips. On 300 strips of a long-strip pile, the new edge code gives the same candidate lists, and raw scores equal to float rounding. On piles without long strips it runs the frozen code path. All nine pile-1 results come from the changed edge code.
+% source: baseline full/en_appendix.tex, Section A; model1_reassembly/docs/fresh_docs_results.md ("Running it")
+% describes the edge-stage changes as "two memory fixes" with the same checks (identical candidate lists,
+% raw scores to float rounding, bit-identical results on piles without long strips). Goran: confirm the count.
+
+\textbf{Solver time limit.} On an earlier sideways-feed test pile (\texttt{sr\_\allowbreak pile\_\allowbreak sideways}, 193 held-out pages, earlier pipeline), the frozen solution and re-solves with TSP time limits of \jTlLimits{}\,s (\jTlRuns{} runs in all) gave join precision between \jTlPrecLo\% and \jTlPrecHi\% and recall between \jTlFoundLo\% and \jTlFoundHi\%. That pile uses a different feed and an earlier pipeline than the new-document test, so this shows the size of solver variation, not run-to-run stability of the tested runs.
+% source: model1_reassembly/results/pile_time_limit.json (generated/journal_numbers.tex); pile label: model1_reassembly/DATA.md
+% (sr_pile_sideways = test pile, sideways). The baseline's 97.50 / 97.40 / 97.33% have no result file and were removed.
+
+%======================================================================
+\section{Method details}
+\label{sec:method}
+
+\textbf{Training.} Fig.~\ref{fig:training} shows EdgeNet training on simulated Serbian shreds. Training needs no hand labels, because the simulator knows the true neighbours. It uses a symmetric InfoNCE loss \citep{oord2018}: in each batch the true neighbour of every edge is the positive, and every other edge in the batch is a negative. Training also uses Serbian text re-laid out with system fonts in both scripts. Every training page draws its own shredder (main paper, Section~5.2). Three seeds are trained; seed~0 is used in the pipeline.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{training.pdf}
+\caption{EdgeNet training on simulated Serbian shreds: (a)~loss; (b)~top-1 accuracy of the true neighbour on held-out simulated pages (``synthetic'' in the plot).}
+\label{fig:training}
+\end{figure}
+
+\textbf{Calibration features.} The logistic model that maps scores to log-likelihood ratios uses $S_{ij}$, its margins over the best other successor of~$i$ and the best other predecessor of~$j$, and its row z-score (the score standardised against all scores of strip~$i$). It is fitted on a document-disjoint split.
+
+\textbf{Ordering details.} The TSP path has a dummy node for the open ends, and arc costs are capped at a break value, so one tour is an optimal path cover of several pages. Large piles are cut into mutual-best fragments (chains of strips that are each other's best match), clustered and solved per cluster. With unknown orientation, each strip enters in both orientations and exactly one must be used. This generalised TSP is reduced to an ordinary TSP by the Noon--Bean transformation \citep{noon1993} and solved with LKH \citep{helsgaun2000}.
+
+\textbf{Large piles.} Scoring all pairs grows with the square of the number of strips: 10{,}000 strips with unknown orientation give about $4\times10^8$ pairs. The pile pipeline has six stages.
+(1)~A feed detector, a small CNN on windows of each strip, decides whether the paper went in normally or sideways. The pile is split only on confident calls ($|$log-odds$|>1.5$), and the strips go to the edge model of that feed; the sideways model is a fine-tune of the normal one.
+(2)~EdgeNet shortlists. Pooled 16\,px embeddings are compared at coarse shifts against all strips, streamed in blocks, and the 48 best candidates per strip orientation are kept with their mirrored contacts. Exact scores are computed for the shortlisted pairs only, with row statistics from 48 random pairs per row. A linear map in $L$ and $\ln(m-1)$, fitted on development piles, corrects the log-odds for pile size.
+(3)~The cut contours, high-pass filtered and pooled to 4\,px, are correlated over shifts for all pairs on the GPU. Their log-likelihood ratio is added, and their 16 best candidates per strip orientation join the shortlist.
+(4)~A gradient-boosted re-scorer, fitted on development piles, re-reads the shortlist with full-resolution contour correlation, its row and column margins and the roughness of both edges. The roughness keeps a straight page edge from being mistaken for a cut.
+(5)~The solver orders the pile.
+(6)~Each join's probability is a logistic map of its margin, fitted on out-of-fold solutions of the development piles.
+For the normal-feed pipeline tested in the paper, the development-pile fits in (2), (4) and (6) used the four normal-feed development piles; the join probabilities in (6) also used the normal-feed strips of the mixed-feed development pile. The feed detector in (1) and the contour calibration in (3) were fitted on simulated pages of training-side documents.
+% source: model1_reassembly/TRAINING.md (sections 4, 5 and the r2 calibration block); large_piles/make_profile_sets.py (dev_pool).
+% source of the stage parameters: baseline full/en_main.tex and en_appendix.tex (Section B); src/strip/scale/ in the share repo.
+
+\textbf{Review order.} On single pages, joins are reviewed in order of their margin, the gap between a join's log-odds and those of the best alternative (the rule fixed before the final model, after a first look at D1--D3; Section~\ref{sec:deviations}). In piles, they are reviewed in order of the calibrated join probability, pile-wide.
+
+\textbf{Components not evaluated in the paper.} Strips of a vertically shredded page all cross the same text lines, so each strip's ink profile is a fingerprint of the page's line rhythm; Section~\ref{sec:grouping} uses it to group strips into pages. A way to use the backs of double-sided pages is implemented but is not part of the frozen pile pipeline and was not tested here; it is left to future work.
+
+%======================================================================
+\section{Solvers}
+\label{sec:solvers}
+
+Table~\ref{tab:solver} compares solvers on the same scores of the final model (seed~0). The TSP solver gains most where compatibility is weakest (D3), both in accuracy and in the share of perfect pages. On D1, where compatibility is already high, greedy ordering is level with it.
+
+\begin{table}[!htbp]
+\centering
+\caption{Solvers on the same scores of the final model, seed~0. Top-1: share of edges whose best-scoring partner is the true neighbour, before any solver (\%). Greedy and TSP: single-page accuracy (\%, mean) and, in brackets, pages reconstructed perfectly (\%).}
+\label{tab:solver}
+\small
+\input{generated/solver_table}
+\end{table}
+
+%======================================================================
+\section{Statistics of the comparison with published systems}
+\label{sec:stats}
+
+Table~4 of the main paper reports three-seed means; the paired tests and the rest of the single-page analysis use seed~0 of the final model, with each strip also scored mirrored (test-time augmentation). Seed~0 reaches \finOne\% on D1 (standard deviation \finOneSd{} over 60 pages, \finPerfOne\% perfect pages), \finTwo\% on D2 (\finTwoSd{} over 20 pages, \finPerfTwo\% perfect) and \finThree\% on D3 (\finThreeSd, \finPerfThree\% perfect). Across three training seeds the means are \finOneSeeds{} (D1), \finTwoSeeds{} (D2) and \finThreeSeeds{} (D3).
+
+With 60 and 20 pages, a 95\% interval of a mean spans about $\pm$\jHalfWidthOne{} and $\pm$\jHalfWidthTwo{} points. On D1 the margin over the best published result (96.8\%) therefore supports parity only. On D2 the paired interval against the published figure excludes zero, but the re-run below shows that the protocol accounts for most of the gap. Whether a D1 difference excludes zero depends on the test: the seed-0 percentile interval includes zero, but the three-seed mean against the published figure gives \jSeedPubOne{} [\jSeedPubOneLo, \jSeedPubOneHi], the BCa interval of seed~0 against the re-run is [\jBcaReOneLo, \jBcaReOneHi], and the Pratt-Wilcoxon and sign tests of seed~0 against the published figure give $p=\jPrattPubOneP$ and $p=\jSignPubOneP$. We report parity, the conservative reading. Paired page by page (percentile bootstrap over pages; Wilcoxon signed-rank test), seed~0 differs from the best published result by \pairPubOne{} points on D1 ([\pairPubOneCI], $p=\pairPubOneP$) and \pairPubTwo{} on D2 ([\pairPubTwoCI], $p=\pairPubTwoP$).
+
+Re-running the released model of \citet{paixao2020cvpr} under our protocol gives \hhReOne\% on D1 and \hhReTwo\% on D2, \jReRunGainTwo{} points above its published D2 figure. Against this re-run the differences are \pairReOne{} ([\pairReOneCI], $p=\pairReOneP$) and \pairReTwo{} ([\pairReTwoCI], $p=\pairReTwoP$). Most of the D2 gap over the published figure comes from the protocol; against the published model re-run under the same protocol the model is level. We claim parity, not superiority.
+
+The same group also reports whole-collection accuracy, with all strips of a set solved as one mixed pile: 94.8--97.1\% on D1 and 95.2--97.2\% on D2 \citep{paixao2020cvpr}, using the benchmarks of \citet{paixao2020pr}. Their setting is one path through all strips, orientation known, with a metric that forgives page boundaries. Measured the same way (one TSP path through all strips, every join kept, orientation known, 60\,s limit), ours are \finMixOne\% and \finMixTwo\%. The page-grouping study (Section~\ref{sec:grouping}) uses a different solver setting: the path is cut where the best log-odds fall below a data-driven break, with a 30\,s limit. There, the same model gives \jGroupLitNoOne\% and \jGroupLitNoTwo\% without grouping and \jGroupLitOne\% and \jGroupLitTwo\% with it. The comparison with the published figures uses the first setting, which matches theirs.
+
+%======================================================================
+\section{Calibration and review details}
+\label{sec:calib}
+
+All results in this section are of the final model, seed~0, on single pages.
+
+\textbf{Review rule.} The protocol's first choice of review rule, rank average, needs \raTripleOne\% and \raTripleTwo\% review for 99.9\% precision (D1, D2), against \revTripleOne\% and \revTripleTwo\% for the margin. The margin rule was fixed before this model existed, after a first evaluation on D1--D3 with the earlier model, and is kept. With this model, rank average would review less on D3 alone (\raTripleThree\% against \revTripleThree\%), so the pre-specified selection on the development pool would now pick it; it reviews more on both held-out sets. A tie-break rule is level with the margin on D1 (\jRevTieOne\%) and better on D2 (\jRevTieTwo\%).
+
+\textbf{Sampler convergence.} The posterior join probabilities come from Metropolis sampling at $T=\postT$. The convergence statistic $\hat R$ exceeds 1.1 on \jRhatOverOne{} of \jRhatPagesOne{} D1 pages, \jRhatOverTwo{} of \jRhatPagesTwo{} D2 pages and \jRhatOverThree{} of \jRhatPagesThree{} D3 pages, and 1.5 on \jRhatOverBigOne, \jRhatOverBigTwo{} and \jRhatOverBigThree{} pages; the largest values are \jRhatMaxOne, \jRhatMaxTwo{} and \jRhatMaxThree. On those pages the posteriors, and hence their ECE, are approximate. The review queue uses the margin, not the posterior.
+% source: model1_reassembly/results/posterior_r2.json (pages[].rhat), generated/journal_numbers.tex
+
+\textbf{Precision of the review shares.} At these set sizes the 99.9\% target leaves at most one wrong join (D1) or none (D2) unchecked. Each share is therefore set by the rank of one of the last few wrong joins and is imprecise. On D2 it equals the effort to find every error. Ranking by posterior probability alone performs poorly, because most posteriors saturate near one and tie: on D1 the posterior's area under the ROC curve is \jSpAucOne{} and \jSpTopWrongOne{} of the \jSpWrongOne{} wrong joins sit in its top bin (D2: \jSpAucTwo, \jSpTopWrongTwo{} of \jSpWrongTwo).
+
+\textbf{Fixed budget.} Checking the least confident quarter of joins finds \hitlOne\% of the errors on D1 and \hitlTwo\% on D2. On D3, the recommender of \citet{paixao2022prl} removed about 40\% of the errors of its own solution with the same budget; ours finds \hitlCaught\% and raises accuracy from \hitlFrom\% to \hitlTo\%. The settings differ: ours reviews pages solved one at a time, theirs one solution of the whole collection.
+
+\textbf{Forensic details.} On D2 most of the small pile-wide $\Cllr$ is calibration loss ($\Cllr^{\min}$ \fCllrTwoMin). For the same-page proposition without recalibration, $\Cllr$ is \fPageOne{} and \fPageTwo{} bits on D1 and D2, and \fPageThree{} on D3, close to reporting nothing. After the D3-fitted recalibration, on D1 \fRecMisHOne\% of true joins get LR\,$<1$ and \fRecMisLOne\% of false pairs LR\,$>1$.
+
+%======================================================================
+\section{Shredder settings of the new-document test}
+\label{sec:settings}
+
+The simulator has 30 shredder and scanner parameters (Table~\ref{tab:settings}). The \emph{central} setting is the one the edge model was built around: 4\,mm strips at 300\,dpi, with the tear line tuned to the cuts of real strips from D2 and D3. A shredder profile multiplies every parameter by its own factor. The nine settings are:
+\begin{itemize}
+\item \setn{tuned}: the central setting, every factor 1;
+\item \setn{low}: every factor $\tfrac12$, the gentlest corner of the training range: clean cuts with little tear, ink loss or scan noise;
+\item \setn{high}: every factor 2, the harshest corner: rough tear, wide ink loss, strong blur and noise;
+\item \setn{n1}, \setn{n2}, \setn{n3}: three random shredders, each factor drawn log-uniformly in $[\tfrac12, 2]$; the profiles of three single-shredder development piles;
+\item \setn{m0}, \setn{m1}, \setn{m2}: three more random shredders, the three profiles of a multi-shredder development pile.
+\end{itemize}
+The six random profiles were drawn with fixed seeds for the development piles, before the new corpus existed; the test uses them on new documents. Every setting cuts 4\,mm strips, turns each strip upside down with probability $\tfrac12$, keeps blank strips, and lets each page vary by a further 10\% around the profile. No damage (tears, folds, stamps, missing strips) is added. The same \bPages{} pages are shredded in every setting, so the settings differ only in the shredder.
+
+\begin{table}[!htbp]
+\centering
+\caption{The 30 simulator parameters: plain-language meaning, code name, central value (lengths in px at 300\,dpi) and the factor of each random profile. \setn{tuned}, \setn{low} and \setn{high} multiply every parameter by 1, $\tfrac12$ and 2.}
+\label{tab:settings}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\input{generated/blind_settings_swapped}
+\end{table}
+
+The random profiles differ in which parameters they push. \setn{n3} has the roughest tear: torn-fibre roughness, jaggedness and notches about $\times$1.9, the ink-loss band $\times$2.0, stretch $\times$1.9. The model still holds \bNThreePrec\% join precision on it. \setn{m0}, the hardest random profile (\bMZeroPrec\%), combines a weak shared tear line ($\times$0.67) with dark crushed fibres, smeared ink, blur and sensor noise ($\times$1.6--1.8). A weak shared tear line leaves two neighbouring strips less outline in common. \setn{low} is not easy either. With half the usual tear and fibre loss the cuts are smooth, and two strips match each other less distinctively (recall \bLowFound\%, against \bTunedFound\% for \setn{tuned}).
+% Profile factors quoted here are read from Table S3 (generated/blind_settings_swapped.tex).
+
+%======================================================================
+\section{Per-pile and per-publisher results}
+\label{sec:perpile}
+
+\textbf{Per pile.} Table~\ref{tab:heaps} gives join precision and recall per pile. Piles hold whole documents, dealt by a hash of the document, so the same pages fall in the same pile in every setting. Piles of one setting differ by up to \jHeapSpreadFound{} points in recall, more than the document-level sampling error. The intervals of the main paper therefore resample piles first and documents within them.
+
+\begin{table}[!htbp]
+\centering
+\caption{New-document test, per pile: join precision / recall (\%). Strips: mean over settings.}
+\label{tab:heaps}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated/blind_heaps}
+\end{table}
+
+\textbf{Calibration and review per pile.} Table~\ref{tab:calib} gives the calibration of the pile join probabilities per setting, split by the edges a join connects, and the 99.9\% review share per pile. A join is a \emph{blank-edge} join when either edge it connects has no text in the answer key (blank, page edge or sparse). Joins between inked edges have a low ECE in every setting but \setn{high}; blank-edge joins are overconfident everywhere. The 99.9\% shares vary strongly between piles, since each is set by the rank of a few wrong joins.
+
+\begin{table}[!htbp]
+\centering
+\caption{Pile join probabilities per setting. Blank: share of joins with a blank edge (\%). ECE: expected calibration error (\%) over all joins, over joins between inked edges, and over blank-edge joins. Wrong, $p\ge$0.99: share of wrong joins given probability 0.99 or more (\%). Review for 99.9\%: share of a pile's joins to check; median of four piles (range). n.r.: not reached by the ranking, because the most confident 0.1\% of the pile's joins already holds too many errors; only checking almost every join gets there.}
+\label{tab:calib}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{generated/blind_calib}
+\end{table}
+
+\textbf{Per script and publisher.} Table~\ref{tab:breakdown} splits join precision by the script and publisher of the document of a join's upper strip. Script and publisher are confounded: \jNaLatPages{} of the \jFreshLat{} Latin pages are the National Assembly's. Within the National Assembly, pooled over settings and with intervals resampling documents, Cyrillic pages reach \bNaCyr\% [\bNaCyrLo, \bNaCyrHi] and Latin pages \bNaLat\% [\bNaLatLo, \bNaLatHi]. Latin pages are \jNaGap{} points higher and the intervals do not overlap; the documents differ in more than script, so this is not evidence of a script effect. The two cities are the easiest publishers. The Energy Agency's pages are a few points below the rest under most settings.
+
+\begin{table}[!htbp]
+\centering
+\caption{New-document test: join precision (\%) by script and by publisher.}
+\label{tab:breakdown}
+\small
+\setlength{\tabcolsep}{4pt}
+\input{generated/blind_breakdown}
+\end{table}
+
+\textbf{Confident wrong joins.} Table~\ref{tab:wrong} describes the 50 most confident wrong joins of each setting. In most settings, most of them connect an edge without text. In \setn{low}, \setn{high} and \setn{m0}, all 50 have a probability above 0.998. The probability rests on how far a join beats its alternatives, and a blank edge has no alternative that beats it either.
+
+\begin{table}[!htbp]
+\centering
+\caption{The 50 most confident wrong joins of each setting: the lowest probability among them, how many connect an edge without text (blank, page edge or sparse), and how many join two strips of one page out of order.}
+\label{tab:wrong}
+\small
+\input{generated/blind_wrong}
+\end{table}
+
+\textbf{Scoring rules.} A join counts as correct when its two strips are neighbours on the page. Also requiring that the solver turned both strips the right way and ordered them correctly changes precision by at most \bStrictGap{} points in any setting. Only \bDupPages{} of the \bPages{} pages have a near-duplicate in an earlier corpus (character 5-gram Jaccard similarity of at least 0.5, the measure used for the earlier test set). Without their documents, precision is \bDupPrecWithout\% instead of \bDupPrecAll\%. The feed detector processed every pile as normal feed, so no strip went to the sideways model. Since all piles were normal feed, this checks the detector on one class only.
+\FloatBarrier
+
+%======================================================================
+\section{The large sheet in pile 1}
+\label{sec:largesheet}
+
+Pile~1 of every setting holds one very large sheet, about $1.2\times1.1$\,m, cut into about 300 strips four times the usual length.
+% source: model1_reassembly/MODEL_CARD.md (pile-1 row) and model1_reassembly/fresh_docs/heap1_controls.py (docstring).
+Pile~1 has the lowest precision of the four piles in \bHeapOneLowPrec{} settings of nine and the lowest recall in \bHeapOneLowFound. It is otherwise like the other piles in publishers, scripts, text per page and blank edges, and its misses are spread over its pages.
+
+After the test we solved some piles again as a diagnostic, not part of the test (Table~\ref{tab:controls}). Each run is compared with the test run on exactly the same strips.
+\begin{itemize}
+\item Pile~1 of \setn{m1} and of \setn{high}, without the strips longer than 1.5 times the median, tests the large sheet. The strips were chosen from image size alone, without the answer key.
+\item Pile~1 of \setn{m1}, with the large sheet kept but 303 random strips of normal length removed (about as many as the sheet has), tests pile size on the same pile.
+\item Pile~0 of \setn{m1}, without 303 random strips, tests pile size on a pile without a large sheet.
+\end{itemize}
+% source: model1_reassembly/fresh_docs/heap1_controls.py (1.5x the median; 303 random strips)
+After random removal, a kept strip whose page neighbour was removed has no true partner on that side, so such strips are left out of the comparison. Removing the sheet raises recall by about 7--9 points; removing as many random strips changes it by less than half a point. The size control for pile~1 of \setn{high} needed more memory than the laptop had free and was not completed.
+
+\begin{table}[!htbp]
+\centering
+\caption{Diagnostic runs after the test: join precision / recall (\%) on the same strips in the test run and in the run with strips removed.}
+\label{tab:controls}
+\small
+\input{generated/blind_controls}
+\end{table}
+
+\textbf{Running time.} A pile took about 15 to 27 minutes on one laptop (Apple M-series, 48\,GB), one or two at a time; the 36 piles took about seven hours of solving.
+% source: model1_reassembly/docs/fresh_docs_results.md ("Running it").
+
+%======================================================================
+\section{Page grouping}
+\label{sec:grouping}
+
+Without grouping, mixed piles chain pages through their blank margins. Strips are grouped into pages by agglomerative clustering of high-pass filtered ink-profile fingerprints. Groups are merged by the similarity of their width-weighted mean fingerprints, and only while the merged group still fits on one page. The threshold (0.4) was chosen from a grid of 0.1--0.4 on D3 alone, confirmed on a development pile, and applied unchanged to D1, D2, the earlier Serbian test sets and the new-document test; no grouping setting was chosen on a test document. For D1 and D2, the page size used by this cap is the median page size of each set, taken from its answer key; Serbian piles use the A4 width. Page-grouping agreement is measured by the adjusted Rand index (ARI), which is 1 for perfect grouping and about 0 for random grouping. Grouping raises the ARI from \ariOneFrom{} to \ariOneTo{} on D1 and from \ariTwoFrom{} to \ariTwoTo{} on D2, and mixed-pile neighbour accuracy from \jGroupNbNoOne\% to \jGroupNbOne\% (D1) and from \jGroupNbNoTwo\% to \jGroupNbTwo\% (D2), final model, seed~0. These runs cut the path at a data-driven break, unlike the one-path runs of Section~\ref{sec:stats}, so their accuracies are lower.
+% Group gains: generated/journal_numbers.tex from model1_reassembly/results/page_grouping_r2.json.
+% Solver settings: src/strip/deep/bench.py mixed() (break NEG, 60 s) vs solver_studies/page_grouping.py (15th-percentile break, 30 s).
+
+%======================================================================
+\section{Simulated data and realism}
+\label{sec:sim}
+
+How realistic are the simulated strips? Simple feature classifiers cannot answer this here: they even separate the two \emph{real} benchmarks D2 and D3 perfectly (ROC AUC 1.0), because the scans differ, and they separate simulated from real D3 strips almost as well (AUC \jAucGbmSimThree). We therefore also used a CNN on edge patches, not used during simulator tuning. It separates simulated from real D3 strips with AUC \aucSim{} [\aucSimLo, \aucSimHi], where 0.5 is random guessing. It separates simulated from real D2 strips almost perfectly, however (\jAucSimTwo{} [\jAucSimTwoLo, \jAucSimTwoHi]), as it does real D2 from real D3 (\aucReal). Simulated strips thus stay easy to tell from real D2 strips, and the simulator is not fully realistic. The realism check simulates strips at the simulator's calibrated blade pitch (about 7.9\,mm, set from the median width of the real D3 strips), not the 4\,mm of the Serbian sets. Fig.~\ref{fig:sim} follows one page, a law published by the National Assembly, through the simulator.
+% blade pitch 7.86 mm: runs/calibrate_shredder.json 'strip_mm' (main repo); = FRAY_WIDTH_LOSS x D3 median width,
+% model1_reassembly/single_page/calibrate_shredder.py:392 (share repo). Not a measured D2 width.
+% source: runs/calibrate_shredder.json (main repo), 'after': sim_vs_D3, sim_vs_D2, floor_D2_vs_D3 (cnn_patches, gbm_all).
+% Not yet exported to the share repo's results/ (note for Goran).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{appendix_sim.pdf}
+\caption{The simulator on one Serbian page (a law, Cyrillic): (a)~source page; (b)~simulated 4\,mm strips in true order; (d)~a real cut from D3 and (e)~a simulated cut at the same scale; (i)~a sample of the scanned pile. Panels (c), (f), (g) and (h) show damage the simulator can add (a missing strip in red, a stamp across strips, a folded strip end, a torn strip). \emph{Damage was not part of any test in the paper}, and the system's accuracy on damaged strips is not claimed.}
+\label{fig:sim}
+\end{figure}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}
