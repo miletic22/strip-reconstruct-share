@@ -481,11 +481,11 @@ Settings were fixed before the run (`model2_readable_page/pipeline_eval/run_fina
 | − filler | 0.762 | 0.714 | 0.693 (0.606–0.763) | 0.782 |
 | Same Stage 2 on the true order (59 pages) | 0.797 | 0.741 | 0.773 (0.719–0.821) | 0.826 |
 
-Paired differences over the 25 documents (bootstrap 95% CI; documents better / worse):
+Paired differences over the 25 documents (bootstrap 95% CI; documents better / worse; per-document values and exact intervals in `results/final/paired_differences.csv` and `paired_differences_summary.json`):
 - full vs today: **+0.49** (+0.41 to +0.57; 24 / 1)
 - word correction: **+0.10** (+0.09 to +0.12; 25 / 0)
 - filler, measured by machine reading: +0.011 (−0.001 to +0.025; 15 / 8), *not significant*. Its value is for the human reader (§6.4: real-D2 red-ink precision 0.83), which this measure does not see.
-- true order instead of Phase 1's: +0.068 (+0.012 to +0.133). That is the cost of ordering and grouping errors, mostly words attributed to the wrong document when Phase 1 merges pages.
+- true order instead of Phase 1's: +0.068 (+0.012 to +0.134). That is the cost of ordering and grouping errors, mostly words attributed to the wrong document when Phase 1 merges pages.
 
 The frozen result (0.706) is a little above the dev pile (0.676), so the tuning on dev did not overfit noticeably.
 

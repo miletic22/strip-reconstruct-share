@@ -1,0 +1,165 @@
+% Numbers for the Model 2 paper. Every macro names its source in this repository
+% (main @ f92dc56).
+% Abbreviations in comments: M2 = model2_readable_page/, INV = M2/docs/readable_pdf_investigation.md.
+%
+% 1. Macros read automatically from result files (JSON and logs) by scripts/gen_numbers.py:
+\input{numbers2_auto}
+%
+% 2. Macros entered by hand from share-repo documents (no JSON stores them).
+%
+% --- Paired differences over the 25 frozen-test documents -------------------------------
+% Source (12 Dec 2026): scripts/paired_frozen.py --out generated -> generated/paired_differences.csv
+% (per-document differences) and generated/paired_differences_summary.json, shipped to the share repo
+% as model2_readable_page/results/final/paired_differences{.csv,_summary.json}. Input: doc_recall in
+% the five M2/results/final/frozen_*.json; paired percentile bootstrap over documents, 5000 resamples,
+% seed 0. Four interval bounds used to come from docs/RESULTS.md, whose producing script is not in
+% either repo and could not be reproduced; they are replaced by the reproducible values:
+% full vs today 0.407-0.572 -> 0.411-0.568; word correction upper 0.123 -> 0.122; true order upper
+% 0.133 -> 0.134. Means and better/worse counts are unchanged. docs/RESULTS.md now gives the same values.
+\newcommand{\pdToday}{0.492}     % M2/results/final/paired_differences_summary.json -> full_vs_today
+\newcommand{\pdTodayLo}{0.411}   % same
+\newcommand{\pdTodayHi}{0.568}   % same
+\newcommand{\pdWords}{0.103}     % M2/results/final/paired_differences_summary.json -> word_correction
+\newcommand{\pdWordsLo}{0.085}   % same
+\newcommand{\pdWordsHi}{0.122}   % same
+\newcommand{\pdFill}{0.011}      % M2/results/final/paired_differences_summary.json -> filler
+\newcommand{\pdFillLo}{$-$0.001} % same
+\newcommand{\pdFillHi}{0.025}    % same
+\newcommand{\pdTrue}{0.068}      % M2/results/final/paired_differences_summary.json -> true_order
+\newcommand{\pdTrueLo}{0.012}    % same
+\newcommand{\pdTrueHi}{0.134}    % same
+% Documents better / worse. INV section 6.5 ("24 / 1", "25 / 0", "15 / 8"); the true-order
+% counts are in no share-repo file: computed from frozen_true.json and frozen_full.json
+% -> doc_recall by scripts/paired_frozen.py (generated/paired.json -> pairs.true_order).
+\newcommand{\pdTodayBetter}{24}  % INV 6.5; also generated/paired.json
+\newcommand{\pdTodayWorse}{1}    % INV 6.5
+\newcommand{\pdWordsBetter}{25}  % INV 6.5
+\newcommand{\pdWordsWorse}{0}    % INV 6.5
+\newcommand{\pdFillBetter}{15}   % INV 6.5
+\newcommand{\pdFillWorse}{8}     % INV 6.5
+\newcommand{\pdTrueBetter}{16}   % generated/paired.json -> pairs.true_order.better (workspace, from share-repo JSON)
+\newcommand{\pdTrueWorse}{6}     % generated/paired.json -> pairs.true_order.worse
+%
+% --- Frozen-test facts from documents --------------------------------------------------
+\newcommand{\fzDate}{30 October 2026} % M2/results/final/frozen_test_frozen.json -> created (2026-10-30); run log timestamps "W1030" in run_final.log. (RESULTS.md says 1 Nov: the log wins.)
+\newcommand{\fzSeed}{303}        % M2/pipeline_eval/make_frozen_test.py, p.seed = 303
+\newcommand{\pileStrips}{10{,}648} % M2/MODEL_CARD.md / INV 6.5 "data/sr_pile10k: 10,648 strips"
+\newcommand{\pileOldJoins}{71.9} % docs/RESULTS.md, 10k pile row: "71.9% of all joins found" (older Stage 1 solution)
+%
+% --- Model sizes and training data (documents) ------------------------------------------
+\newcommand{\fillParams}{1.9\,M} % M2/MODEL_CARD.md, Components table "U-Net, 1.9 M parameters"; exact count 1,928,417 from loading models/stage2/fill_v3.pt (see review/model2_inventory.md)
+\newcommand{\fillParamsExact}{1{,}928{,}417} % counted from models/stage2/fill_v3.pt (share repo weights), 2026-12-11; no document states it
+\newcommand{\recParamsExact}{5{,}357{,}215} % counted from models/stage2/rec_v3.pt, 2026-12-11; no document states it [pending: Goran to confirm]
+\newcommand{\recChars}{206}      % M2/MODEL_CARD.md "CRNN + CTC, 206 characters"; charset stored in rec_v3.pt
+\newcommand{\fillPages}{553}     % M2/MODEL_CARD.md Components table; INV 6.4 "553 pages from sets a/b/c" (DATA.md: sets shred_sr_train_{a,b,c}, each a shredding of the training corpus, --exclude_heldout; INV 3: 510 pages each; so 553 = usable pages of three shreddings of the 459 training pages)
+\newcommand{\linesOne}{143{,}578} % M2/TRAINING.md step 1 / MODEL_CARD.md
+\newcommand{\linesAFour}{82{,}742} % M2/MODEL_CARD.md "82,742 A4-frame lines"
+\newcommand{\linesTotal}{226{,}000} % M2/MODEL_CARD.md "about 226,000"
+\newcommand{\cerCleanOne}{0.022} % M2/TRAINING.md step 1, dev line CER clean
+\newcommand{\cerInkOne}{0.098}   % M2/TRAINING.md step 1, dev line CER ink
+\newcommand{\cerClean}{0.021}    % M2/TRAINING.md step 2 (rec_v3), dev line CER clean (training log in main repo only)
+\newcommand{\cerInk}{0.090}      % M2/TRAINING.md step 2 (rec_v3), dev line CER ink
+\newcommand{\lexForms}{264{,}000} % INV 6.4 "264k forms per script" (SrbAI)
+\newcommand{\dTwoPagesAll}{20}   % INV 3.5 (20 D2 pages matched to ISRI); Model 1 paper: D2 has 20 pages, 505 strips
+\newcommand{\dTwoStrips}{505}    % Model 1 paper Data section (S-ISRI-OCR: 20 pages, 505 strips)
+%
+% --- Development numbers (no shipped run output; cite INV section; label as development) ---
+\newcommand{\devPages}{29}       % INV 6.1, 29 complete kill_dev pages
+\newcommand{\killClean}{0.986}   % INV 6.1 table, clean render, median word recall
+\newcommand{\killCompose}{0.298} % INV 6.1 table, compose_ink (today), median
+\newcommand{\killOracle}{0.335}  % INV 6.1 table, oracle_ink, median
+\newcommand{\shiftEdge}{2.4}     % INV 6.1 shift table, EdgeNet mean abs. error (px)
+\newcommand{\shiftInk}{15.2}     % INV 6.1 shift table, ink-profile mean abs. error (px)
+\newcommand{\shiftPairs}{455}    % INV 6.1, 455 true-neighbour pairs, 15 pages
+\newcommand{\paddleClean}{0.92}  % INV 6.1, PaddleOCR PP-OCRv5 on 1 training page, clean
+\newcommand{\paddleLo}{0.10}     % INV 6.1, every placement 0.10-0.21
+\newcommand{\paddleHi}{0.21}     % INV 6.1
+\newcommand{\devCRNN}{0.662}     % INV 6.4, end to end CRNN, median
+\newcommand{\devTess}{0.335}     % INV 6.4, Tesseract whole page best rendering, median
+\newcommand{\devCeil}{0.897}     % INV 6.4, clean page, lines found, CRNN (line-finding ceiling)
+\newcommand{\devBoxes}{0.764}    % INV 6.4, PDF line boxes, oracle + 2.5 px jitter
+\newcommand{\devLex}{0.745}      % INV 6.4 word-correction table, lexicon
+\newcommand{\devLM}{0.770}       % INV 6.4, image + gpt2-orao
+\newcommand{\devSM}{0.802}       % INV 6.4, + split/merge
+\newcommand{\devPile}{0.676}     % INV 6.4, whole system on the 40-page dev pile, document recall
+\newcommand{\devPileLo}{0.547}   % INV 6.4
+\newcommand{\devPileHi}{0.799}   % INV 6.4
+\newcommand{\devPileDocs}{17}    % INV 6.4, 17 documents
+\newcommand{\frameMisBefore}{3.2} % INV 6.4 page image, median neighbour misalignment (px), EdgeNet shifts alone
+\newcommand{\frameMisAfter}{1.3} % INV 6.4, after the per-strip fit
+\newcommand{\frameInBefore}{47}  % INV 6.4, within 3 px, before (%)
+\newcommand{\frameInAfter}{80}   % INV 6.4, after (%)
+\newcommand{\groupNew}{0.523}    % INV 6.4 page grouping: solve_pages, document recall (dev)
+\newcommand{\groupOld}{0.472}    % INV 6.4: own assemble_pages.py (dev)
+\newcommand{\dTwoCrude}{0.80}    % INV 3.5, D2 true order, crude packing, Tesseract set recall, median
+\newcommand{\lamSweepLo}{0.3}    % INV 6.4, LM weight sweep 0.3-1.0 "all within 0.011"
+\newcommand{\lamSweepSpread}{0.011} % INV 6.4
+%
+% --- Percent / point versions of the hand-entered shares above (exact x100 of the macro named;
+%     no new number). The main paper gives shares in percent; the supplement keeps decimals.
+\newcommand{\pdTodayPts}{49.2}\newcommand{\pdTodayLoPts}{41.1}\newcommand{\pdTodayHiPts}{56.8}   % x100 of \pdToday, \pdTodayLo, \pdTodayHi
+\newcommand{\pdWordsPts}{10.3}\newcommand{\pdWordsLoPts}{8.5}\newcommand{\pdWordsHiPts}{12.2}    % x100 of \pdWords, \pdWordsLo, \pdWordsHi
+\newcommand{\pdFillPts}{1.1}\newcommand{\pdFillLoPts}{$-$0.1}\newcommand{\pdFillHiPts}{2.5}      % x100 of \pdFill, \pdFillLo, \pdFillHi
+\newcommand{\pdTruePts}{6.8}\newcommand{\pdTrueLoPts}{1.2}\newcommand{\pdTrueHiPts}{13.4}        % x100 of \pdTrue, \pdTrueLo, \pdTrueHi
+\newcommand{\killCleanPct}{98.6}\newcommand{\killComposePct}{29.8}\newcommand{\killOraclePct}{33.5} % x100 of \killClean, \killCompose, \killOracle (INV 6.1)
+\newcommand{\devCeilPct}{89.7}   % x100 of \devCeil (INV 6.4)
+\newcommand{\devPilePct}{67.6}\newcommand{\devPileLoPct}{54.7}\newcommand{\devPileHiPct}{79.9}   % x100 of \devPile, \devPileLo, \devPileHi (INV 6.4)
+\newcommand{\lamSweepSpreadPts}{1.1} % x100 of \lamSweepSpread (INV 6.4)
+\newcommand{\cerCleanPct}{2.1}\newcommand{\cerInkPct}{9.0} % x100 of \cerClean, \cerInk (TRAINING.md step 2)
+%
+% --- Held-out development documents ---------------------------------------------------------
+% paper/full/en_main.tex (Model 1 paper), Data, "Training corpus": "A fixed hash of the document name holds
+% out 20 documents (51 pages); the edge model is trained on the other 459 pages". Same split as Model 2
+% (INV 6.2/6.4: kill_dev pages come from EdgeNet's held-out documents, sha1 split; --exclude_heldout).
+% 459 + 51 = 510 = leakage.json train_pages.
+\newcommand{\heldOutDocs}{20}    % paper/full/en_main.tex, Training corpus paragraph
+\newcommand{\heldOutPages}{51}   % same
+\newcommand{\trainProperPages}{459} % same ("the other 459 pages")
+%
+% --- Pending (no source found) ----------------------------------------------------------
+\newcommand{\dTwoWidth}{The companion paper's realism check simulates strips about 7.9\,mm wide; that is its simulator's calibrated blade pitch, set from the median width of the real D3 strips, not a measurement of D2's strips. D2's real strips are about 7\,mm wide: the median paper width of the strip scans is 84 pixels at 300\,dpi (7.1\,mm; 10th--90th percentile 6.8--7.6\,mm), measured on the masks of the original release} % 7.9 mm: share repo model1_reassembly/single_page/calibrate_shredder.py:62 (7.95 mm pitch) and :375 (pitch = D3 median width x FRAY_WIDTH_LOSS); D2 width: INV and MODEL_CARD '7 mm' (INV's earlier '11 mm' corrected); no result or code file in the share repo states it
+\newcommand{\composeNarrow}{9}   % M2/page_frame/a4_compose.py docstring: compose leaves pages ~9% too narrow on simulated 4 mm
+%
+% --- Development tables for the supplement (INV; no shipped run output; development numbers) ---
+% Kill test, INV 6.1 table (29 pages, median word recall; pages >= 0.90; within 1 edit median)
+\newcommand{\kCleanR}{0.986}\newcommand{\kCleanP}{26/29}\newcommand{\kCleanE}{1.00}      % INV 6.1 row "clean render"
+\newcommand{\kCompInkR}{0.298}\newcommand{\kCompInkP}{0/29}\newcommand{\kCompInkE}{0.68} % INV 6.1 row "compose_ink (today)"
+\newcommand{\kCompR}{0.156}\newcommand{\kCompP}{0/29}\newcommand{\kCompE}{0.42}          % INV 6.1 row "compose (brightness)"
+\newcommand{\kOrR}{0.115}\newcommand{\kOrP}{0/29}\newcommand{\kOrE}{0.27}                % INV 6.1 row "oracle (brightness)"
+\newcommand{\kOrInkR}{0.335}\newcommand{\kOrInkP}{0/29}\newcommand{\kOrInkE}{0.63}       % INV 6.1 row "oracle_ink"
+% Shift check, INV 6.1 (mean px, median px, within 3 px, > 25 px)
+\newcommand{\shEdgeMed}{2}\newcommand{\shEdgeIn}{0.80}\newcommand{\shEdgeFar}{0.00}      % INV 6.1 shift table, EdgeNet row
+\newcommand{\shInkMed}{6}\newcommand{\shInkIn}{0.38}\newcommand{\shInkFar}{0.22}         % INV 6.1, ink-profile row
+\newcommand{\shNone}{15.9}\newcommand{\shNoneMed}{7}\newcommand{\shNoneIn}{0.29}\newcommand{\shNoneFar}{0.22} % INV 6.1, top-aligned row
+% Leak-free reader, INV 6.4 table (median (mean); pages >= 0.90; within 1 edit)
+\newcommand{\lfBoxes}{0.764 (0.721)}\newcommand{\lfBoxesP}{4/29}\newcommand{\lfBoxesE}{0.957} % INV 6.4 row "PDF line boxes ..."
+\newcommand{\lfLum}{0.662 (0.610)}\newcommand{\lfLumP}{1/29}\newcommand{\lfLumE}{0.928}       % INV 6.4 row "End to end ... luminance"
+\newcommand{\lfInk}{0.642 (0.569)}\newcommand{\lfInkP}{1/29}\newcommand{\lfInkE}{0.905}       % INV 6.4 row "Same, ink map"
+\newcommand{\lfTess}{0.335 (0.310)}\newcommand{\lfTessP}{0/29}\newcommand{\lfTessE}{0.710}    % INV 6.4 row "Tesseract whole page"
+\newcommand{\lfCeil}{0.897 (0.885)}\newcommand{\lfCeilP}{12/29}\newcommand{\lfCeilE}{0.981}   % INV 6.4 row "Clean page, lines found"
+\newcommand{\leakBefore}{0.578}  % INV 6.4 "training on compose-style lines added about 0.08 end to end (0.578 -> 0.662)"
+% Word correction, INV 6.4 tables (median (mean); within 1 edit)
+\newcommand{\wcCrnn}{0.662 (0.610)}\newcommand{\wcCrnnE}{0.928} % INV 6.4 row "CRNN alone"
+\newcommand{\wcLex}{0.745 (0.713)}\newcommand{\wcLexE}{0.925}   % INV 6.4 row "Nearest word in SrbAI's lexicon"
+\newcommand{\wcLm}{0.770 (0.732)}\newcommand{\wcLmE}{0.952}     % INV 6.4 row "image (CTC) + gpt2-orao"
+\newcommand{\wcSm}{0.802 (0.756)}\newcommand{\wcSmE}{0.957}     % INV 6.4 "split and merged words ... 0.770 -> 0.802 (mean 0.732 -> 0.756) ... within 1 edit 0.952 -> 0.957"
+\newcommand{\wcNoCand}{52}       % INV 6.4 "52% of ambiguous words have no right candidate"
+% Page grouping choice and dev pile, INV 6.4
+\newcommand{\grNewPile}{0.550}\newcommand{\grOldPile}{0.521}     % INV 6.4 page grouping, pile word recall
+\newcommand{\grNewLo}{0.388}\newcommand{\grNewHi}{0.656}\newcommand{\grOldLo}{0.331}\newcommand{\grOldHi}{0.611} % INV 6.4
+\newcommand{\devPileRec}{0.712}  % INV 6.4 whole system, dev pile, pile word recall
+% Filler development (TRAINING.md table, patch-based dev zone L1 from training logs; main repo only)
+\newcommand{\flOne}{0.040}\newcommand{\flTwo}{0.036}\newcommand{\flBlank}{0.061} % M2/TRAINING.md filler table
+% D2 alignment, INV 6.4: 19 of 20 pages align, ink agreement 0.82-0.997
+\newcommand{\dTwoAgreeLo}{0.82}\newcommand{\dTwoAgreeHi}{0.997} % INV 6.4 "ink agreement 0.82-0.997; D016 dropped"
+% --- Added in review round 1 ------------------------------------------------------------------
+\newcommand{\wcAmbig}{767}       % INV 6.4 "of the 767 ambiguous words" (local scorer margin < 3 nats; Jev experiment)
+% --- Added in review round 2 ------------------------------------------------------------------
+% D2, page frame without filler vs butted page (Tesseract eng word recall), paired over 19 pages.
+% Computed from model2_readable_page/results/d2/eval_d2_cv.json, field 'recall' (the field d2_paired.py uses):
+% mean('A4 frame + fit' - 'compose (today)') = -0.03125; better 5, worse 14 of 19.
+% Consistent with d2_paired.json: 0.03774 ('A4 + filler vs compose') - 0.06898 ('A4 + filler vs A4 frame + fit') = -0.03125.
+% No interval stored in any result file, so none is reported. Also INV 6.4 ("the honest gaps break words").
+\newcommand{\dpAFourVsComp}{3.1} % magnitude, x100, of -0.03125 above (text says "fewer")
+\newcommand{\dpAFourBetter}{5}   % pages where 'A4 frame + fit' recall > 'compose (today)' recall, eval_d2_cv.json
+\newcommand{\cacheSOneTwoDocs}{150} % share repo model1_reassembly/results/cache_documents.json -> caches.sr_v1.n_docs (60) + caches.sr_v2.n_docs (90), no doc in common (docs/AUDIT_ANSWERS.md Q1)
