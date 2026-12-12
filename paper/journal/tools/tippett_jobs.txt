@@ -1,0 +1,1 @@
+cd "$DEV_REPO" && RAW_DIR=runs/robust/edgenet/r2_s0 PYTHONPATH="$SHARE_REPO/model1_reassembly/single_page" "$SHARE_REPO/.venv/bin/python" "$SHARE_REPO/paper/journal/tools/tippett_data.py" "$SHARE_REPO/paper/journal/generated" > "$SHARE_REPO/paper/journal/tools/tippett_run.out" 2>&1

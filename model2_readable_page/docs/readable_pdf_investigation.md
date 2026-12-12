@@ -4,7 +4,7 @@ Status: investigation and design only. Nothing in `src/`, `runs/` or `paper/` wa
 
 ## 0. Bottom line
 
-1. **Kill test run (29 Oct, §6.1): off-the-shelf OCR fails on 4 mm strips, and alignment is not the reason.** On 29 deployment-like simulated Serbian pages in true order, no page reaches word recall 0.90 under any placement. Even an oracle placement (each strip registered to the clean render) reads at a median of 0.34, against 0.99 for the clean page. Today's `compose` is at 0.30. The binding limit is letters damaged at the cuts, with a cut about every 4 mm. Real D2 shreds (about 11 mm strips) read at about 0.80 (§3.5), so strip width decides whether a text layer is feasible with standard OCR. *(Superseded first reading: an earlier 3-page probe blamed alignment. Alignment matters, see §6.1, but it is not what keeps 4 mm pages unreadable.)*
+1. **Kill test run (29 Oct, §6.1): off-the-shelf OCR fails on 4 mm strips, and alignment is not the reason.** On 29 deployment-like simulated Serbian pages in true order, no page reaches word recall 0.90 under any placement. Even an oracle placement (each strip registered to the clean render) reads at a median of 0.34, against 0.99 for the clean page. Today's `compose` is at 0.30. The binding limit is letters damaged at the cuts, with a cut about every 4 mm. Real D2 shreds (about 7 mm strips) read at about 0.80 (§3.5), so strip width decides whether a text layer is feasible with standard OCR. *(Superseded first reading: an earlier 3-page probe blamed alignment. Alignment matters, see §6.1, but it is not what keeps 4 mm pages unreadable.)*
 2. **Recommended architecture: image first, OCR as an index.** The image layer is built only from the original scan pixels. Each strip is placed by a recorded rigid transform; nothing is inpainted. Missing strips are shown as marked gaps. A separate invisible text layer comes only from OCR of those pixels. Each word carries a confidence that combines the OCR's own confidence with the Stage 1 probability that every join the word crosses is right. Language-model output (correction or fill-in) never enters the court version. In the investigator version it is a separate, visibly labelled layer.
 3. **Kill test outcome:** killed for architecture A with standard engines at 4 mm. Pivot as §6 planned: a recogniser trained on simulated cut-damaged Serbian lines, judged against the same 29-page set (§6.1). The image layer (A without a text layer) is unaffected and still worth building. **Text layer, leak-free (30 Oct, §6.4):** a small recogniser trained on simulated cut-damaged lines from training documents only (the first pilot had the dev documents in its training data; its numbers are superseded) reads the 29 dev pages end to end (EdgeNet shifts, lines found on the composed page, luminance) at median word recall 0.66, against 0.34 for Tesseract at its best; within 1 edit 0.93 against 0.71; 1/29 pages reach 0.90. On PDF line boxes with oracle placement plus 2.5 px jitter: 0.76 (Tesseract 0.26). **Page image (§6.4):** an A4 page frame, a per-strip stretch fit and a learned gap filler that draws added ink in red; Stage 1 output feeds it directly.
 4. **Final result, frozen test (30 Oct, §6.5).** Phase 1 → Phase 2 back to back on a fully mixed pile of 25 unseen test documents: document word recall **0.71 (95% CI 0.62–0.78)**, against 0.22 for Tesseract on today's page. On the 10k-strip pile of the same documents: 0.78 (0.74–0.81). Word correction adds +0.10 (significant); the filler adds nothing measurable to machine reading (it is for the human eye; on real shreds 83% of its red ink is real ink); perfect order would add +0.07. Most misses are reading errors, worst on Latin-script words. 27% of the words shown are false, half of them real words, so the text stays a search index and the red-marked image is the record. A blind-reading pack for people is ready but has not been run.
@@ -333,7 +333,7 @@ What this shows:
 1. **Kill.** No placement × engine reaches 0.90 on any page. Under §6 that kills a standard-OCR text layer at 4 mm.
 2. **Placement is not the limit.** A perfect placement gains only about +0.04 over today's `compose`. In the images, text lines line up, yet nearly every word has one or two letters broken at a cut (о→с, н→ч, б→6). That is why within-1-edit recall (0.63–0.68) is about double the exact recall.
 3. **Stage 1's ink map beats raw brightness as OCR input.** It removes the dark edge shading along each cut, which Tesseract otherwise reads as rules and table borders. Removing long vertical lines afterwards did not recover this (tried on 6 pages; no gain). The ink map, though, deletes coloured print. On training pages with tinted ink, letters came out as outlines (§2.3 should note this).
-4. **Strip width decides.** D2's real strips are about 11 mm, and a crude placement reads at about 0.80 there (§3.5, set recall). At 4 mm a 10-point word is almost always cut. Report feasibility as a function of strip width, not as one number.
+4. **Strip width decides.** D2's real strips are about 7 mm, and a crude placement reads at about 0.80 there (§3.5, set recall). At 4 mm a 10-point word is almost always cut. Report feasibility as a function of strip width, not as one number.
 
 **Edge-model shift** (`shift_check.py`, 15 pages of `runs/deep/sr_dev_4mm`, 455 true-neighbour pairs; the reference is registration to the clean render, translation only):
 
@@ -383,7 +383,7 @@ Reading:
 **What this does not yet test (assumed, not checked):**
 - Line finding. The line boxes come from the PDF; a deployed system must find lines on the composed page.
 - Real placement. Placement here is oracle plus jitter, not EdgeNet's shift chained across a whole page, and not wrong joins.
-- Real shreds. All of this is simulated 4 mm strips; D2 (real, about 11 mm, English) is the obvious next check.
+- Real shreds. All of this is simulated 4 mm strips; D2 (real, about 7 mm, English) is the obvious next check.
 - One seed, one small model and 4 epochs. Still improving at the end, so this is a floor for this setup, not a ceiling.
 - About 1% of labels carry PDF extraction artefacts (the "ti" ligature stored as Ɵ, private-use bullet glyphs), in both training and scoring.
 
@@ -481,11 +481,11 @@ Settings were fixed before the run (`model2_readable_page/pipeline_eval/run_fina
 | − filler | 0.762 | 0.714 | 0.693 (0.606–0.763) | 0.782 |
 | Same Stage 2 on the true order (59 pages) | 0.797 | 0.741 | 0.773 (0.719–0.821) | 0.826 |
 
-Paired differences over the 25 documents (bootstrap 95% CI; documents better / worse):
+Paired differences over the 25 documents (bootstrap 95% CI; documents better / worse; per-document values and exact intervals in `results/final/paired_differences.csv` and `paired_differences_summary.json`):
 - full vs today: **+0.49** (+0.41 to +0.57; 24 / 1)
 - word correction: **+0.10** (+0.09 to +0.12; 25 / 0)
 - filler, measured by machine reading: +0.011 (−0.001 to +0.025; 15 / 8), *not significant*. Its value is for the human reader (§6.4: real-D2 red-ink precision 0.83), which this measure does not see.
-- true order instead of Phase 1's: +0.068 (+0.012 to +0.133). That is the cost of ordering and grouping errors, mostly words attributed to the wrong document when Phase 1 merges pages.
+- true order instead of Phase 1's: +0.068 (+0.012 to +0.134). That is the cost of ordering and grouping errors, mostly words attributed to the wrong document when Phase 1 merges pages.
 
 The frozen result (0.706) is a little above the dev pile (0.676), so the tuning on dev did not overfit noticeably.
 

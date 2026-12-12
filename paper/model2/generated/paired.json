@@ -1,0 +1,61 @@
+{
+ "source": "share repo model2_readable_page/results/final/frozen_<cfg>.json -> doc_recall",
+ "method": "mean of per-document differences; paired bootstrap over documents, seed 0, 5000, percentile",
+ "pairs": {
+  "full_vs_today": {
+   "docs": 25,
+   "a": "full",
+   "b": "today",
+   "mean_diff": 0.49172399999999994,
+   "ci95": [
+    0.4106800000000001,
+    0.5683
+   ],
+   "better": 24,
+   "worse": 1
+  },
+  "word_correction": {
+   "docs": 25,
+   "a": "full",
+   "b": "nowords",
+   "mean_diff": 0.10329600000000001,
+   "ci95": [
+    0.08454,
+    0.12225199999999997
+   ],
+   "better": 25,
+   "worse": 0
+  },
+  "filler": {
+   "docs": 25,
+   "a": "full",
+   "b": "nofill",
+   "mean_diff": 0.011240000000000003,
+   "ci95": [
+    -0.0013720000000000043,
+    0.02465600000000001
+   ],
+   "better": 15,
+   "worse": 8
+  },
+  "true_order": {
+   "docs": 25,
+   "a": "true",
+   "b": "full",
+   "mean_diff": 0.06844399999999999,
+   "ci95": [
+    0.012151999999999987,
+    0.134324
+   ],
+   "better": 16,
+   "worse": 6
+  }
+ },
+ "per_doc_mean": {
+  "full": 0.7092040000000001,
+  "today": 0.21748,
+  "nowords": 0.6059079999999999,
+  "nofill": 0.697964,
+  "true": 0.7776479999999998
+ }
+}

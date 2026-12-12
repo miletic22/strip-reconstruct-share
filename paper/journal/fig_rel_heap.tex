@@ -1,0 +1,17 @@
+% Reliability of the pile join probabilities (data: generated/rel_heap_*.dat from
+% model1_reassembly/results/fresh_docs_review.json, written by tools/journal_data.py).
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.4cm, vertical sep=0.45cm,
+    xticklabels at=edge bottom}]
+\nextgroupplot[relbase, title={Joins between two inked edges}, ylabel={observed precision}]
+  \addplot[diag, domain=0:1] {x};
+  \addplot[cBlue, thick, mark=*, mark size=1.4pt, error bars/.cd, y dir=both, y explicit] table[x=p, y=prec, y error plus=hi, y error minus=lo] {generated/rel_heap_ink.dat};
+\nextgroupplot[relbase, title={Joins with a blank edge}]
+  \addplot[diag, domain=0:1] {x};
+  \addplot[cOrange, thick, mark=square*, mark size=1.4pt, error bars/.cd, y dir=both, y explicit] table[x=p, y=prec, y error plus=hi, y error minus=lo] {generated/rel_heap_blank.dat};
+\nextgroupplot[ymode=log, countbase, ylabel={joins}, xlabel={stated probability}, ymax=1e6, ytick={1,1e3,1e6}]
+  \addplot[ycomb, cBlue, very thick] table[x=p, y=n] {generated/rel_heap_ink_counts.dat};
+\nextgroupplot[ymode=log, countbase, xlabel={stated probability}, ymax=1e6, ytick={1,1e3,1e6}]
+  \addplot[ycomb, cOrange, very thick] table[x=p, y=n] {generated/rel_heap_blank_counts.dat};
+\end{groupplot}
+\end{tikzpicture}

@@ -1,0 +1,65 @@
+{
+ "source": "share repo model2_readable_page/results/final/frozen_<cfg>.json -> doc_recall",
+ "per_document_file": "paired_differences.csv",
+ "measure": "document word recall (doc_recall); difference = recall_a - recall_b",
+ "statistic": "mean of per-document differences",
+ "interval": "95% percentile bootstrap, sorted resample means at index 125 and 4874",
+ "resampling_unit": "document (paired: both configurations resampled together)",
+ "seed": 0,
+ "rng": "Python random.Random(seed), reseeded per contrast",
+ "resamples": 5000,
+ "contrasts": {
+  "full_vs_today": {
+   "n": 25,
+   "a": "full",
+   "b": "today",
+   "mean_diff": 0.49172399999999994,
+   "ci95": [
+    0.4106800000000001,
+    0.5683
+   ],
+   "better": 24,
+   "worse": 1,
+   "ties": 0
+  },
+  "word_correction": {
+   "n": 25,
+   "a": "full",
+   "b": "nowords",
+   "mean_diff": 0.10329600000000001,
+   "ci95": [
+    0.08454,
+    0.12225199999999997
+   ],
+   "better": 25,
+   "worse": 0,
+   "ties": 0
+  },
+  "filler": {
+   "n": 25,
+   "a": "full",
+   "b": "nofill",
+   "mean_diff": 0.011240000000000003,
+   "ci95": [
+    -0.0013720000000000043,
+    0.02465600000000001
+   ],
+   "better": 15,
+   "worse": 8,
+   "ties": 2
+  },
+  "true_order": {
+   "n": 25,
+   "a": "true",
+   "b": "full",
+   "mean_diff": 0.06844399999999999,
+   "ci95": [
+    0.012151999999999987,
+    0.134324
+   ],
+   "better": 16,
+   "worse": 6,
+   "ties": 3
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Use of AI tools
 
-Goran Miletić designed this project and is responsible for it. He:
+Goran Miletić designed this project and is responsible for it. Goran:
 - set the research questions and chose the data;
 - made the architectural decisions;
 - directed the training;
@@ -9,10 +9,10 @@ Goran Miletić designed this project and is responsible for it. He:
 - decided what is released.
 
 An AI coding assistant, Claude (Anthropic), was used as a tool during development:
-- to propose technical components, which he chose among and approved before use;
-- to write and refactor code to his specification;
-- to execute training and evaluation runs on his machine at his instruction;
-- to draft documentation, which he then edited.
+- to propose technical components, which Goran chose among and approved before use;
+- to write and refactor code to the author's specification;
+- to execute training and evaluation runs on the author's machine at the author's instruction;
+- to draft documentation, which the author then edited.
 
 ## How results were checked
 

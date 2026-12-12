@@ -1,0 +1,23 @@
+% source: model1_reassembly/results/fresh_docs_review.json (paper/full/fresh_tables.py logic)
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Setting & \multicolumn{2}{c}{Join precision} & Recall & Blank & \multicolumn{2}{c}{Precision by edge} & ECE & Review for 99\% \\
+\cmidrule(lr){2-3}\cmidrule(lr){6-7}
+ & mean & 95\% CI & & share & inked & blank & & median (range) \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Central setting}} \\
+\quad\setn{tuned} & 97.5 & 96.8--98.0 & 95.7 & 26 & 99.5 & 91.6 & 1.4 & 2.8 (1.6--4.0) \\
+\multicolumn{9}{@{}l}{\emph{Random profiles, also used to fit the pile stages}} \\
+\quad\setn{n1} & 96.8 & 95.4--97.7 & 95.1 & 26 & 99.6 & 89.0 & 1.6 & 3.0 (1.9--5.6) \\
+\quad\setn{n2} & 98.1 & 97.6--98.4 & 97.0 & 26 & 99.7 & 93.7 & 1.8 & 1.3 (0.9--3.5) \\
+\quad\setn{n3} & 96.1 & 95.1--96.9 & 94.7 & 26 & 99.3 & 87.3 & 1.3 & 4.6 (3.0--13.5) \\
+\quad\setn{m0} & 89.2 & 87.1--90.8 & 83.7 & 23 & 98.5 & 58.6 & 7.1 & 14.3 (12.6--18.5) \\
+\quad\setn{m1} & 97.0 & 95.7--97.9 & 93.4 & 25 & 99.1 & 90.7 & 2.0 & 4.4 (1.5--17.3) \\
+\quad\setn{m2} & 95.1 & 94.4--95.6 & 92.2 & 25 & 99.1 & 83.4 & 1.6 & 6.2 (5.7--7.3) \\
+\multicolumn{9}{@{}l}{\emph{Extremes, never used for fitting}} \\
+\quad\setn{low} & 95.7 & 94.8--96.4 & 89.5 & 24 & 98.9 & 85.4 & 2.6 & 11.1 (7.9--13.4) \\
+\quad\setn{high} & 79.7 & 74.8--82.4 & 76.5 & 28 & 91.7 & 49.4 & 13.2 & 48.9 (39.3--n.r.) \\
+\midrule
+\textbf{All 9 settings} & \textbf{94.0} & 93.4--94.5 & \textbf{90.9} & 26 & 98.4 & 81.0 & 3.0 & 5.6 (0.9--n.r.) \\
+\bottomrule
+\end{tabular}

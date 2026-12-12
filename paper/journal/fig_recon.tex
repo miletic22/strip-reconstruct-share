@@ -1,0 +1,15 @@
+% Reassembled pages: the share repo's paper/figs/appendix_recon.pdf (paper_tools/paper_reconstruct.py), reused
+% as is (no new benchmark images). Its panel (a) and its baked-in labels are trimmed off and the panels are
+% relabelled (a)-(e) here; the close-up is trimmed to drop its first and last text lines, which the source cuts in half. Accuracies are macros
+% from paper/figs/appendix_recon.json (generated/journal_numbers.tex). Trim values in pt of the 402x324 pt source.
+\begin{tikzpicture}[lab/.style={font=\footnotesize, anchor=south west, align=left, execute at begin node=\raggedright, inner sep=0pt, text width=0.2\textwidth}]
+\node[inner sep=0, anchor=south west] (top) at (0,0)
+  {\includegraphics[width=\textwidth,trim=82 149 0 25.4,clip]{appendix_recon.pdf}};
+\path (top.north west) ++(0.010\textwidth,1pt) node[lab] {(a) Simulated, upright: \jRcUpright\%\ correct};
+\path (top.north west) ++(0.214\textwidth,1pt) node[lab] {(b) Simulated, blank strips, orientation unknown: \jRcUnknown\%};
+\path (top.north west) ++(0.484\textwidth,1pt) node[lab, text width=0.25\textwidth] {(c) Real D2 page with the lowest accuracy: \jRcDTwoWorst\%};
+\path (top.north west) ++(0.763\textwidth,1pt) node[lab, text width=0.23\textwidth] {(d) Real D1 page, solved perfectly};
+\node[inner sep=0, anchor=north west] (zoom) at ($(top.south west)+(0,-0.75cm)$)
+  {\includegraphics[width=\textwidth,trim=0 12.5 0 238.8,clip]{appendix_recon.pdf}};
+\node[lab, text width=\textwidth] at (zoom.north west) {(e) Close-up of (a) at scan resolution; strips straightened, aligned and shown in grey for display only};
+\end{tikzpicture}

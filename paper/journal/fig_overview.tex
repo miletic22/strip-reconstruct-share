@@ -1,0 +1,23 @@
+% Overview figure: crops of the share repo's docs/img/pipeline.jpg and pipeline_zoom.jpg (a simulated
+% Serbian test page; tools/journal_data.py) and the steps of Section 4. No numbers.
+\begin{tikzpicture}[
+  pstep/.style={draw=cMuted, rounded corners=2pt, fill=gray!7, align=left, font=\scriptsize,
+    text width=3.55cm, minimum height=1.15cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2.2mm]}, cMuted, thick},
+  lab/.style={font=\footnotesize\bfseries, anchor=south}]
+\node[inner sep=0] (in) {\includegraphics[height=9.4cm]{overview_input.jpg}};
+\node[lab] at (in.north) {(a) Pile of strips};
+\node[pstep, anchor=north west] (s1) at ($(in.north east)+(0.55,0)$) {\textbf{1} Detect the feed direction (normal or sideways)};
+\node[pstep, below=0.42cm of s1] (s2) {\textbf{2} Edge model scores how well every pair of edges matches};
+\node[pstep, below=0.42cm of s2] (s3) {\textbf{3} Scores become calibrated log-odds that strip $j$ follows strip $i$};
+\node[pstep, below=0.42cm of s3] (s4) {\textbf{4} Solver finds the best order of all strips (a TSP)};
+\node[pstep, below=0.42cm of s4] (s5) {\textbf{5} Every join gets a probability};
+\node[pstep, below=0.42cm of s5, fill=cOrange!12] (s6) {\textbf{6} Review queue: least confident joins first, for a person to check};
+\draw[arr] (in.east) -- (in.east -| s1.west);
+\node[inner sep=0, anchor=west] (out) at ($(in.east -| s1.east)+(0.55,0)$) {\includegraphics[height=9.4cm]{overview_output.jpg}};
+\draw[arr] (in.east -| s1.east) -- (out.west);
+\node[lab] at (out.north) {(b) Ordered page};
+\coordinate (mid) at ($(in.south west)!0.5!(out.south east)$);
+\node[inner sep=0, anchor=north] (zoom) at ($(mid |- s6.south)+(0,-0.75)$) {\includegraphics[width=0.92\textwidth]{overview_zoom.jpg}};
+\node[lab, anchor=south west] at (zoom.north west) {(c) Close-up of (b)};
+\end{tikzpicture}

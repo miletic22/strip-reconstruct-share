@@ -37,3 +37,7 @@ out/
 *.log
 .cache/
 models/tessdata/
+
+# Built journal PDFs embed crops of third-party benchmark pages; build locally (see paper/journal/build.sh)
+paper/journal/paper.pdf
+paper/journal/appendix.pdf

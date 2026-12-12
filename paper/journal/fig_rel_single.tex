@@ -1,0 +1,17 @@
+% Reliability of the single-page posterior join probabilities, with 95% Wilson intervals (data: generated/rel_single_*.dat from
+% model1_reassembly/results/posterior_r2.json, written by tools/journal_data.py).
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.4cm, vertical sep=0.45cm,
+    xticklabels at=edge bottom}]
+\nextgroupplot[relbase, title={D1, Portuguese (ECE \jSpEceOne\%)}, ylabel={observed precision}]
+  \addplot[diag, domain=0:1] {x};
+  \addplot[cBlue, thick, mark=*, mark size=1.4pt, error bars/.cd, y dir=both, y explicit] table[x=p, y=prec, y error plus=hi, y error minus=lo] {generated/rel_single_one.dat};
+\nextgroupplot[relbase, title={D2, English (ECE \jSpEceTwo\%)}]
+  \addplot[diag, domain=0:1] {x};
+  \addplot[cOrange, thick, mark=square*, mark size=1.4pt, error bars/.cd, y dir=both, y explicit] table[x=p, y=prec, y error plus=hi, y error minus=lo] {generated/rel_single_two.dat};
+\nextgroupplot[ymode=log, countbase, ylabel={joins}, xlabel={stated probability}, ymax=1e4, ytick={1,1e2,1e4}]
+  \addplot[ycomb, cBlue, very thick] table[x=p, y=n] {generated/rel_single_one_counts.dat};
+\nextgroupplot[ymode=log, countbase, xlabel={stated probability}, ymax=1e4, ytick={1,1e2,1e4}]
+  \addplot[ycomb, cOrange, very thick] table[x=p, y=n] {generated/rel_single_two_counts.dat};
+\end{groupplot}
+\end{tikzpicture}

@@ -1,0 +1,44 @@
+% source: share repo paper/full/fresh_tables.py (settings_table), setting names restyled
+\begin{tabular}{@{}llrcccccc@{}}
+\toprule
+Knob & What it controls & Base & \setn{n1} & \setn{n2} & \setn{n3} & \setn{m0} & \setn{m1} & \setn{m2} \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Cut geometry}} \\
+\texttt{width\_jitter} & strip width jitter (share of pitch) & 0.025 & 0.53 & 0.71 & 1.43 & 0.77 & 0.55 & 0.52 \\
+\texttt{feed\_skew\_deg} & page fed at an angle ($^\circ$) & 0.35 & 0.55 & 1.84 & 0.54 & 1.46 & 0.87 & 0.82 \\
+\texttt{wander\_px} & slow wander of the cut line & 0.80 & 1.02 & 0.86 & 0.64 & 1.56 & 0.50 & 1.98 \\
+\texttt{stretch\_sd} & stretch along the strip & 0.004 & 1.08 & 1.11 & 1.92 & 0.96 & 0.72 & 1.61 \\
+\texttt{bow\_px} & bow over the strip length & 5.00 & 0.50 & 0.92 & 1.65 & 0.76 & 0.50 & 1.91 \\
+\texttt{wave\_px} & slow waviness & 1.20 & 0.96 & 1.50 & 0.56 & 1.46 & 0.93 & 1.29 \\
+\texttt{end\_ragged\_px} & ragged strip ends & 2.00 & 1.86 & 1.28 & 1.36 & 1.32 & 0.61 & 1.02 \\
+\texttt{skew\_deg} & strip skew on the scanner ($^\circ$) & 0.60 & 0.89 & 0.66 & 1.17 & 0.78 & 1.15 & 1.47 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Tear line}} \\
+\texttt{fray\_shared\_px} & tear line shared by both sides & 1.60 & 0.94 & 1.55 & 1.58 & 0.67 & 1.17 & 0.89 \\
+\texttt{fray\_loss\_px} & fibre loss per side & 0.40 & 0.70 & 0.51 & 1.85 & 0.84 & 1.71 & 0.98 \\
+\texttt{fray\_mid\_px} & torn-fibre roughness & 0.35 & 0.77 & 0.67 & 1.92 & 1.58 & 0.52 & 0.56 \\
+\texttt{fray\_hf\_px} & pixel-scale jaggedness & 0.55 & 0.71 & 0.77 & 1.89 & 0.93 & 0.78 & 0.91 \\
+\texttt{notch\_rate} & torn-out bites per 100 mm & 2.00 & 1.02 & 0.60 & 1.89 & 1.50 & 1.06 & 1.45 \\
+\texttt{notch\_depth\_px} & bite depth & 4.00 & 0.62 & 1.07 & 0.74 & 1.27 & 1.71 & 1.16 \\
+\texttt{whisker\_px} & protruding fibres & 1.00 & 1.92 & 0.68 & 0.75 & 0.69 & 1.77 & 1.82 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Ink at the cut}} \\
+\texttt{ink\_band\_px} & ink-loss band at the cut & 2.00 & 0.96 & 0.83 & 1.97 & 1.40 & 1.69 & 1.14 \\
+\texttt{ink\_loss} & ink lost in that band & 0.35 & 1.03 & 0.51 & 0.50 & 0.67 & 0.64 & 0.69 \\
+\texttt{smear\_px} & ink smear across the cut & 1.20 & 1.39 & 1.24 & 1.13 & 1.62 & 0.55 & 0.98 \\
+\texttt{crush\_dark} & darkening of crushed fibres & 0.060 & 1.70 & 0.52 & 0.53 & 1.84 & 1.56 & 1.95 \\
+\texttt{edge\_yellow} & yellowish cut fibres & 0.35 & 1.38 & 1.20 & 1.60 & 0.89 & 0.60 & 1.20 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Paper and scan}} \\
+\texttt{curl\_shade} & shade of lifted edges & 0.050 & 1.17 & 1.99 & 1.31 & 1.65 & 0.80 & 1.76 \\
+\texttt{edge\_shadow} & shadow of the edge on the backing & 0.10 & 0.96 & 0.98 & 1.36 & 0.73 & 1.10 & 1.24 \\
+\texttt{light\_gain\_sd} & lighting gain (sd) & 0.025 & 1.58 & 0.63 & 1.49 & 1.59 & 0.51 & 1.24 \\
+\texttt{light\_offset\_sd} & lighting offset (sd) & 4.00 & 1.86 & 1.72 & 0.67 & 1.46 & 1.45 & 0.85 \\
+\texttt{light\_grad} & brightness gradient & 0.030 & 0.92 & 0.54 & 0.95 & 1.42 & 1.18 & 1.35 \\
+\texttt{colour\_shift\_sd} & colour shift (sd) & 0.012 & 1.10 & 1.34 & 1.78 & 0.90 & 1.86 & 0.90 \\
+\texttt{chroma\_shift\_px} & colour fringes & 0.80 & 0.79 & 1.09 & 0.95 & 0.68 & 0.68 & 0.87 \\
+\texttt{blur\_min} & blur, least & 0.45 & 1.18 & 0.99 & 1.70 & 1.62 & 1.46 & 0.53 \\
+\texttt{blur\_max} & blur, most & 1.00 & 0.52 & 0.60 & 0.83 & 0.90 & 0.56 & 0.58 \\
+\texttt{noise\_sigma} & sensor noise (sd) & 2.50 & 1.26 & 0.82 & 0.88 & 1.75 & 1.97 & 1.27 \\
+\bottomrule
+\end{tabular}
